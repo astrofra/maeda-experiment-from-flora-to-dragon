@@ -3,6 +3,7 @@
 desktop/build/
 native-sdl2/build*/
 native-c17/build*/
+native-c17-aligned/build*/
 dist/
 tools/__pycache__/
 wasm/build*/

@@ -4,7 +4,7 @@ Restoration of **Calendar #3 “Flora”**, from the [1997 Maeda Studio archive]
 The supplied page names `cal2.class`, not `cal3.class`, and declares a 400 × 400 applet.
 The page has a 2005 site copyright; the class format does not establish a compilation date.
 
-The restoration runs as C++11 / SDL2, an independent C17 / SDL2 port,
+The restoration runs as C++11 / SDL2, two C17 / SDL2 variants,
 a Java desktop reference, and a
 WebAssembly website based on the original HTML. Desktop validation uses macOS
 14.1 arm64; browser validation and its limits are recorded below.
@@ -14,6 +14,7 @@ WebAssembly website based on the original HTML. Desktop validation uses macOS
 ```sh
 ./run.sh       # Native C++11 version; configures and builds automatically
 ./run-c17.sh   # Independent C17 version, derived directly from desktop/src
+./run-c17-aligned.sh # C17 with native-sdl2's file boundaries and responsibilities
 ./run-java.sh  # Java desktop reference; builds its JAR and copies the assets
 ./run-wasm.sh  # Preview the static website at http://localhost:8000/
 ```
@@ -78,6 +79,20 @@ state for **1,206 interpolation samples**. The maximum measured AWT/C raster
 difference is **0.982%** of pixels, near polygon contours. Release and
 AddressSanitizer/UndefinedBehaviorSanitizer runs passed on macOS arm64; see the
 [C17 report](evidence/c17-comparison.json).
+
+## C17 with the C++ architecture
+
+`native-c17-aligned/` is a separate C17 translation of `native-sdl2`, retaining
+its four compilation units and their responsibilities. Easing, geometry,
+rasterization and calendar logic remain together in `flora.c`; assets, SDL
+application flow and the GIF decoder retain their separate modules. This variant
+uses SDL 2.32.6 and the C++ scan converter and timing policy.
+
+Run `./run-c17-aligned.sh`. Its binary is `native-c17-aligned/build/bin/flora`,
+with original GIFs in the adjacent `assets/ims/`. The original Java-derived C17
+port remains available through `./run-c17.sh`.
+See [build and usage](native-c17-aligned/README.md) and the
+[controlled comparison log](documentation/c17-aligned-port.md).
 
 ## WebAssembly: ready to upload
 
@@ -164,6 +179,7 @@ then run `native-sdl2/build/bin/flora.exe`; use `--config Release` with MSVC.
 - `desktop/`: Java reference adaptation for comparisons.
 - `native-sdl2/`: C++11 restoration, build files and vendored STB decoder.
 - `native-c17/`: independent procedural C17 translation of the Java reference.
+- `native-c17-aligned/`: C17 translation preserving the native C++ module boundaries.
 - `wasm/`: browser adapter sharing the C++11 model, build/package scripts and browser validation.
 - `dist/wasm/`: complete static website and ready-to-upload ZIP (generated, excluded from Git).
 - `reference/`: separately identified Java, C++ and browser captures, never historical screenshots.

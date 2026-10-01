@@ -47,3 +47,13 @@ source is milestone `7faf2a6`; exact Java and C source hashes are recorded in
 `evidence/c17-comparison.json`. Reproduce with
 `python3 tools/validate-c17.py --save-references`. Earlier Java, C++ and browser
 references are retained unchanged.
+
+`c17-aligned/{initial,transition,preset3}.png` are 400 × 400 framebuffer captures
+from the C17 translation with the native C++ module boundaries. Generated on
+2026-10-01 on macOS 14.1 arm64, they use the same named scenario rows as above
+(2024-10-01; 0, 1500 and 9000 ms; mouse 0,0; preceding events retained).
+They are lossless PPM-to-PNG conversions with Pillow, at logical scale 1, not
+historical or desktop screenshots. The rendering source milestone is `e6b694a`;
+exact C, C++ and Java source hashes are in `evidence/c17-aligned-comparison.json`.
+The underlying PPM images are byte-identical to fresh C++ output for these
+states. Reproduce with `python3 tools/validate-c17-aligned.py --save-references`.

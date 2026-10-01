@@ -93,6 +93,9 @@ with original GIFs in the adjacent `assets/ims/`. The original Java-derived C17
 port remains available through `./run-c17.sh`.
 See [build and usage](native-c17-aligned/README.md) and the
 [controlled comparison log](documentation/c17-aligned-port.md).
+The [119-frame comparison](evidence/c17-aligned-comparison.json) produces
+byte-identical C/C++ images and geometry. Run `python3 tools/validate-c17-aligned.py`
+to reproduce it; comparison additionally needs a C++ compiler, a JDK and Pillow.
 
 ## WebAssembly: ready to upload
 

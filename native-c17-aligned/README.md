@@ -72,3 +72,40 @@ it is a test-input format, not the interactive calendar-date parser.
 See the [research log](../documentation/c17-aligned-port.md) for the source
 boundary, exact mapping, validation results and limitations. Only macOS arm64
 has been tested; Linux and Windows are not yet validated.
+
+## Differential validation
+
+```sh
+python3 tools/validate-c17-aligned.py --save-references
+```
+
+Requires a C++11 compiler, JDK 21+, Python 3 and Pillow in addition to the C
+build dependencies. The C++ compiler is needed only for this comparison. The
+validator builds unchanged `native-sdl2` sources in a separate oracle directory,
+rebuilds the Java reference, checks the four C source boundaries, and runs the
+same 119-frame scenario suite used for the independent C experiment. It reuses
+scenario generation and the Java image-difference metric, not the first C model.
+
+All 119 C/C++ PPM images and polygon/color traces are byte-identical on the tested
+host. The 1,206 interpolation samples have identical binary32 float bits and
+integer values across C, C++ and Java. Decoded media match all three versions.
+Java raster coverage differs by at most 0.635625% of pixels, near contours, just
+as in the original C++ renderer. See [the report](../evidence/c17-aligned-comparison.json).
+
+Generated frames/traces are under `build/validation/`; the independent C++ oracle
+is under `build/cpp-oracle/`. `--save-references` refreshes the three preserved
+C captures in `reference/c17-aligned/`. It does not overwrite other ports' images.
+
+For AddressSanitizer and UndefinedBehaviorSanitizer (Clang/GCC):
+
+```sh
+cmake -S native-c17-aligned -B native-c17-aligned/build-sanitize \
+  -DCMAKE_BUILD_TYPE=Debug -DSDL2_DIR=/path/to/SDL2/lib/cmake/SDL2 \
+  -DFLORA_STATIC_SDL2=ON -DFLORA_SANITIZE=ON
+cmake --build native-c17-aligned/build-sanitize --parallel
+python3 tools/validate-c17-aligned.py --build-dir native-c17-aligned/build-sanitize \
+  --report evidence/c17-aligned-sanitizers.json
+```
+
+The full release and sanitizer suites passed on macOS arm64, as did the
+instrumented live Cocoa smoke test. Their image and numeric results agree.

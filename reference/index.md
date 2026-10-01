@@ -23,3 +23,15 @@ milestone identifies their source revision. The PNGs are lossless conversions
 of the native PPM captures (Pillow), not desktop screenshots. See
 `evidence/comparison.json` for all eighteen numerical comparisons and the
 documented rasterization tolerance.
+
+`wasm/preset3-page.png` is a full-page browser screenshot generated on
+2026-10-01 by the distributed WebAssembly build in headless Google Chrome
+154.0.8037.58, macOS 14.1 arm64. The viewport is 900 × 900 CSS pixels with
+device scale 1; the artwork remains 400 × 400. It uses the `preset3` row in
+`tools/scenarios.txt`: 9000 ms, October 1, mouse (0, 0), after the preceding
+scenario events. The page is the adapted archived HTML, not a historical
+browser capture. Its source is recorded by this document's WASM milestone
+commit; the tested package hash and comparisons are in
+`evidence/wasm-validation.json`. Reproduce with `npm --prefix wasm test`;
+fresh captures are written to `wasm/build/validation/` without overwriting
+this preserved reference.

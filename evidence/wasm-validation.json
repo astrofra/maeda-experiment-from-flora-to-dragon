@@ -1,0 +1,29 @@
+{
+  "platform": "darwin/arm64",
+  "package_sha256": "2244d52a1fab1acefe33c7096a8e900b3d3b361bc064a06a6c1e3444303e428f",
+  "browsers": [
+    {
+      "engine": "chromium",
+      "version": "154.0.8037.58",
+      "frames": 18,
+      "geometry": "18 exact native traces",
+      "decoded_assets": "22 GIFs: exact native atlas",
+      "canvas": "18 frames: pixel-identical to native C++",
+      "interaction": "animation, mouse motion/down/up, right button, CSS scaling, touch at device scale 2",
+      "date": "browser local date in Pacific/Honolulu",
+      "loading": "nested URL with spaces/Unicode, no external requests, missing/corrupt GIF errors"
+    },
+    {
+      "engine": "firefox",
+      "version": "155.0",
+      "frames": 18,
+      "geometry": "18 exact native traces",
+      "decoded_assets": "22 GIFs: exact native atlas",
+      "canvas": "18 frames: pixel-identical to native C++",
+      "interaction": "animation, mouse motion/down/up, right button, CSS scaling, touch at device scale 2",
+      "date": "browser local date in Pacific/Honolulu",
+      "loading": "nested URL with spaces/Unicode, no external requests, missing/corrupt GIF errors"
+    }
+  ],
+  "package": "41 hashes; original HTML, 22 GIFs, CSS and banner byte-identical"
+}

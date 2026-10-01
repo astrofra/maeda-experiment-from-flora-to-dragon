@@ -102,7 +102,8 @@ def main():
     parser.add_argument('--binary', type=Path, default=ROOT / 'native-sdl2/build/bin/flora')
     parser.add_argument('--report', type=Path)
     args = parser.parse_args()
-    for line in (ROOT / 'archive/manifest.jsonl').read_text().splitlines():
+    archived = (ROOT / 'archive/manifest.jsonl').read_text().splitlines()
+    for line in archived:
         item = json.loads(line)
         data = (ROOT / item['local_path']).read_bytes()
         if hashlib.sha256(data).hexdigest() != item['sha256']:
@@ -121,7 +122,7 @@ def main():
             if copied.read_bytes() != original.read_bytes():
                 raise AssertionError('Runtime asset differs from the original: ' + str(copied))
     result = compare(java_dir, cpp_dir)
-    result['archive_sha256'] = 'All 29 original files verified'
+    result['archive_sha256'] = f'All {len(archived)} original files verified'
     result['runtime_assets'] = '22 external GIFs per port: byte-identical copies of the originals'
     result['resource_layout'] = verify_external_layout(args.binary.resolve())
     rendered = json.dumps(result, indent=2) + '\n'

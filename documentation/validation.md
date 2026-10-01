@@ -105,4 +105,6 @@ python3 tools/validate.py --binary native-sdl2/build-sanitize/bin/flora
 ```
 
 Windows, Linux, macOS x86_64 and a historical JVM/browser have not been tested.
-No installers, signed application bundles, embedded JVM or web port were made.
+No installers, signed application bundles or embedded JVM were made.
+The subsequently requested WebAssembly port has separate
+[browser/package validation notes](wasm.md).

@@ -1,0 +1,25 @@
+--2026-10-01 09:05:22--  https://maedastudio.com/common/bannerw.gif
+Resolving maedastudio.com (maedastudio.com)... 107.180.232.68
+Connecting to maedastudio.com (maedastudio.com)|107.180.232.68|:443... connected.
+HTTP request sent, awaiting response... 
+  HTTP/1.1 200 OK
+  Date: Thu, 01 Oct 2026 07:05:22 GMT
+  Server: Apache
+  Upgrade: h2
+  Connection: Upgrade, Keep-Alive
+  Last-Modified: Sat, 07 Jan 2017 14:29:46 GMT
+  ETag: "64e-54581f7541c63"
+  Accept-Ranges: bytes
+  Content-Length: 1614
+  Cache-Control: max-age=2592000
+  Expires: Sat, 31 Oct 2026 07:05:22 GMT
+  Vary: User-Agent
+  Keep-Alive: timeout=5, max=100
+  Content-Type: image/gif
+Length: 1614 (1.6K) [image/gif]
+Saving to: ‘/Users/fra/dev/maeda-calendar-flora/archive/pages/resources/bannerw.gif.part’
+
+     0K .                                                     100%  220M=0s
+
+2026-10-01 09:05:23 (220 MB/s) - ‘/Users/fra/dev/maeda-calendar-flora/archive/pages/resources/bannerw.gif.part’ saved [1614/1614]
+

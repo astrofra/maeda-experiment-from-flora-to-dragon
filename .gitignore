@@ -4,3 +4,6 @@ desktop/build/
 native-sdl2/build*/
 dist/
 tools/__pycache__/
+wasm/build*/
+wasm/node_modules/
+wasm/__pycache__/

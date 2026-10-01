@@ -4,18 +4,19 @@ Restoration of **Calendar #3 “Flora”**, from the [1997 Maeda Studio archive]
 The supplied page names `cal2.class`, not `cal3.class`, and declares a 400 × 400 applet.
 The page has a 2005 site copyright; the class format does not establish a compilation date.
 
-The restoration is functional in C++11 / SDL2 and as a Java desktop reference.
-Validated on macOS 14.1 arm64. Work stops here, as requested: no installers,
-JVM bundle or web port.
+The restoration runs as C++11 / SDL2, a Java desktop reference, and a
+WebAssembly website based on the original HTML. Desktop validation uses macOS
+14.1 arm64; browser validation and its limits are recorded below.
 
 ## Run
 
 ```sh
 ./run.sh       # Native C++11 version; configures and builds automatically
 ./run-java.sh  # Java desktop reference; builds its JAR and copies the assets
+./run-wasm.sh  # Preview the static website at http://localhost:8000/
 ```
 
-Both scripts also work when invoked by absolute path from another directory.
+The launch scripts also work when invoked by absolute path from another directory.
 Move the mouse toward/away from the center to shrink/enlarge the flower.
 Release any mouse button to advance through the eight petal shapes. The local
 month/day updates automatically. Close the window to exit; Escape also closes
@@ -48,6 +49,55 @@ the default CMake SDL2 package is used; shared builds require its runtime librar
 ./run.sh --date 2026-10-01 --frames 120 --snapshot /tmp/flora.ppm
 ```
 
+## WebAssembly: ready to upload
+
+Upload **all contents of `dist/wasm/flora-calendar/`**, or extract
+**`dist/wasm/flora-calendar.zip`** into the desired hosting directory. The ZIP
+has `index.html` at its root. It works on a static HTTP/HTTPS host, including
+in a subdirectory; no PHP, CDN, server application or Java plugin is required.
+Use the usual MIME types `application/wasm` and `text/javascript`.
+
+```sh
+./build-wasm.sh     # Compile and regenerate the directory and ZIP
+./run-wasm.sh       # Serve the existing package; build if it is missing
+./run-wasm.sh 8080  # Optional preview port; Ctrl-C stops the server
+```
+
+The build needs Git, Python 3 and CMake 3.24+. On first use it downloads the
+pinned Emscripten **4.0.23** SDK under `wasm/build-tools/emsdk/` if the correct
+compiler is not active; the compiler also fetches its SDL2 **2.32.8** port.
+It changes no shell startup files. `FLORA_EMSDK` may point to an existing SDK
+with that version activated. Later builds reuse these downloads. Preview needs
+only Python 3 and the built package. Use HTTP rather than opening `file://`.
+
+The 22 original GIFs remain separate under `assets/ims/`. The browser fetches
+them locally before STB decodes them in WASM; they are not embedded into JS,
+C++ or a packed `.data` file. The shared C++11 model draws through SDL's
+software renderer to Canvas 2D, with the original 400 × 400 logical dimensions.
+Mouse release and touch change petals; the date follows the browser's timezone.
+
+The generated `index.html` retains the original tables, title, description,
+instructions, banner, stylesheet and credits. Only the applet, resource/link
+paths, obsolete Java browser advice and missing white spacers are adapted.
+`original-page.html` is an unchanged archival copy. Original navigation links
+lead to maedastudio.com when clicked; the running artwork needs no external
+requests. The package includes provenance, build information and file hashes.
+
+```sh
+./run.sh --frames 1              # Build the native comparison executable
+npm --prefix wasm ci
+cd wasm
+npx playwright install firefox   # Tests use locally installed Google Chrome
+npm test
+```
+
+The validator extracts the actual ZIP outside the repository and serves it at
+a nested URL containing spaces and Unicode. It compares all eighteen canvas
+frames and geometry traces against native C++, checks original GIF decoding,
+and exercises animation, mouse/touch, CSS scaling, local dates and missing or
+corrupt resources. See [browser validation](documentation/wasm.md) and the
+[machine-readable report](evidence/wasm-validation.json).
+
 ## Build and validate
 
 ```sh
@@ -77,13 +127,15 @@ then run `native-sdl2/build/bin/flora.exe`; use `--config Release` with MSVC.
 
 ## Preservation layout
 
-- `archive/`: unmodified HTML, six Java classes, 22 GIF assets and SHA-256 provenance.
+- `archive/`: unmodified HTML, page CSS/banner, six Java classes, 22 artwork GIFs and SHA-256 provenance.
 - `source/cfr/`, `source/procyon/`: independent decompilations, **not original Java sources**.
 - `evidence/`: HTTP headers, class and media inventories, bytecode disassembly and validation reports.
 - `documentation/restoration-log.md`: dated findings, decisions and validation.
 - `desktop/`: Java reference adaptation for comparisons.
 - `native-sdl2/`: C++11 restoration, build files and vendored STB decoder.
-- `reference/`: separately identified Java and C++ captures, never historical screenshots.
+- `wasm/`: browser adapter sharing the C++11 model, build/package scripts and browser validation.
+- `dist/wasm/`: complete static website and ready-to-upload ZIP (generated, excluded from Git).
+- `reference/`: separately identified Java, C++ and browser captures, never historical screenshots.
 - `tools/`: reproducible recovery and validation utilities.
 
 Artwork, original bytecode, images and reconstructed logic are by John Maeda.

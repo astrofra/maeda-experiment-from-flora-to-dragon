@@ -147,3 +147,67 @@ test passed; `tools/validate.py` records the resource checks in
 `evidence/comparison.json`. Existing reference images remain unchanged.
 The updated native build also passed fixtures and CTest with AddressSanitizer
 and UndefinedBehaviorSanitizer enabled.
+
+## 2026-10-01 — User requests a ready-to-upload WASM version
+
+The user now requests a WebAssembly port with a copy of the original HTML,
+superseding the earlier stop-at-C++ scope. Reuse the verified C++11 model and
+vendored STB decoder. Keep all 22 GIFs as separate, unchanged files fetched
+from the static package before C++ starts; no generated media arrays or packed
+asset bundle. Recover the original page's CSS and decorative GIFs with hashes.
+
+Implementation decisions: a browser-specific SDL adapter driven by animation
+frames, a minimally adapted copy of the archived page, and a self-contained
+directory plus ZIP under `dist/wasm/`. Preserve the archived HTML unchanged.
+Pin the Emscripten toolchain locally without changing the user's shell setup.
+Validate the extracted package over HTTP under a nested URL, including original
+resource identity, deterministic frames, interaction and asset-load errors.
+Publication itself is outside this request.
+
+## 2026-10-01 — Static WASM package verified
+
+Recovered the original CSS and Maeda Studio banner unchanged; both are added
+to the provenance manifest. `/white.gif` returned HTTP 404. Its only role in
+the page was two 125 × 1 spacers, now represented by CSS with the failed response
+preserved. The build generates an adapted page from the archived HTML, retaining
+the tables, prose, title, credits, local stylesheet and banner. An unchanged
+copy is included as `original-page.html`; changes are detailed in
+`documentation/wasm.md`.
+
+The pinned Emscripten 4.0.23 / SDL2 2.32.8 build shares the C++11 model and STB
+decoder with native. The browser fetches the 22 separate original GIFs into
+MEMFS before `main`, then renders through SDL software/Canvas 2D on animation
+frames. No image conversion, packed asset archive or WebGL dependency is used.
+The root `build-wasm.sh` creates the static directory and ZIP; `run-wasm.sh`
+serves them locally and was verified from `/tmp`, including the WASM MIME type.
+
+Initial browser checks caught two SDL integration details: window creation
+changes the document title, and SDL2's event backend registers against the
+literal `#canvas` selector. Both were corrected. Deterministic rendering alone
+had passed even when input was not connected; actual mouse/touch tests exposed
+the second issue. Browser-event coordinate assertions account for fractional
+canvas placement; all rendering comparisons remain exact.
+
+The extracted ZIP passed validation on Google Chrome 154.0.8037.58 and Firefox
+155.0 on macOS arm64. All 18 canvas frames and geometry traces match native
+C++ exactly; the 22 decoded GIFs match its atlas. Animation, motion, release,
+right-click, touch at device scale 2, CSS scaling, browser-local dates,
+missing/corrupt resources and local-only loading under a nested Unicode URL
+passed. Package hashes and originals were verified. See
+`evidence/wasm-validation.json` and `reference/wasm/preset3-page.png`.
+
+The optional Playwright WebKit 2251 runtime crashed with a bus error before
+opening a page on this Mac. Safari/WebKit and physical mobile devices are not
+claimed as tested. Native CTest and the window smoke test passed, and the full
+Java/C++ comparison retained its previous results; its archive inventory now
+checks 31 original files rather than 29.
+
+Extended the English Maeda skill with the actual WASM workflow, using
+skill-creator, and synchronized all nine skill files into
+`/Users/fra/dev/ai-skills-vault/reactivate-maeda-java/`. Both skill validations
+passed and the copies are byte-identical. Updated the vault's existing skill
+listing. These external files are not part of this project's local commit.
+
+The completed deliverable is `dist/wasm/flora-calendar/` and
+`dist/wasm/flora-calendar.zip`, with deployment instructions, original provenance,
+build identification, library notices and file hashes. No upload was performed.

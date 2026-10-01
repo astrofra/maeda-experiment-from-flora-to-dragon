@@ -130,7 +130,7 @@
       "differences_away_from_edges": 0
     }
   ],
-  "archive_sha256": "All 29 original files verified",
+  "archive_sha256": "All 31 original files verified",
   "runtime_assets": "22 external GIFs per port: byte-identical copies of the originals",
   "resource_layout": "Both ports: relocation with spaces/Unicode, missing and invalid GIF checks passed"
 }

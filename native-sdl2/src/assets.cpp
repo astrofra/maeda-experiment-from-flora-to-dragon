@@ -8,9 +8,14 @@
 namespace flora { namespace media {
 namespace {
 std::string assetDirectory() {
+#ifdef __EMSCRIPTEN__
+    // External GIF files are fetched into MEMFS before the browser calls main.
+    return "/assets/ims/";
+#else
     std::unique_ptr<char, void(*)(void*)> base(SDL_GetBasePath(), SDL_free);
     if (!base) throw std::runtime_error(std::string("Cannot locate application assets: ") + SDL_GetError());
     return std::string(base.get()) + "assets/ims/";
+#endif
 }
 Sprite decode(const std::string& path) {
     Sprite sprite;

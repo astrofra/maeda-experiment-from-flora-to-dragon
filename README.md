@@ -65,6 +65,7 @@ of the same version.
 ./run-c17.sh
 ./run-c17.sh --date 2026-10-01 --time 0 --frames 1 --snapshot /tmp/flora-c17.ppm
 ctest --test-dir native-c17/build --output-on-failure
+python3 tools/validate-c17.py  # Fresh Java/C17 comparison; needs a JDK and Pillow
 ```
 
 The binary is `native-c17/build/bin/flora-c17`; keep its adjacent `assets/`
@@ -72,6 +73,11 @@ directory when relocating it. This port compiles its own copy of the unchanged
 third-party STB decoder as C, loads the 22 original GIFs, and has no JVM
 dependency. See the [C17 instructions](native-c17/README.md) and
 [research log and language mapping](documentation/c17-port.md).
+Validation matches geometry and colors for **119 frames** and the exact numeric
+state for **1,206 interpolation samples**. The maximum measured AWT/C raster
+difference is **0.982%** of pixels, near polygon contours. Release and
+AddressSanitizer/UndefinedBehaviorSanitizer runs passed on macOS arm64; see the
+[C17 report](evidence/c17-comparison.json).
 
 ## WebAssembly: ready to upload
 

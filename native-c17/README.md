@@ -74,3 +74,35 @@ The generic, unused Java matrix operations and unused calendar fields are not
 ported. The live matrix stack becomes a local base matrix copied before each
 petal; only the operations exercised by Flora remain. The records contain no
 method pointers. Allocation, release, error propagation and ownership are explicit.
+
+## Validation against Java
+
+```sh
+python3 tools/validate-c17.py --save-references
+```
+
+Run from the repository root after building. Requires Python 3 with Pillow and
+a JDK 21+. The validator builds the C targets, rebuilds the Java reference,
+then compares 119 frames and 1,206 interpolation samples. Generated scenarios,
+images and traces remain under `native-c17/build/validation/`. The default
+report is `evidence/c17-comparison.json`; `--save-references` additionally
+refreshes the six selected captures under `reference/c17/`.
+
+The measured geometry, colors, interpolation bits and original media are exact.
+AWT and C polygon coverage differs by at most 0.981875% of pixels across these
+frames, all within the documented contour band. This is not pixel equivalence.
+
+For Clang/GCC memory and undefined-behavior diagnostics:
+
+```sh
+cmake -S native-c17 -B native-c17/build-sanitize -DCMAKE_BUILD_TYPE=Debug \
+  -DSDL2_DIR=/path/to/SDL2/lib/cmake/SDL2 -DFLORA_STATIC_SDL2=ON -DFLORA_SANITIZE=ON
+cmake --build native-c17/build-sanitize --parallel
+python3 tools/validate-c17.py --build-dir native-c17/build-sanitize \
+  --report evidence/c17-sanitizers.json
+```
+
+Both configurations passed on macOS arm64. The SDL event probe uses synthetic
+events; separate bounded runs exercised a real Cocoa window at scales 1 and 2,
+including a relocated copy. This does not establish behavior on untested systems
+or physical-display animation cadence.

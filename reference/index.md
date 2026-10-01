@@ -35,3 +35,15 @@ commit; the tested package hash and comparisons are in
 `evidence/wasm-validation.json`. Reproduce with `npm --prefix wasm test`;
 fresh captures are written to `wasm/build/validation/` without overwriting
 this preserved reference.
+
+`c17/java-{initial,transition,preset3}.png` are fresh Java captures, and
+`c17/c17-{initial,transition,preset3}.png` are the corresponding independent C17
+frames, generated on 2026-10-01 on macOS 14.1 arm64. All are 400 × 400 logical
+pixels, scale 1, with the same named rows of `tools/scenarios.txt` (2024-10-01;
+0, 1500 and 9000 ms; mouse at 0,0; preceding release history retained).
+They are framebuffer captures, not historical images or desktop screenshots.
+C images are lossless PPM-to-PNG conversions with Pillow. The C rendering
+source is milestone `7faf2a6`; exact Java and C source hashes are recorded in
+`evidence/c17-comparison.json`. Reproduce with
+`python3 tools/validate-c17.py --save-references`. Earlier Java, C++ and browser
+references are retained unchanged.

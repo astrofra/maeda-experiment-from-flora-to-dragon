@@ -82,3 +82,40 @@ standalone resource lookup and makes STB the actual runtime decoder.
 Updated `/Users/fra/.codex/skills/reactivate-maeda-java/SKILL.md` and its
 `references/cpp-sdl.md`, using skill-creator. `quick_validate.py` passed. These
 skill files are external to this repository and are not included in its commits.
+
+## 2026-10-01 — Native implementation and final validation
+
+Implemented a separate C++11 model, fixed-point curve subdivision, software
+framebuffer, RAII SDL window/renderer/texture lifecycle, live local calendar,
+mouse sizing and release-triggered transitions. The historical constants,
+integer angle division, cached interpolator behavior and layer order are kept.
+Disabling fused multiply-adds gives exact polygon and color traces against the
+Java reference for all eighteen captured states.
+
+Vendored unmodified `stb_image.h` 2.30 and its license at upstream commit
+`2c980bb59875b0d32144a71867fbdebb2f77cd20`, with SHA-256 hashes. The generator now
+embeds original compressed GIF bytes; STB decodes them once at runtime into
+owned C++ vectors. An independently decoded Java atlas confirms exact pixel
+identity for all 22 GIFs. No conversion or color-key substitution is used.
+
+The first center-sampled scanline rasterizer differed from AWT by up to 0.944%
+of pixels. Testing integer scanlines reduced this to at most 0.635625%. Exact
+coordinates/colors remain mandatory; residual pixel coverage differences are
+restricted to the immediate vicinity of contours. Full results are saved in
+`evidence/comparison.json`; selected C++ captures are in `reference/cpp/`.
+
+During sanitizer validation, an SDL startup abort produced the crash report
+the user pasted into the conversation. Its executable UUID matched the test
+binary. The old SDL2 dylib's install name resolved through Homebrew's replacement
+`sdl2-compat` alias, rather than the selected classic SDL2 library. Linking the
+classic static target corrected the substitution. The launcher now detects
+that installed library and selects it automatically without global changes.
+The corrected release and AddressSanitizer/UndefinedBehaviorSanitizer builds
+passed both fixtures and real-window tests. Details and reproduction commands
+are in `documentation/validation.md`.
+
+Final scope: functional C++11 and Java launchers at the repository root;
+offline embedded resources; archives, analysis and reproducible comparisons.
+Both launchers work from another directory, and the native executable also
+runs alone from a temporary directory with spaces. No publishing or packaging
+was performed. Windows/Linux remain prepared in CMake but untested.

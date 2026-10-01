@@ -1,0 +1,135 @@
+{
+  "asset_decode": "22 GIFs: Java ImageIO and vendored STB pixels match exactly",
+  "geometry": "All 18 frames: exact polygon coordinates and colors",
+  "raster_tolerance": "At most 1% differing pixels, all within 2 pixels of a Java contour",
+  "comparisons": [
+    {
+      "scenario": "after-interrupt",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 748,
+      "different_percent": 0.4675,
+      "differences_away_from_edges": 0
+    },
+    {
+      "scenario": "before-interrupt",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 569,
+      "different_percent": 0.355625,
+      "differences_away_from_edges": 0
+    },
+    {
+      "scenario": "center",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 95,
+      "different_percent": 0.059375,
+      "differences_away_from_edges": 0
+    },
+    {
+      "scenario": "double-release",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 93,
+      "different_percent": 0.058125,
+      "differences_away_from_edges": 0
+    },
+    {
+      "scenario": "initial",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 615,
+      "different_percent": 0.384375,
+      "differences_away_from_edges": 0
+    },
+    {
+      "scenario": "interrupted",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 562,
+      "different_percent": 0.35125,
+      "differences_away_from_edges": 0
+    },
+    {
+      "scenario": "leap-day",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 78,
+      "different_percent": 0.04875,
+      "differences_away_from_edges": 0
+    },
+    {
+      "scenario": "medium",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 385,
+      "different_percent": 0.240625,
+      "differences_away_from_edges": 0
+    },
+    {
+      "scenario": "preset1",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 555,
+      "different_percent": 0.346875,
+      "differences_away_from_edges": 0
+    },
+    {
+      "scenario": "preset2",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 742,
+      "different_percent": 0.46375,
+      "differences_away_from_edges": 0
+    },
+    {
+      "scenario": "preset3",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 571,
+      "different_percent": 0.356875,
+      "differences_away_from_edges": 0
+    },
+    {
+      "scenario": "preset4",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 501,
+      "different_percent": 0.313125,
+      "differences_away_from_edges": 0
+    },
+    {
+      "scenario": "preset5",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 697,
+      "different_percent": 0.435625,
+      "differences_away_from_edges": 0
+    },
+    {
+      "scenario": "preset6",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 1017,
+      "different_percent": 0.635625,
+      "differences_away_from_edges": 0
+    },
+    {
+      "scenario": "preset7",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 554,
+      "different_percent": 0.34625,
+      "differences_away_from_edges": 0
+    },
+    {
+      "scenario": "release",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 609,
+      "different_percent": 0.380625,
+      "differences_away_from_edges": 0
+    },
+    {
+      "scenario": "transition",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 512,
+      "different_percent": 0.32,
+      "differences_away_from_edges": 0
+    },
+    {
+      "scenario": "wrap",
+      "geometry_and_colors_exact": true,
+      "different_pixels": 607,
+      "different_percent": 0.379375,
+      "differences_away_from_edges": 0
+    }
+  ],
+  "archive_sha256": "All 29 original files verified",
+  "embedded_gifs": "Regeneration is byte-identical"
+}

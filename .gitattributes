@@ -2,3 +2,5 @@
 archive/** -whitespace
 source/** -whitespace
 evidence/*.http.log -whitespace
+native-sdl2/vendor/stb/stb_image.h -whitespace
+native-sdl2/vendor/stb/LICENSE -whitespace

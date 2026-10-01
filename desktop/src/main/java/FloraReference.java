@@ -1,4 +1,6 @@
 import java.awt.Image;
+import java.awt.Graphics;
+import java.awt.image.BufferedImage;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
@@ -32,6 +34,16 @@ public final class FloraReference {
 
     private static void fixtures(Path scenario, Path output) throws IOException {
         Files.createDirectories(output);
+        BufferedImage atlas = new BufferedImage(400, 400, BufferedImage.TYPE_INT_RGB);
+        Graphics graphics = atlas.getGraphics();
+        for (int i = 0; i < 10; i++) {
+            graphics.drawImage(image("b" + i), 10 + 20*i, 20, null);
+            graphics.drawImage(image("r" + i), 10 + 20*i, 60, null);
+        }
+        graphics.drawImage(image("maeda2"), 10, 100, null);
+        graphics.drawImage(image("shiseido"), 50, 100, null);
+        graphics.dispose();
+        ImageIO.write(atlas, "png", output.resolve("decoded-assets.png").toFile());
         cal2panel p = panel();
         for (String line : Files.readAllLines(scenario)) {
             if (line.isBlank() || line.startsWith("#")) continue;

@@ -1,0 +1,282 @@
+{
+  "classes": [
+    {
+      "origin": "archive/classes/Ctm.class",
+      "name": "Ctm",
+      "superclass": "java/lang/Object",
+      "interfaces": [],
+      "major_version": 45,
+      "minor_version": 3,
+      "bytes": 7266,
+      "sha256": "097467aa53a1d2563d09a30b76a316102e0e57f514b57f8579d932d8ad64006c",
+      "class_references": [
+        "java/awt/Graphics",
+        "java/io/PrintStream",
+        "java/lang/Math",
+        "java/lang/Object",
+        "java/lang/StringBuffer",
+        "java/lang/System"
+      ],
+      "descriptor_candidates": [
+        "java/awt/Color",
+        "java/lang/String"
+      ],
+      "application_references": [],
+      "platform_candidates": [
+        "java/awt/Color",
+        "java/awt/Graphics",
+        "java/io/PrintStream",
+        "java/lang/Math",
+        "java/lang/Object",
+        "java/lang/String",
+        "java/lang/StringBuffer",
+        "java/lang/System"
+      ],
+      "strings": [
+        "*** Growing internal bezier cache larger to total ",
+        "**> Successful."
+      ]
+    },
+    {
+      "origin": "archive/classes/IdlePanel.class",
+      "name": "IdlePanel",
+      "superclass": "java/awt/Panel",
+      "interfaces": [
+        "java/lang/Runnable"
+      ],
+      "major_version": 45,
+      "minor_version": 3,
+      "bytes": 1795,
+      "sha256": "5eb8bc4b746cc9116cfdb4c99d69d4b7c2578abb8a5c33895a59ad306db54022",
+      "class_references": [
+        "java/awt/Component",
+        "java/awt/Event",
+        "java/awt/Panel",
+        "java/lang/InterruptedException",
+        "java/lang/Runnable",
+        "java/lang/Thread"
+      ],
+      "descriptor_candidates": [
+        "java/awt/Graphics"
+      ],
+      "application_references": [],
+      "platform_candidates": [
+        "java/awt/Component",
+        "java/awt/Event",
+        "java/awt/Graphics",
+        "java/awt/Panel",
+        "java/lang/InterruptedException",
+        "java/lang/Runnable",
+        "java/lang/Thread"
+      ],
+      "strings": []
+    },
+    {
+      "origin": "archive/classes/cal2.class",
+      "name": "cal2",
+      "superclass": "java/applet/Applet",
+      "interfaces": [],
+      "major_version": 45,
+      "minor_version": 3,
+      "bytes": 2496,
+      "sha256": "ac70a7199139e5843bfc1eeaddb733dfef1003447a5199ec310850fc87e31c1b",
+      "class_references": [
+        "cal2panel",
+        "efloat",
+        "eint",
+        "java/applet/Applet",
+        "java/awt/BorderLayout",
+        "java/awt/Component",
+        "java/awt/Container",
+        "java/awt/Image",
+        "java/awt/MediaTracker",
+        "java/io/PrintStream",
+        "java/lang/InterruptedException",
+        "java/lang/StringBuffer",
+        "java/lang/System"
+      ],
+      "descriptor_candidates": [
+        "java/awt/Event",
+        "java/awt/Graphics",
+        "java/awt/LayoutManager",
+        "java/lang/Object",
+        "java/lang/String",
+        "java/net/URL"
+      ],
+      "application_references": [
+        "cal2panel",
+        "efloat",
+        "eint"
+      ],
+      "platform_candidates": [
+        "java/applet/Applet",
+        "java/awt/BorderLayout",
+        "java/awt/Component",
+        "java/awt/Container",
+        "java/awt/Event",
+        "java/awt/Graphics",
+        "java/awt/Image",
+        "java/awt/LayoutManager",
+        "java/awt/MediaTracker",
+        "java/io/PrintStream",
+        "java/lang/InterruptedException",
+        "java/lang/Object",
+        "java/lang/String",
+        "java/lang/StringBuffer",
+        "java/lang/System",
+        "java/net/URL"
+      ],
+      "strings": [
+        ".gif",
+        "Center",
+        "couldn't load nums",
+        "ims/b",
+        "ims/maeda2.gif",
+        "ims/r",
+        "ims/shiseido.gif",
+        "problem loading shisim",
+        "shisim loaded "
+      ]
+    },
+    {
+      "origin": "archive/classes/cal2panel.class",
+      "name": "cal2panel",
+      "superclass": "IdlePanel",
+      "interfaces": [],
+      "major_version": 45,
+      "minor_version": 3,
+      "bytes": 8623,
+      "sha256": "fe1c72d3608c91fa74852c6cb32a7b2f8231cd66cc731d8b2ee20cf637a87ca9",
+      "class_references": [
+        "Ctm",
+        "IdlePanel",
+        "cal2",
+        "efloat",
+        "eint",
+        "java/awt/Color",
+        "java/awt/Component",
+        "java/awt/Graphics",
+        "java/awt/Image",
+        "java/awt/Rectangle",
+        "java/lang/Integer",
+        "java/lang/Math",
+        "java/lang/String",
+        "java/lang/System",
+        "java/util/Date"
+      ],
+      "descriptor_candidates": [
+        "java/awt/Event",
+        "java/awt/image/ImageObserver"
+      ],
+      "application_references": [
+        "Ctm",
+        "IdlePanel",
+        "cal2",
+        "efloat",
+        "eint"
+      ],
+      "platform_candidates": [
+        "java/awt/Color",
+        "java/awt/Component",
+        "java/awt/Event",
+        "java/awt/Graphics",
+        "java/awt/Image",
+        "java/awt/Rectangle",
+        "java/awt/image/ImageObserver",
+        "java/lang/Integer",
+        "java/lang/Math",
+        "java/lang/String",
+        "java/lang/System",
+        "java/util/Date"
+      ],
+      "strings": [
+        "APRIL",
+        "AUGUST",
+        "DECEMBER",
+        "FEBRUARY",
+        "JANUARY",
+        "JULY",
+        "JUNE",
+        "MARCH",
+        "MAY",
+        "NOVEMBER",
+        "OCTOBER",
+        "SEPTEMBER"
+      ]
+    },
+    {
+      "origin": "archive/classes/efloat.class",
+      "name": "efloat",
+      "superclass": "java/lang/Object",
+      "interfaces": [],
+      "major_version": 45,
+      "minor_version": 3,
+      "bytes": 1433,
+      "sha256": "2ac2f85c593a299d4eafaa91434ec17c56147b4cd97b6106c26427ce06b95d0a",
+      "class_references": [
+        "cal2",
+        "cal2panel",
+        "eint",
+        "java/lang/Object",
+        "java/lang/System"
+      ],
+      "descriptor_candidates": [],
+      "application_references": [
+        "cal2",
+        "cal2panel",
+        "eint"
+      ],
+      "platform_candidates": [
+        "java/lang/Object",
+        "java/lang/System"
+      ],
+      "strings": []
+    },
+    {
+      "origin": "archive/classes/eint.class",
+      "name": "eint",
+      "superclass": "java/lang/Object",
+      "interfaces": [],
+      "major_version": 45,
+      "minor_version": 3,
+      "bytes": 1422,
+      "sha256": "1e99db2d98a6d43bf5dd7b5b50e540943195b0470435957d141df8e6254c386f",
+      "class_references": [
+        "cal2",
+        "cal2panel",
+        "efloat",
+        "java/lang/Object",
+        "java/lang/System"
+      ],
+      "descriptor_candidates": [],
+      "application_references": [
+        "cal2",
+        "cal2panel",
+        "efloat"
+      ],
+      "platform_candidates": [
+        "java/lang/Object",
+        "java/lang/System"
+      ],
+      "strings": []
+    }
+  ],
+  "defined_classes": [
+    "Ctm",
+    "IdlePanel",
+    "cal2",
+    "cal2panel",
+    "efloat",
+    "eint"
+  ],
+  "unresolved_application_references": [],
+  "duplicate_class_names": {},
+  "errors": [],
+  "limitations": [
+    "Descriptor candidates are hints, not guaranteed dependencies; inspect bytecode/source.",
+    "Platform prefixes are heuristic; verify javax and legacy extensions against the target JDK.",
+    "Computed paths and reflection may require further inspection.",
+    "Outer class structure is checked, but bytecode and nested attribute payloads are not verified.",
+    "JAR variants retain their entry origin; duplicate names need classpath/multi-release analysis."
+  ]
+}

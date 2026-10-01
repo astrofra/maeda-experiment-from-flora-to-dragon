@@ -1,0 +1,6 @@
+.DS_Store
+*.part
+desktop/build/
+native-sdl2/build*/
+dist/
+tools/__pycache__/

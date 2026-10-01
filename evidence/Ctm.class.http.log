@@ -1,0 +1,25 @@
+--2026-10-01 08:00:21--  https://maedastudio.com/1997/cal3/Ctm.class
+Resolving maedastudio.com (maedastudio.com)... 107.180.232.68
+Connecting to maedastudio.com (maedastudio.com)|107.180.232.68|:443... connected.
+HTTP request sent, awaiting response... 
+  HTTP/1.1 200 OK
+  Date: Thu, 01 Oct 2026 06:00:21 GMT
+  Server: Apache
+  Upgrade: h2
+  Connection: Upgrade, Keep-Alive
+  Last-Modified: Sat, 07 Jan 2017 14:28:25 GMT
+  ETag: "1c62-54581f28397c8"
+  Accept-Ranges: bytes
+  Content-Length: 7266
+  Cache-Control: max-age=172800
+  Expires: Sat, 03 Oct 2026 06:00:21 GMT
+  Vary: User-Agent
+  Keep-Alive: timeout=5, max=100
+  Content-Type: application/java-vm
+Length: 7266 (7.1K) [application/java-vm]
+Saving to: ‘/Users/fra/dev/maeda-calendar-flora/archive/classes/Ctm.class.part’
+
+     0K .......                                               100%  693M=0s
+
+2026-10-01 08:00:21 (693 MB/s) - ‘/Users/fra/dev/maeda-calendar-flora/archive/classes/Ctm.class.part’ saved [7266/7266]
+

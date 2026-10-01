@@ -1,0 +1,368 @@
+Classfile /Users/fra/dev/maeda-calendar-flora/archive/classes/eint.class
+  Last modified 7 Jan 2017; size 1422 bytes
+  SHA-256 checksum 1e99db2d98a6d43bf5dd7b5b50e540943195b0470435957d141df8e6254c386f
+  Compiled from "cal2.java"
+class eint
+  minor version: 3
+  major version: 45
+  flags: (0x0000)
+  this_class: #5                          // eint
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 6, methods: 6, attributes: 1
+Constant pool:
+   #1 = Class              #39            // efloat
+   #2 = Class              #56            // java/lang/Object
+   #3 = Class              #65            // cal2panel
+   #4 = Class              #41            // cal2
+   #5 = Class              #53            // eint
+   #6 = Class              #68            // java/lang/System
+   #7 = Fieldref           #5.#21         // eint.donep:Z
+   #8 = Fieldref           #5.#22         // eint.b:I
+   #9 = Fieldref           #5.#18         // eint.t:J
+  #10 = Fieldref           #5.#28         // eint.cx:I
+  #11 = Methodref          #6.#26         // java/lang/System.currentTimeMillis:()J
+  #12 = Fieldref           #5.#17         // eint.dur:J
+  #13 = Methodref          #5.#27         // eint.rewind:()V
+  #14 = Methodref          #2.#19         // java/lang/Object."<init>":()V
+  #15 = Methodref          #5.#20         // eint.set:(III)V
+  #16 = Fieldref           #5.#23         // eint.a:I
+  #17 = NameAndType        #63:#45        // dur:J
+  #18 = NameAndType        #71:#45        // t:J
+  #19 = NameAndType        #67:#73        // "<init>":()V
+  #20 = NameAndType        #36:#58        // set:(III)V
+  #21 = NameAndType        #69:#37        // donep:Z
+  #22 = NameAndType        #31:#47        // b:I
+  #23 = NameAndType        #32:#47        // a:I
+  #24 = Long               -1l
+  #26 = NameAndType        #66:#34        // currentTimeMillis:()J
+  #27 = NameAndType        #54:#73        // rewind:()V
+  #28 = NameAndType        #59:#47        // cx:I
+  #29 = Utf8               this
+  #30 = Utf8               c
+  #31 = Utf8               b
+  #32 = Utf8               a
+  #33 = Utf8               (I)V
+  #34 = Utf8               ()J
+  #35 = Utf8               ()I
+  #36 = Utf8               set
+  #37 = Utf8               Z
+  #38 = Utf8               ConstantValue
+  #39 = Utf8               efloat
+  #40 = Utf8               LocalVariableTable
+  #41 = Utf8               cal2
+  #42 = Utf8               dt
+  #43 = Utf8               Exceptions
+  #44 = Utf8               next
+  #45 = Utf8               J
+  #46 = Utf8               LineNumberTable
+  #47 = Utf8               I
+  #48 = Utf8               SourceFile
+  #49 = Utf8               cal2.java
+  #50 = Utf8               LocalVariables
+  #51 = Utf8               Code
+  #52 = Utf8               Leint;
+  #53 = Utf8               eint
+  #54 = Utf8               rewind
+  #55 = Utf8               mdur
+  #56 = Utf8               java/lang/Object
+  #57 = Utf8               idur
+  #58 = Utf8               (III)V
+  #59 = Utf8               cx
+  #60 = Utf8               nt
+  #61 = Utf8               tostartp
+  #62 = Utf8               ib
+  #63 = Utf8               dur
+  #64 = Utf8               ia
+  #65 = Utf8               cal2panel
+  #66 = Utf8               currentTimeMillis
+  #67 = Utf8               <init>
+  #68 = Utf8               java/lang/System
+  #69 = Utf8               donep
+  #70 = Utf8               bot
+  #71 = Utf8               t
+  #72 = Utf8               top
+  #73 = Utf8               ()V
+  #74 = Utf8               val
+{
+  long t;
+    descriptor: J
+    flags: (0x0000)
+
+  long dur;
+    descriptor: J
+    flags: (0x0000)
+
+  public boolean donep;
+    descriptor: Z
+    flags: (0x0001) ACC_PUBLIC
+
+  int a;
+    descriptor: I
+    flags: (0x0000)
+
+  int b;
+    descriptor: I
+    flags: (0x0000)
+
+  int cx;
+    descriptor: I
+    flags: (0x0000)
+
+  public void rewind();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=3, locals=1, args_size=1
+         0: aload_0
+         1: ldc2_w        #24                 // long -1l
+         4: putfield      #9                  // Field t:J
+         7: aload_0
+         8: iconst_0
+         9: putfield      #7                  // Field donep:Z
+        12: return
+      LineNumberTable:
+        line 32: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      13     0  this   Leint;
+
+  public void next(int);
+    descriptor: (I)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: aload_0
+         2: getfield      #10                 // Field cx:I
+         5: putfield      #16                 // Field a:I
+         8: aload_0
+         9: iload_1
+        10: putfield      #8                  // Field b:I
+        13: aload_0
+        14: invokevirtual #13                 // Method rewind:()V
+        17: aload_0
+        18: iload_1
+        19: putfield      #10                 // Field cx:I
+        22: return
+      LineNumberTable:
+        line 35: 0
+        line 36: 8
+        line 37: 17
+        line 33: 22
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      23     0  this   Leint;
+            0      23     1     c   I
+
+  public eint(int);
+    descriptor: (I)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=3, locals=2, args_size=2
+         0: aload_0
+         1: invokespecial #14                 // Method java/lang/Object."<init>":()V
+         4: aload_0
+         5: ldc2_w        #24                 // long -1l
+         8: putfield      #9                  // Field t:J
+        11: aload_0
+        12: iconst_0
+        13: putfield      #7                  // Field donep:Z
+        16: aload_0
+        17: iload_1
+        18: i2l
+        19: putfield      #12                 // Field dur:J
+        22: return
+      LineNumberTable:
+        line 39: 0
+        line 29: 4
+        line 30: 11
+        line 39: 16
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      23     0  this   Leint;
+            0      23     1  mdur   I
+
+  public eint(int, int, int);
+    descriptor: (III)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=4, locals=4, args_size=4
+         0: aload_0
+         1: invokespecial #14                 // Method java/lang/Object."<init>":()V
+         4: aload_0
+         5: ldc2_w        #24                 // long -1l
+         8: putfield      #9                  // Field t:J
+        11: aload_0
+        12: iconst_0
+        13: putfield      #7                  // Field donep:Z
+        16: aload_0
+        17: iload_1
+        18: iload_2
+        19: iload_3
+        20: invokevirtual #15                 // Method set:(III)V
+        23: return
+      LineNumberTable:
+        line 40: 0
+        line 29: 4
+        line 30: 11
+        line 40: 16
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      24     0  this   Leint;
+            0      24     1    ia   I
+            0      24     2    ib   I
+            0      24     3  idur   I
+
+  public void set(int, int, int);
+    descriptor: (III)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=3, locals=4, args_size=4
+         0: aload_0
+         1: iload_1
+         2: putfield      #16                 // Field a:I
+         5: aload_0
+         6: iload_2
+         7: putfield      #8                  // Field b:I
+        10: aload_0
+        11: iload_3
+        12: i2l
+        13: putfield      #12                 // Field dur:J
+        16: aload_0
+        17: aload_0
+        18: getfield      #16                 // Field a:I
+        21: putfield      #10                 // Field cx:I
+        24: return
+      LineNumberTable:
+        line 41: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      25     0  this   Leint;
+            0      25     1    ia   I
+            0      25     2    ib   I
+            0      25     3  idur   I
+
+  public int val();
+    descriptor: ()I
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=5, locals=10, args_size=1
+         0: aload_0
+         1: getfield      #9                  // Field t:J
+         4: ldc2_w        #24                 // long -1l
+         7: lcmp
+         8: ifne          23
+        11: aload_0
+        12: invokestatic  #11                 // Method java/lang/System.currentTimeMillis:()J
+        15: putfield      #9                  // Field t:J
+        18: aload_0
+        19: getfield      #16                 // Field a:I
+        22: ireturn
+        23: invokestatic  #11                 // Method java/lang/System.currentTimeMillis:()J
+        26: lstore_1
+        27: lload_1
+        28: aload_0
+        29: getfield      #9                  // Field t:J
+        32: lsub
+        33: lstore_3
+        34: lload_3
+        35: aload_0
+        36: getfield      #12                 // Field dur:J
+        39: lcmp
+        40: iflt          61
+        43: aload_0
+        44: iconst_1
+        45: putfield      #7                  // Field donep:Z
+        48: aload_0
+        49: aload_0
+        50: getfield      #8                  // Field b:I
+        53: putfield      #10                 // Field cx:I
+        56: aload_0
+        57: getfield      #8                  // Field b:I
+        60: ireturn
+        61: iconst_0
+        62: istore        5
+        64: aload_0
+        65: getfield      #12                 // Field dur:J
+        68: lload_3
+        69: lsub
+        70: lstore_3
+        71: lload_3
+        72: lload_3
+        73: lmul
+        74: lload_3
+        75: lmul
+        76: lstore        6
+        78: aload_0
+        79: getfield      #12                 // Field dur:J
+        82: aload_0
+        83: getfield      #12                 // Field dur:J
+        86: lmul
+        87: aload_0
+        88: getfield      #12                 // Field dur:J
+        91: lmul
+        92: lstore        8
+        94: iconst_1
+        95: istore        5
+        97: iload         5
+        99: ifeq          132
+       102: aload_0
+       103: lload         6
+       105: aload_0
+       106: getfield      #16                 // Field a:I
+       109: aload_0
+       110: getfield      #8                  // Field b:I
+       113: isub
+       114: i2l
+       115: lmul
+       116: lload         8
+       118: ldiv
+       119: aload_0
+       120: getfield      #8                  // Field b:I
+       123: i2l
+       124: ladd
+       125: l2i
+       126: putfield      #10                 // Field cx:I
+       129: goto          159
+       132: aload_0
+       133: lload         6
+       135: aload_0
+       136: getfield      #8                  // Field b:I
+       139: aload_0
+       140: getfield      #16                 // Field a:I
+       143: isub
+       144: i2l
+       145: lmul
+       146: lload         8
+       148: ldiv
+       149: aload_0
+       150: getfield      #16                 // Field a:I
+       153: i2l
+       154: ladd
+       155: l2i
+       156: putfield      #10                 // Field cx:I
+       159: aload_0
+       160: getfield      #10                 // Field cx:I
+       163: ireturn
+      LineNumberTable:
+        line 43: 0
+        line 45: 23
+        line 46: 27
+        line 47: 34
+        line 48: 61
+        line 59: 64
+        line 70: 97
+        line 71: 102
+        line 70: 129
+        line 73: 132
+        line 76: 159
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0     164     0  this   Leint;
+           27     137     1    nt   J
+           34     130     3    dt   J
+           64     100     5 tostartp   Z
+           78      86     6   top   J
+           94      70     8   bot   J
+}
+SourceFile: "cal2.java"

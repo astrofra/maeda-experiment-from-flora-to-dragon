@@ -1,0 +1,4 @@
+# Original captures and unedited tool output retain their original whitespace.
+archive/** -whitespace
+source/** -whitespace
+evidence/*.http.log -whitespace

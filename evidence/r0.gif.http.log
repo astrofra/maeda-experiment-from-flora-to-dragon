@@ -1,0 +1,25 @@
+--2026-10-01 08:00:41--  https://maedastudio.com/1997/cal3/ims/r0.gif
+Resolving maedastudio.com (maedastudio.com)... 107.180.232.68
+Connecting to maedastudio.com (maedastudio.com)|107.180.232.68|:443... connected.
+HTTP request sent, awaiting response... 
+  HTTP/1.1 200 OK
+  Date: Thu, 01 Oct 2026 06:00:41 GMT
+  Server: Apache
+  Upgrade: h2
+  Connection: Upgrade, Keep-Alive
+  Last-Modified: Sat, 07 Jan 2017 14:28:29 GMT
+  ETag: "8f-54581f2c0bfb4"
+  Accept-Ranges: bytes
+  Content-Length: 143
+  Cache-Control: max-age=2592000
+  Expires: Sat, 31 Oct 2026 06:00:41 GMT
+  Vary: User-Agent
+  Keep-Alive: timeout=5, max=100
+  Content-Type: image/gif
+Length: 143 [image/gif]
+Saving to: ‘/Users/fra/dev/maeda-calendar-flora/archive/assets/ims/r0.gif.part’
+
+     0K                                                       100% 27.3M=0s
+
+2026-10-01 08:00:41 (27.3 MB/s) - ‘/Users/fra/dev/maeda-calendar-flora/archive/assets/ims/r0.gif.part’ saved [143/143]
+

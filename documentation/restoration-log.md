@@ -1,0 +1,58 @@
+# Flora Calendar restoration log
+
+## 2026-10-01 — Request and initial inspection
+
+The user requested restoration of John Maeda's Java artwork at
+<https://maedastudio.com/1997/cal3/index.php?category=all&next=exists&prev=exists&this=flora_calendar>,
+using the `reactivate-maeda-java` skill, stopping when a functional C++11
+version is available with a launch shell script at the repository root.
+
+The repository initially contained only the GitLab starter README. Both the
+working tree and index were clean. There were no applicable AGENTS.md files.
+
+Implementation decisions: preserve downloaded originals and provenance before
+porting; inspect and cross-decompile the actual applet; build a Java reference
+only as needed for fidelity comparisons; implement the native version with SDL2.
+Stop at the runnable native application, without installers, JVM bundling, web
+ports, or publication. Use local milestone commits as instructed by the skill;
+do not push.
+
+The web reader could not open the supplied URL. Recovery proceeds with `wget`
+and saved HTTP response headers. Homebrew provides Java, CMake and SDL2; the
+macOS Java registry does not list a JVM, so use the available Java executables
+directly rather than `/usr/libexec/java_home`.
+
+## 2026-10-01 — Recovery and cross-decompilation completed
+
+The saved HTML explicitly identifies Calendar #3 “Flora”, `cal2.class`, and a
+400 × 400 surface. The codebase is historical HTTP/www; downloads use the
+working HTTPS host from the supplied URL. All 29 archived files (page, six
+classes, 22 GIFs) have provenance and hashes in `archive/manifest.jsonl`.
+The class dependency closure has no unresolved application references.
+`javap -c -p -verbose` output is retained for each class.
+
+CFR 0.152 and Procyon 0.6.0 agree on the active rendering and interaction logic.
+Both reconstruct `Ctm`'s integer fixed-point Bézier subdivision and the different
+float/integer easing arithmetic. Bytecode confirms integer truncation in
+`i * 360 / 14` and in `eint`, and a release-triggered morph (not mouse-down).
+Unused calendar tables do not determine the displayed date: it reads local
+month/day each frame. There is no random input or audio dependency.
+
+Eight presets are defined, although the capacity is fourteen. The petal loop
+is `1 <= i < 14`, hence thirteen petals. Rotation takes ten seconds; the
+original worker sleeps five milliseconds after drawing. Morphs last 2000 ms
+and start when first sampled. Rapid releases use the interpolator's cached
+state, including its unusual `next()` assignment to the target.
+
+The 22 GIFs are single-frame and fully opaque; none declares transparency
+(`evidence/assets.json`). Preserve those pixels, including black backgrounds;
+do not infer a color key from a corner pixel. All images decode successfully.
+
+The neighboring `maeda-recreation-calendar2` project was inspected as the skill's
+case study. The recovered main class matches its recorded hash. Its C17 port
+was reviewed for context, but this project will use a fresh C++11 model with
+RAII, embedded original pixels and independent comparisons against Java.
+
+Next: create a small Java reference harness from the CFR copy, with controlled
+clock/date and polygon capture. This is validation support rather than a full
+Java distribution, so Gradle/JVM packaging is outside the requested endpoint.

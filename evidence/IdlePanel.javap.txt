@@ -1,0 +1,363 @@
+Classfile /Users/fra/dev/maeda-calendar-flora/archive/classes/IdlePanel.class
+  Last modified 7 Jan 2017; size 1795 bytes
+  SHA-256 checksum 5eb8bc4b746cc9116cfdb4c99d69d4b7c2578abb8a5c33895a59ad306db54022
+  Compiled from "IdlePanel.java"
+public class IdlePanel extends java.awt.Panel implements java.lang.Runnable
+  minor version: 3
+  major version: 45
+  flags: (0x0001) ACC_PUBLIC
+  this_class: #6                          // IdlePanel
+  super_class: #1                         // java/awt/Panel
+  interfaces: 1, fields: 5, methods: 8, attributes: 1
+Constant pool:
+    #1 = Class              #90           // java/awt/Panel
+    #2 = Class              #91           // java/awt/Component
+    #3 = Class              #106          // java/lang/Thread
+    #4 = Class              #63           // java/awt/Event
+    #5 = Class              #81           // java/lang/Runnable
+    #6 = Class              #89           // IdlePanel
+    #7 = Class              #98           // java/lang/InterruptedException
+    #8 = Methodref          #6.#51        // IdlePanel.stop:()V
+    #9 = Methodref          #3.#40        // java/lang/Thread.start:()V
+   #10 = Methodref          #3.#35        // java/lang/Thread.resume:()V
+   #11 = Methodref          #3.#48        // java/lang/Thread.sleep:(J)V
+   #12 = Methodref          #2.#33        // java/awt/Component.show:()V
+   #13 = Fieldref           #6.#38        // IdlePanel.sleep:J
+   #14 = Fieldref           #6.#43        // IdlePanel.my:I
+   #15 = Fieldref           #6.#36        // IdlePanel.mbutton:Z
+   #16 = Methodref          #2.#39        // java/awt/Component.hide:()V
+   #17 = Fieldref           #4.#32        // java/awt/Event.x:I
+   #18 = Methodref          #1.#31        // java/awt/Panel."<init>":()V
+   #19 = Methodref          #3.#46        // java/lang/Thread."<init>":(Ljava/lang/Runnable;)V
+   #20 = Methodref          #2.#52        // java/awt/Component.getGraphics:()Ljava/awt/Graphics;
+   #21 = Methodref          #3.#51        // java/lang/Thread.stop:()V
+   #22 = Methodref          #3.#50        // java/lang/Thread.suspend:()V
+   #23 = Methodref          #3.#34        // java/lang/Thread.setPriority:(I)V
+   #24 = Methodref          #2.#37        // java/awt/Component.handleEvent:(Ljava/awt/Event;)Z
+   #25 = Methodref          #6.#44        // IdlePanel.redraw:(Ljava/awt/Graphics;)V
+   #26 = Fieldref           #6.#49        // IdlePanel.mx:I
+   #27 = Fieldref           #4.#42        // java/awt/Event.id:I
+   #28 = Fieldref           #4.#47        // java/awt/Event.y:I
+   #29 = Methodref          #3.#45        // java/lang/Thread.isAlive:()Z
+   #30 = Fieldref           #6.#41        // IdlePanel.engine:Ljava/lang/Thread;
+   #31 = NameAndType        #104:#72      // "<init>":()V
+   #32 = NameAndType        #80:#93       // x:I
+   #33 = NameAndType        #99:#72       // show:()V
+   #34 = NameAndType        #67:#105      // setPriority:(I)V
+   #35 = NameAndType        #62:#72       // resume:()V
+   #36 = NameAndType        #108:#87      // mbutton:Z
+   #37 = NameAndType        #88:#107      // handleEvent:(Ljava/awt/Event;)Z
+   #38 = NameAndType        #95:#92       // sleep:J
+   #39 = NameAndType        #101:#72      // hide:()V
+   #40 = NameAndType        #58:#72       // start:()V
+   #41 = NameAndType        #68:#100      // engine:Ljava/lang/Thread;
+   #42 = NameAndType        #75:#93       // id:I
+   #43 = NameAndType        #85:#93       // my:I
+   #44 = NameAndType        #71:#77       // redraw:(Ljava/awt/Graphics;)V
+   #45 = NameAndType        #57:#69       // isAlive:()Z
+   #46 = NameAndType        #104:#65      // "<init>":(Ljava/lang/Runnable;)V
+   #47 = NameAndType        #79:#93       // y:I
+   #48 = NameAndType        #95:#61       // sleep:(J)V
+   #49 = NameAndType        #86:#93       // mx:I
+   #50 = NameAndType        #76:#72       // suspend:()V
+   #51 = NameAndType        #102:#72      // stop:()V
+   #52 = NameAndType        #78:#73       // getGraphics:()Ljava/awt/Graphics;
+   #53 = Long               5l
+   #55 = Utf8               LineNumberTable
+   #56 = Utf8               ConstantValue
+   #57 = Utf8               isAlive
+   #58 = Utf8               start
+   #59 = Utf8               LIdlePanel;
+   #60 = Utf8               Exceptions
+   #61 = Utf8               (J)V
+   #62 = Utf8               resume
+   #63 = Utf8               java/awt/Event
+   #64 = Utf8               SourceFile
+   #65 = Utf8               (Ljava/lang/Runnable;)V
+   #66 = Utf8               LocalVariableTable
+   #67 = Utf8               setPriority
+   #68 = Utf8               engine
+   #69 = Utf8               ()Z
+   #70 = Utf8               run
+   #71 = Utf8               redraw
+   #72 = Utf8               ()V
+   #73 = Utf8               ()Ljava/awt/Graphics;
+   #74 = Utf8               this
+   #75 = Utf8               id
+   #76 = Utf8               suspend
+   #77 = Utf8               (Ljava/awt/Graphics;)V
+   #78 = Utf8               getGraphics
+   #79 = Utf8               y
+   #80 = Utf8               x
+   #81 = Utf8               java/lang/Runnable
+   #82 = Utf8               g
+   #83 = Utf8               e
+   #84 = Utf8               Ljava/awt/Event;
+   #85 = Utf8               my
+   #86 = Utf8               mx
+   #87 = Utf8               Z
+   #88 = Utf8               handleEvent
+   #89 = Utf8               IdlePanel
+   #90 = Utf8               java/awt/Panel
+   #91 = Utf8               java/awt/Component
+   #92 = Utf8               J
+   #93 = Utf8               I
+   #94 = Utf8               IdlePanel.java
+   #95 = Utf8               sleep
+   #96 = Utf8               Code
+   #97 = Utf8               LocalVariables
+   #98 = Utf8               java/lang/InterruptedException
+   #99 = Utf8               show
+  #100 = Utf8               Ljava/lang/Thread;
+  #101 = Utf8               hide
+  #102 = Utf8               stop
+  #103 = Utf8               Ljava/awt/Graphics;
+  #104 = Utf8               <init>
+  #105 = Utf8               (I)V
+  #106 = Utf8               java/lang/Thread
+  #107 = Utf8               (Ljava/awt/Event;)Z
+  #108 = Utf8               mbutton
+{
+  java.lang.Thread engine;
+    descriptor: Ljava/lang/Thread;
+    flags: (0x0000)
+
+  long sleep;
+    descriptor: J
+    flags: (0x0000)
+
+  public int mx;
+    descriptor: I
+    flags: (0x0001) ACC_PUBLIC
+
+  public int my;
+    descriptor: I
+    flags: (0x0001) ACC_PUBLIC
+
+  public boolean mbutton;
+    descriptor: Z
+    flags: (0x0001) ACC_PUBLIC
+
+  public void start();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=4, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #30                 // Field engine:Ljava/lang/Thread;
+         4: ifnonnull     35
+         7: aload_0
+         8: new           #3                  // class java/lang/Thread
+        11: dup
+        12: aload_0
+        13: invokespecial #19                 // Method java/lang/Thread."<init>":(Ljava/lang/Runnable;)V
+        16: putfield      #30                 // Field engine:Ljava/lang/Thread;
+        19: aload_0
+        20: getfield      #30                 // Field engine:Ljava/lang/Thread;
+        23: invokevirtual #9                  // Method java/lang/Thread.start:()V
+        26: aload_0
+        27: getfield      #30                 // Field engine:Ljava/lang/Thread;
+        30: bipush        10
+        32: invokevirtual #23                 // Method java/lang/Thread.setPriority:(I)V
+        35: return
+      LineNumberTable:
+        line 9: 0
+        line 10: 7
+        line 8: 35
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      36     0  this   LIdlePanel;
+
+  public void stop();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #30                 // Field engine:Ljava/lang/Thread;
+         4: ifnull        29
+         7: aload_0
+         8: getfield      #30                 // Field engine:Ljava/lang/Thread;
+        11: invokevirtual #29                 // Method java/lang/Thread.isAlive:()Z
+        14: ifeq          29
+        17: aload_0
+        18: getfield      #30                 // Field engine:Ljava/lang/Thread;
+        21: invokevirtual #21                 // Method java/lang/Thread.stop:()V
+        24: aload_0
+        25: aconst_null
+        26: putfield      #30                 // Field engine:Ljava/lang/Thread;
+        29: return
+      LineNumberTable:
+        line 13: 0
+        line 14: 17
+        line 15: 24
+        line 12: 29
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      30     0  this   LIdlePanel;
+
+  public void run();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=2, args_size=1
+         0: aload_0
+         1: invokevirtual #20                 // Method java/awt/Component.getGraphics:()Ljava/awt/Graphics;
+         4: astore_1
+         5: aload_1
+         6: ifnull        14
+         9: aload_0
+        10: aload_1
+        11: invokevirtual #25                 // Method redraw:(Ljava/awt/Graphics;)V
+        14: aload_0
+        15: getfield      #13                 // Field sleep:J
+        18: invokestatic  #11                 // Method java/lang/Thread.sleep:(J)V
+        21: goto          0
+        24: pop
+        25: aload_0
+        26: invokevirtual #8                  // Method stop:()V
+        29: goto          0
+      Exception table:
+         from    to  target type
+            14    21    24   Class java/lang/InterruptedException
+      LineNumberTable:
+        line 20: 0
+        line 21: 5
+        line 22: 9
+        line 23: 14
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      32     0  this   LIdlePanel;
+            5      27     1     g   Ljava/awt/Graphics;
+
+  public void redraw(java.awt.Graphics);
+    descriptor: (Ljava/awt/Graphics;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=0, locals=2, args_size=2
+         0: return
+      LineNumberTable:
+        line 26: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       1     0  this   LIdlePanel;
+            0       1     1     g   Ljava/awt/Graphics;
+
+  public void hide();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #30                 // Field engine:Ljava/lang/Thread;
+         4: invokevirtual #22                 // Method java/lang/Thread.suspend:()V
+         7: aload_0
+         8: invokespecial #16                 // Method java/awt/Component.hide:()V
+        11: return
+      LineNumberTable:
+        line 30: 0
+        line 28: 11
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      12     0  this   LIdlePanel;
+
+  public void show();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #30                 // Field engine:Ljava/lang/Thread;
+         4: invokevirtual #10                 // Method java/lang/Thread.resume:()V
+         7: aload_0
+         8: invokespecial #12                 // Method java/awt/Component.show:()V
+        11: return
+      LineNumberTable:
+        line 34: 0
+        line 32: 11
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      12     0  this   LIdlePanel;
+
+  public boolean handleEvent(java.awt.Event);
+    descriptor: (Ljava/awt/Event;)Z
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_1
+         1: getfield      #27                 // Field java/awt/Event.id:I
+         4: tableswitch   { // 501 to 506
+                     501: 44
+                     502: 68
+                     503: 68
+                     504: 92
+                     505: 92
+                     506: 44
+                 default: 92
+            }
+        44: aload_0
+        45: iconst_1
+        46: putfield      #15                 // Field mbutton:Z
+        49: aload_0
+        50: aload_1
+        51: getfield      #17                 // Field java/awt/Event.x:I
+        54: putfield      #26                 // Field mx:I
+        57: aload_0
+        58: aload_1
+        59: getfield      #28                 // Field java/awt/Event.y:I
+        62: putfield      #14                 // Field my:I
+        65: goto          92
+        68: aload_0
+        69: iconst_0
+        70: putfield      #15                 // Field mbutton:Z
+        73: aload_0
+        74: aload_1
+        75: getfield      #17                 // Field java/awt/Event.x:I
+        78: putfield      #26                 // Field mx:I
+        81: aload_0
+        82: aload_1
+        83: getfield      #28                 // Field java/awt/Event.y:I
+        86: putfield      #14                 // Field my:I
+        89: goto          92
+        92: aload_0
+        93: aload_1
+        94: invokespecial #24                 // Method java/awt/Component.handleEvent:(Ljava/awt/Event;)Z
+        97: ireturn
+      LineNumberTable:
+        line 41: 0
+        line 45: 44
+        line 46: 49
+        line 47: 65
+        line 50: 68
+        line 51: 73
+        line 52: 89
+        line 56: 92
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      98     0  this   LIdlePanel;
+            0      98     1     e   Ljava/awt/Event;
+
+  public IdlePanel();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=3, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #18                 // Method java/awt/Panel."<init>":()V
+         4: aload_0
+         5: ldc2_w        #53                 // long 5l
+         8: putfield      #13                 // Field sleep:J
+        11: aload_0
+        12: iconst_0
+        13: putfield      #15                 // Field mbutton:Z
+        16: return
+      LineNumberTable:
+        line 5: 0
+        line 7: 4
+        line 39: 11
+        line 5: 16
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      17     0  this   LIdlePanel;
+}
+SourceFile: "IdlePanel.java"

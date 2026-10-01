@@ -1,0 +1,425 @@
+Classfile /Users/fra/dev/maeda-calendar-flora/archive/classes/cal2.class
+  Last modified 7 Jan 2017; size 2496 bytes
+  SHA-256 checksum ac70a7199139e5843bfc1eeaddb733dfef1003447a5199ec310850fc87e31c1b
+  Compiled from "cal2.java"
+public class cal2 extends java.applet.Applet
+  minor version: 3
+  major version: 45
+  flags: (0x0001) ACC_PUBLIC
+  this_class: #14                         // cal2
+  super_class: #12                        // java/applet/Applet
+  interfaces: 0, fields: 4, methods: 4, attributes: 1
+Constant pool:
+    #1 = String             #123          // .gif
+    #2 = String             #108          // Center
+    #3 = String             #132          // ims/r
+    #4 = String             #138          // ims/b
+    #5 = String             #134          // ims/maeda2.gif
+    #6 = String             #150          // problem loading shisim
+    #7 = String             #142          // shisim loaded
+    #8 = String             #78           // couldn\'t load nums
+    #9 = String             #105          // ims/shiseido.gif
+   #10 = Class              #119          // java/awt/Container
+   #11 = Class              #143          // cal2panel
+   #12 = Class              #122          // java/applet/Applet
+   #13 = Class              #113          // java/awt/Component
+   #14 = Class              #82           // cal2
+   #15 = Class              #147          // java/awt/Image
+   #16 = Class              #104          // eint
+   #17 = Class              #133          // java/lang/StringBuffer
+   #18 = Class              #80           // java/lang/System
+   #19 = Class              #74           // efloat
+   #20 = Class              #141          // java/awt/MediaTracker
+   #21 = Class              #131          // java/lang/InterruptedException
+   #22 = Class              #70           // java/io/PrintStream
+   #23 = Class              #83           // java/awt/BorderLayout
+   #24 = Fieldref           #18.#49       // java/lang/System.out:Ljava/io/PrintStream;
+   #25 = Methodref          #23.#48       // java/awt/BorderLayout."<init>":()V
+   #26 = Methodref          #17.#48       // java/lang/StringBuffer."<init>":()V
+   #27 = Methodref          #10.#55       // java/awt/Container.setLayout:(Ljava/awt/LayoutManager;)V
+   #28 = Methodref          #17.#54       // java/lang/StringBuffer.append:(Ljava/lang/Object;)Ljava/lang/StringBuffer;
+   #29 = Fieldref           #14.#65       // cal2.shisim:Ljava/awt/Image;
+   #30 = Methodref          #11.#67       // cal2panel."<init>":(Ljava/awt/Image;Ljava/awt/Image;[Ljava/awt/Image;[Ljava/awt/Image;)V
+   #31 = Fieldref           #14.#63       // cal2.imsr:[Ljava/awt/Image;
+   #32 = Methodref          #17.#64       // java/lang/StringBuffer.append:(Ljava/lang/String;)Ljava/lang/StringBuffer;
+   #33 = Methodref          #12.#50       // java/applet/Applet.getCodeBase:()Ljava/net/URL;
+   #34 = Methodref          #17.#56       // java/lang/StringBuffer.append:(I)Ljava/lang/StringBuffer;
+   #35 = Methodref          #22.#68       // java/io/PrintStream.println:(Ljava/lang/String;)V
+   #36 = Methodref          #20.#53       // java/awt/MediaTracker.addImage:(Ljava/awt/Image;I)V
+   #37 = Methodref          #12.#58       // java/applet/Applet.init:()V
+   #38 = Methodref          #20.#62       // java/awt/MediaTracker."<init>":(Ljava/awt/Component;)V
+   #39 = Methodref          #12.#69       // java/applet/Applet.getImage:(Ljava/net/URL;Ljava/lang/String;)Ljava/awt/Image;
+   #40 = Methodref          #12.#48       // java/applet/Applet."<init>":()V
+   #41 = Methodref          #13.#51       // java/awt/Component.handleEvent:(Ljava/awt/Event;)Z
+   #42 = Methodref          #17.#52       // java/lang/StringBuffer.toString:()Ljava/lang/String;
+   #43 = Fieldref           #14.#57       // cal2.maedaim:Ljava/awt/Image;
+   #44 = Methodref          #20.#66       // java/awt/MediaTracker.waitForID:(I)V
+   #45 = Fieldref           #14.#59       // cal2.imsb:[Ljava/awt/Image;
+   #46 = Methodref          #12.#60       // java/applet/Applet.resize:(II)V
+   #47 = Methodref          #10.#61       // java/awt/Container.add:(Ljava/lang/String;Ljava/awt/Component;)Ljava/awt/Component;
+   #48 = NameAndType        #146:#93      // "<init>":()V
+   #49 = NameAndType        #103:#121     // out:Ljava/io/PrintStream;
+   #50 = NameAndType        #90:#127      // getCodeBase:()Ljava/net/URL;
+   #51 = NameAndType        #107:#149     // handleEvent:(Ljava/awt/Event;)Z
+   #52 = NameAndType        #117:#136     // toString:()Ljava/lang/String;
+   #53 = NameAndType        #75:#112      // addImage:(Ljava/awt/Image;I)V
+   #54 = NameAndType        #92:#101      // append:(Ljava/lang/Object;)Ljava/lang/StringBuffer;
+   #55 = NameAndType        #135:#137     // setLayout:(Ljava/awt/LayoutManager;)V
+   #56 = NameAndType        #92:#84       // append:(I)Ljava/lang/StringBuffer;
+   #57 = NameAndType        #106:#96      // maedaim:Ljava/awt/Image;
+   #58 = NameAndType        #116:#93      // init:()V
+   #59 = NameAndType        #118:#89      // imsb:[Ljava/awt/Image;
+   #60 = NameAndType        #126:#139     // resize:(II)V
+   #61 = NameAndType        #76:#110      // add:(Ljava/lang/String;Ljava/awt/Component;)Ljava/awt/Component;
+   #62 = NameAndType        #146:#98      // "<init>":(Ljava/awt/Component;)V
+   #63 = NameAndType        #111:#89      // imsr:[Ljava/awt/Image;
+   #64 = NameAndType        #92:#130      // append:(Ljava/lang/String;)Ljava/lang/StringBuffer;
+   #65 = NameAndType        #129:#96      // shisim:Ljava/awt/Image;
+   #66 = NameAndType        #91:#145      // waitForID:(I)V
+   #67 = NameAndType        #146:#120     // "<init>":(Ljava/awt/Image;Ljava/awt/Image;[Ljava/awt/Image;[Ljava/awt/Image;)V
+   #68 = NameAndType        #114:#73      // println:(Ljava/lang/String;)V
+   #69 = NameAndType        #81:#88       // getImage:(Ljava/net/URL;Ljava/lang/String;)Ljava/awt/Image;
+   #70 = Utf8               java/io/PrintStream
+   #71 = Utf8               LineNumberTable
+   #72 = Utf8               ConstantValue
+   #73 = Utf8               (Ljava/lang/String;)V
+   #74 = Utf8               efloat
+   #75 = Utf8               addImage
+   #76 = Utf8               add
+   #77 = Utf8               Exceptions
+   #78 = Utf8               couldn\'t load nums
+   #79 = Utf8               SourceFile
+   #80 = Utf8               java/lang/System
+   #81 = Utf8               getImage
+   #82 = Utf8               cal2
+   #83 = Utf8               java/awt/BorderLayout
+   #84 = Utf8               (I)Ljava/lang/StringBuffer;
+   #85 = Utf8               LocalVariableTable
+   #86 = Utf8               Ljava/awt/MediaTracker;
+   #87 = Utf8               event
+   #88 = Utf8               (Ljava/net/URL;Ljava/lang/String;)Ljava/awt/Image;
+   #89 = Utf8               [Ljava/awt/Image;
+   #90 = Utf8               getCodeBase
+   #91 = Utf8               waitForID
+   #92 = Utf8               append
+   #93 = Utf8               ()V
+   #94 = Utf8               this
+   #95 = Utf8               (Ljava/awt/Graphics;)V
+   #96 = Utf8               Ljava/awt/Image;
+   #97 = Utf8               tracker
+   #98 = Utf8               (Ljava/awt/Component;)V
+   #99 = Utf8               i
+  #100 = Utf8               g
+  #101 = Utf8               (Ljava/lang/Object;)Ljava/lang/StringBuffer;
+  #102 = Utf8               Ljava/awt/Event;
+  #103 = Utf8               out
+  #104 = Utf8               eint
+  #105 = Utf8               ims/shiseido.gif
+  #106 = Utf8               maedaim
+  #107 = Utf8               handleEvent
+  #108 = Utf8               Center
+  #109 = Utf8               mt
+  #110 = Utf8               (Ljava/lang/String;Ljava/awt/Component;)Ljava/awt/Component;
+  #111 = Utf8               imsr
+  #112 = Utf8               (Ljava/awt/Image;I)V
+  #113 = Utf8               java/awt/Component
+  #114 = Utf8               println
+  #115 = Utf8               I
+  #116 = Utf8               init
+  #117 = Utf8               toString
+  #118 = Utf8               imsb
+  #119 = Utf8               java/awt/Container
+  #120 = Utf8               (Ljava/awt/Image;Ljava/awt/Image;[Ljava/awt/Image;[Ljava/awt/Image;)V
+  #121 = Utf8               Ljava/io/PrintStream;
+  #122 = Utf8               java/applet/Applet
+  #123 = Utf8               .gif
+  #124 = Utf8               Code
+  #125 = Utf8               LocalVariables
+  #126 = Utf8               resize
+  #127 = Utf8               ()Ljava/net/URL;
+  #128 = Utf8               paint
+  #129 = Utf8               shisim
+  #130 = Utf8               (Ljava/lang/String;)Ljava/lang/StringBuffer;
+  #131 = Utf8               java/lang/InterruptedException
+  #132 = Utf8               ims/r
+  #133 = Utf8               java/lang/StringBuffer
+  #134 = Utf8               ims/maeda2.gif
+  #135 = Utf8               setLayout
+  #136 = Utf8               ()Ljava/lang/String;
+  #137 = Utf8               (Ljava/awt/LayoutManager;)V
+  #138 = Utf8               ims/b
+  #139 = Utf8               (II)V
+  #140 = Utf8               Lcal2;
+  #141 = Utf8               java/awt/MediaTracker
+  #142 = Utf8               shisim loaded
+  #143 = Utf8               cal2panel
+  #144 = Utf8               Ljava/awt/Graphics;
+  #145 = Utf8               (I)V
+  #146 = Utf8               <init>
+  #147 = Utf8               java/awt/Image
+  #148 = Utf8               cal2.java
+  #149 = Utf8               (Ljava/awt/Event;)Z
+  #150 = Utf8               problem loading shisim
+{
+  java.awt.Image shisim;
+    descriptor: Ljava/awt/Image;
+    flags: (0x0000)
+
+  java.awt.Image maedaim;
+    descriptor: Ljava/awt/Image;
+    flags: (0x0000)
+
+  java.awt.Image[] imsr;
+    descriptor: [Ljava/awt/Image;
+    flags: (0x0000)
+
+  java.awt.Image[] imsb;
+    descriptor: [Ljava/awt/Image;
+    flags: (0x0000)
+
+  public void init();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=8, locals=4, args_size=1
+         0: aload_0
+         1: invokespecial #37                 // Method java/applet/Applet.init:()V
+         4: aload_0
+         5: new           #23                 // class java/awt/BorderLayout
+         8: dup
+         9: invokespecial #25                 // Method java/awt/BorderLayout."<init>":()V
+        12: invokevirtual #27                 // Method java/awt/Container.setLayout:(Ljava/awt/LayoutManager;)V
+        15: aload_0
+        16: sipush        400
+        19: sipush        400
+        22: invokevirtual #46                 // Method java/applet/Applet.resize:(II)V
+        25: aload_0
+        26: aload_0
+        27: aload_0
+        28: invokevirtual #33                 // Method java/applet/Applet.getCodeBase:()Ljava/net/URL;
+        31: ldc           #9                  // String ims/shiseido.gif
+        33: invokevirtual #39                 // Method java/applet/Applet.getImage:(Ljava/net/URL;Ljava/lang/String;)Ljava/awt/Image;
+        36: putfield      #29                 // Field shisim:Ljava/awt/Image;
+        39: new           #20                 // class java/awt/MediaTracker
+        42: dup
+        43: aload_0
+        44: invokespecial #38                 // Method java/awt/MediaTracker."<init>":(Ljava/awt/Component;)V
+        47: astore_1
+        48: aload_1
+        49: aload_0
+        50: getfield      #29                 // Field shisim:Ljava/awt/Image;
+        53: iconst_0
+        54: invokevirtual #36                 // Method java/awt/MediaTracker.addImage:(Ljava/awt/Image;I)V
+        57: aload_0
+        58: aload_0
+        59: aload_0
+        60: invokevirtual #33                 // Method java/applet/Applet.getCodeBase:()Ljava/net/URL;
+        63: ldc           #5                  // String ims/maeda2.gif
+        65: invokevirtual #39                 // Method java/applet/Applet.getImage:(Ljava/net/URL;Ljava/lang/String;)Ljava/awt/Image;
+        68: putfield      #43                 // Field maedaim:Ljava/awt/Image;
+        71: aload_1
+        72: aload_0
+        73: getfield      #43                 // Field maedaim:Ljava/awt/Image;
+        76: iconst_0
+        77: invokevirtual #36                 // Method java/awt/MediaTracker.addImage:(Ljava/awt/Image;I)V
+        80: aload_1
+        81: iconst_0
+        82: invokevirtual #44                 // Method java/awt/MediaTracker.waitForID:(I)V
+        85: goto          98
+        88: pop
+        89: getstatic     #24                 // Field java/lang/System.out:Ljava/io/PrintStream;
+        92: ldc           #6                  // String problem loading shisim
+        94: invokevirtual #35                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+        97: return
+        98: getstatic     #24                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       101: new           #17                 // class java/lang/StringBuffer
+       104: dup
+       105: invokespecial #26                 // Method java/lang/StringBuffer."<init>":()V
+       108: ldc           #7                  // String shisim loaded
+       110: invokevirtual #32                 // Method java/lang/StringBuffer.append:(Ljava/lang/String;)Ljava/lang/StringBuffer;
+       113: aload_0
+       114: getfield      #29                 // Field shisim:Ljava/awt/Image;
+       117: invokevirtual #28                 // Method java/lang/StringBuffer.append:(Ljava/lang/Object;)Ljava/lang/StringBuffer;
+       120: invokevirtual #42                 // Method java/lang/StringBuffer.toString:()Ljava/lang/String;
+       123: invokevirtual #35                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+       126: aload_0
+       127: bipush        10
+       129: anewarray     #15                 // class java/awt/Image
+       132: putfield      #31                 // Field imsr:[Ljava/awt/Image;
+       135: aload_0
+       136: bipush        10
+       138: anewarray     #15                 // class java/awt/Image
+       141: putfield      #45                 // Field imsb:[Ljava/awt/Image;
+       144: new           #20                 // class java/awt/MediaTracker
+       147: dup
+       148: aload_0
+       149: invokespecial #38                 // Method java/awt/MediaTracker."<init>":(Ljava/awt/Component;)V
+       152: astore_3
+       153: iconst_0
+       154: istore_2
+       155: goto          259
+       158: aload_0
+       159: getfield      #31                 // Field imsr:[Ljava/awt/Image;
+       162: iload_2
+       163: aload_0
+       164: aload_0
+       165: invokevirtual #33                 // Method java/applet/Applet.getCodeBase:()Ljava/net/URL;
+       168: new           #17                 // class java/lang/StringBuffer
+       171: dup
+       172: invokespecial #26                 // Method java/lang/StringBuffer."<init>":()V
+       175: ldc           #3                  // String ims/r
+       177: invokevirtual #32                 // Method java/lang/StringBuffer.append:(Ljava/lang/String;)Ljava/lang/StringBuffer;
+       180: iload_2
+       181: invokevirtual #34                 // Method java/lang/StringBuffer.append:(I)Ljava/lang/StringBuffer;
+       184: ldc           #1                  // String .gif
+       186: invokevirtual #32                 // Method java/lang/StringBuffer.append:(Ljava/lang/String;)Ljava/lang/StringBuffer;
+       189: invokevirtual #42                 // Method java/lang/StringBuffer.toString:()Ljava/lang/String;
+       192: invokevirtual #39                 // Method java/applet/Applet.getImage:(Ljava/net/URL;Ljava/lang/String;)Ljava/awt/Image;
+       195: aastore
+       196: aload_3
+       197: aload_0
+       198: getfield      #31                 // Field imsr:[Ljava/awt/Image;
+       201: iload_2
+       202: aaload
+       203: iconst_1
+       204: invokevirtual #36                 // Method java/awt/MediaTracker.addImage:(Ljava/awt/Image;I)V
+       207: aload_0
+       208: getfield      #45                 // Field imsb:[Ljava/awt/Image;
+       211: iload_2
+       212: aload_0
+       213: aload_0
+       214: invokevirtual #33                 // Method java/applet/Applet.getCodeBase:()Ljava/net/URL;
+       217: new           #17                 // class java/lang/StringBuffer
+       220: dup
+       221: invokespecial #26                 // Method java/lang/StringBuffer."<init>":()V
+       224: ldc           #4                  // String ims/b
+       226: invokevirtual #32                 // Method java/lang/StringBuffer.append:(Ljava/lang/String;)Ljava/lang/StringBuffer;
+       229: iload_2
+       230: invokevirtual #34                 // Method java/lang/StringBuffer.append:(I)Ljava/lang/StringBuffer;
+       233: ldc           #1                  // String .gif
+       235: invokevirtual #32                 // Method java/lang/StringBuffer.append:(Ljava/lang/String;)Ljava/lang/StringBuffer;
+       238: invokevirtual #42                 // Method java/lang/StringBuffer.toString:()Ljava/lang/String;
+       241: invokevirtual #39                 // Method java/applet/Applet.getImage:(Ljava/net/URL;Ljava/lang/String;)Ljava/awt/Image;
+       244: aastore
+       245: aload_3
+       246: aload_0
+       247: getfield      #45                 // Field imsb:[Ljava/awt/Image;
+       250: iload_2
+       251: aaload
+       252: iconst_1
+       253: invokevirtual #36                 // Method java/awt/MediaTracker.addImage:(Ljava/awt/Image;I)V
+       256: iinc          2, 1
+       259: iload_2
+       260: bipush        10
+       262: if_icmplt     158
+       265: aload_3
+       266: iconst_1
+       267: invokevirtual #44                 // Method java/awt/MediaTracker.waitForID:(I)V
+       270: goto          282
+       273: pop
+       274: getstatic     #24                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       277: ldc           #8                  // String couldn\'t load nums
+       279: invokevirtual #35                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+       282: aload_0
+       283: ldc           #2                  // String Center
+       285: new           #11                 // class cal2panel
+       288: dup
+       289: aload_0
+       290: getfield      #29                 // Field shisim:Ljava/awt/Image;
+       293: aload_0
+       294: getfield      #43                 // Field maedaim:Ljava/awt/Image;
+       297: aload_0
+       298: getfield      #31                 // Field imsr:[Ljava/awt/Image;
+       301: aload_0
+       302: getfield      #45                 // Field imsb:[Ljava/awt/Image;
+       305: invokespecial #30                 // Method cal2panel."<init>":(Ljava/awt/Image;Ljava/awt/Image;[Ljava/awt/Image;[Ljava/awt/Image;)V
+       308: invokevirtual #47                 // Method java/awt/Container.add:(Ljava/lang/String;Ljava/awt/Component;)Ljava/awt/Component;
+       311: pop
+       312: return
+      Exception table:
+         from    to  target type
+            80    85    88   Class java/lang/InterruptedException
+           265   270   273   Class java/lang/InterruptedException
+      LineNumberTable:
+        line 428: 0
+        line 431: 4
+        line 433: 15
+        line 434: 25
+        line 436: 39
+        line 437: 48
+        line 438: 57
+        line 439: 71
+        line 440: 80
+        line 441: 80
+        line 440: 85
+        line 443: 88
+        line 444: 89
+        line 445: 97
+        line 447: 98
+        line 448: 126
+        line 449: 135
+        line 451: 144
+        line 452: 153
+        line 453: 158
+        line 454: 196
+        line 455: 207
+        line 456: 245
+        line 452: 256
+        line 458: 265
+        line 459: 265
+        line 458: 270
+        line 460: 273
+        line 461: 274
+        line 463: 282
+        line 426: 312
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0     313     0  this   Lcal2;
+           48     265     1 tracker   Ljava/awt/MediaTracker;
+          155     158     2     i   I
+          153     160     3    mt   Ljava/awt/MediaTracker;
+
+  public boolean handleEvent(java.awt.Event);
+    descriptor: (Ljava/awt/Event;)Z
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: aload_1
+         2: invokespecial #41                 // Method java/awt/Component.handleEvent:(Ljava/awt/Event;)Z
+         5: ireturn
+      LineNumberTable:
+        line 467: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       6     0  this   Lcal2;
+            0       6     1 event   Ljava/awt/Event;
+
+  public void paint(java.awt.Graphics);
+    descriptor: (Ljava/awt/Graphics;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=0, locals=2, args_size=2
+         0: return
+      LineNumberTable:
+        line 470: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       1     0  this   Lcal2;
+            0       1     1     g   Ljava/awt/Graphics;
+
+  public cal2();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #40                 // Method java/applet/Applet."<init>":()V
+         4: return
+      LineNumberTable:
+        line 422: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lcal2;
+}
+SourceFile: "cal2.java"

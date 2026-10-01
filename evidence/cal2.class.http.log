@@ -1,0 +1,25 @@
+--2026-10-01 08:00:09--  https://maedastudio.com/1997/cal3/cal2.class
+Resolving maedastudio.com (maedastudio.com)... 107.180.232.68
+Connecting to maedastudio.com (maedastudio.com)|107.180.232.68|:443... connected.
+HTTP request sent, awaiting response... 
+  HTTP/1.1 200 OK
+  Date: Thu, 01 Oct 2026 06:00:09 GMT
+  Server: Apache
+  Upgrade: h2
+  Connection: Upgrade, Keep-Alive
+  Last-Modified: Sat, 07 Jan 2017 14:28:25 GMT
+  ETag: "9c0-54581f27e38d0"
+  Accept-Ranges: bytes
+  Content-Length: 2496
+  Cache-Control: max-age=172800
+  Expires: Sat, 03 Oct 2026 06:00:09 GMT
+  Vary: User-Agent
+  Keep-Alive: timeout=5, max=100
+  Content-Type: application/java-vm
+Length: 2496 (2.4K) [application/java-vm]
+Saving to: ‘/Users/fra/dev/maeda-calendar-flora/archive/classes/cal2.class.part’
+
+     0K ..                                                    100%  397M=0s
+
+2026-10-01 08:00:09 (397 MB/s) - ‘/Users/fra/dev/maeda-calendar-flora/archive/classes/cal2.class.part’ saved [2496/2496]
+

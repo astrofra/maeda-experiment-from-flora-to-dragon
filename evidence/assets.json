@@ -1,0 +1,266 @@
+[
+  {
+    "path": "archive/assets/ims/b0.gif",
+    "size": [
+      13,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/b1.gif",
+    "size": [
+      10,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/b2.gif",
+    "size": [
+      14,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/b3.gif",
+    "size": [
+      13,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/b4.gif",
+    "size": [
+      13,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/b5.gif",
+    "size": [
+      12,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/b6.gif",
+    "size": [
+      13,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/b7.gif",
+    "size": [
+      12,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/b8.gif",
+    "size": [
+      13,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/b9.gif",
+    "size": [
+      13,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/maeda2.gif",
+    "size": [
+      15,
+      58
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/r0.gif",
+    "size": [
+      11,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/r1.gif",
+    "size": [
+      7,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/r2.gif",
+    "size": [
+      10,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/r3.gif",
+    "size": [
+      11,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/r4.gif",
+    "size": [
+      11,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/r5.gif",
+    "size": [
+      11,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/r6.gif",
+    "size": [
+      11,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/r7.gif",
+    "size": [
+      10,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/r8.gif",
+    "size": [
+      12,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/r9.gif",
+    "size": [
+      10,
+      14
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  },
+  {
+    "path": "archive/assets/ims/shiseido.gif",
+    "size": [
+      107,
+      22
+    ],
+    "frames": 1,
+    "transparency_index": null,
+    "alpha_values": [
+      255
+    ]
+  }
+]

@@ -4,7 +4,8 @@ Restoration of **Calendar #3 “Flora”**, from the [1997 Maeda Studio archive]
 The supplied page names `cal2.class`, not `cal3.class`, and declares a 400 × 400 applet.
 The page has a 2005 site copyright; the class format does not establish a compilation date.
 
-The restoration runs as C++11 / SDL2, a Java desktop reference, and a
+The restoration runs as C++11 / SDL2, an independent C17 / SDL2 port,
+a Java desktop reference, and a
 WebAssembly website based on the original HTML. Desktop validation uses macOS
 14.1 arm64; browser validation and its limits are recorded below.
 
@@ -12,6 +13,7 @@ WebAssembly website based on the original HTML. Desktop validation uses macOS
 
 ```sh
 ./run.sh       # Native C++11 version; configures and builds automatically
+./run-c17.sh   # Independent C17 version, derived directly from desktop/src
 ./run-java.sh  # Java desktop reference; builds its JAR and copies the assets
 ./run-wasm.sh  # Preview the static website at http://localhost:8000/
 ```
@@ -48,6 +50,28 @@ the default CMake SDL2 package is used; shared builds require its runtime librar
 ./run.sh --scale 2
 ./run.sh --date 2026-10-01 --frames 120 --snapshot /tmp/flora.ppm
 ```
+
+## Independent C17 comparison
+
+`native-c17/` translates `desktop/src/main/java/` directly into procedural C17.
+No earlier C port or C++ application code was used as an implementation source.
+It uses the same classic SDL **2.32.6** version as the current native build,
+with an exact CMake version requirement. It needs CMake 3.24+, a C17 compiler
+and that SDL development package. On this Mac the launcher selects its installed
+static library; `SDL2_DIR` and `FLORA_STATIC_SDL2` can select another installation
+of the same version.
+
+```sh
+./run-c17.sh
+./run-c17.sh --date 2026-10-01 --time 0 --frames 1 --snapshot /tmp/flora-c17.ppm
+ctest --test-dir native-c17/build --output-on-failure
+```
+
+The binary is `native-c17/build/bin/flora-c17`; keep its adjacent `assets/`
+directory when relocating it. This port compiles its own copy of the unchanged
+third-party STB decoder as C, loads the 22 original GIFs, and has no JVM
+dependency. See the [C17 instructions](native-c17/README.md) and
+[research log and language mapping](documentation/c17-port.md).
 
 ## WebAssembly: ready to upload
 
@@ -133,6 +157,7 @@ then run `native-sdl2/build/bin/flora.exe`; use `--config Release` with MSVC.
 - `documentation/restoration-log.md`: dated findings, decisions and validation.
 - `desktop/`: Java reference adaptation for comparisons.
 - `native-sdl2/`: C++11 restoration, build files and vendored STB decoder.
+- `native-c17/`: independent procedural C17 translation of the Java reference.
 - `wasm/`: browser adapter sharing the C++11 model, build/package scripts and browser validation.
 - `dist/wasm/`: complete static website and ready-to-upload ZIP (generated, excluded from Git).
 - `reference/`: separately identified Java, C++ and browser captures, never historical screenshots.

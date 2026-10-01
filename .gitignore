@@ -2,6 +2,7 @@
 *.part
 desktop/build/
 native-sdl2/build*/
+native-c17/build*/
 dist/
 tools/__pycache__/
 wasm/build*/

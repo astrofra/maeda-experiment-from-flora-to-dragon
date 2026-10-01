@@ -56,3 +56,29 @@ RAII, embedded original pixels and independent comparisons against Java.
 Next: create a small Java reference harness from the CFR copy, with controlled
 clock/date and polygon capture. This is validation support rather than a full
 Java distribution, so Gradle/JVM packaging is outside the requested endpoint.
+
+## 2026-10-01 — Java reference verified; user refinements
+
+A Java 21-targeted reference builds and runs on OpenJDK 25.0.2. Headless fixture
+rendering covers all eight presets, the wrap, center/medium mouse positions,
+transition interruption, double release and dates October 1, December 31 and
+February 29. A real Swing window also opened, animated and closed successfully.
+`run-java.sh` at the root now launches it, as subsequently requested by the user.
+
+The Java reference keeps CFR's drawing, geometry and interpolation, replacing
+Applet/unsafe worker threads with an EDT-owned JPanel, a five-millisecond Swing
+timer and cached painting. The date uses LocalDate; resources are packaged in
+the JAR. Clock samples are coherent per frame, anchored to wall time then driven
+by monotonic elapsed time. A BufferedImage permits deterministic capture.
+These are documented adaptations, not historical execution screenshots.
+
+The user requested vendored STB for image loading, with PNG conversion allowed
+if needed, and explicitly requested persistence of that preference in the Maeda
+skill. The initial native pixel-array conversion is being replaced before its
+first build: embed the original GIF bytes and decode with vendored `stb_image`.
+No PNG conversion is needed because all 22 GIFs are static. This preserves
+standalone resource lookup and makes STB the actual runtime decoder.
+
+Updated `/Users/fra/.codex/skills/reactivate-maeda-java/SKILL.md` and its
+`references/cpp-sdl.md`, using skill-creator. `quick_validate.py` passed. These
+skill files are external to this repository and are not included in its commits.

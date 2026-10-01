@@ -1,5 +1,5 @@
 #include "assets.hpp"
-#include "gif_data.hpp"
+#include <SDL.h>
 #include <stb_image.h>
 #include <memory>
 #include <stdexcept>
@@ -7,13 +7,18 @@
 
 namespace flora { namespace media {
 namespace {
-Sprite decode(const encoded::Gif& gif) {
+std::string assetDirectory() {
+    std::unique_ptr<char, void(*)(void*)> base(SDL_GetBasePath(), SDL_free);
+    if (!base) throw std::runtime_error(std::string("Cannot locate application assets: ") + SDL_GetError());
+    return std::string(base.get()) + "assets/ims/";
+}
+Sprite decode(const std::string& path) {
     Sprite sprite;
     int components = 0;
     std::unique_ptr<stbi_uc, void(*)(void*)> rgba(
-        stbi_load_from_memory(gif.data, gif.length, &sprite.width, &sprite.height, &components, 4),
+        stbi_load(path.c_str(), &sprite.width, &sprite.height, &components, 4),
         stbi_image_free);
-    if (!rgba) throw std::runtime_error(std::string("Cannot decode archived GIF: ") + stbi_failure_reason());
+    if (!rgba) throw std::runtime_error("Cannot load GIF " + path + ": " + stbi_failure_reason());
     sprite.pixels.reserve(sprite.width * sprite.height);
     for (int i = 0; i < sprite.width * sprite.height; ++i) {
         const stbi_uc* p = rgba.get() + 4*i;
@@ -23,10 +28,13 @@ Sprite decode(const encoded::Gif& gif) {
     return sprite;
 }
 }
-Assets::Assets() : shiseido(decode(encoded::shiseido)), maeda2(decode(encoded::maeda2)) {
+Assets::Assets() {
+    const std::string directory = assetDirectory();
+    shiseido = decode(directory + "shiseido.gif");
+    maeda2 = decode(directory + "maeda2.gif");
     for (int i = 0; i < 10; ++i) {
-        r_digits[i] = decode(encoded::r_digits[i]);
-        b_digits[i] = decode(encoded::b_digits[i]);
+        r_digits[i] = decode(directory + "r" + std::to_string(i) + ".gif");
+        b_digits[i] = decode(directory + "b" + std::to_string(i) + ".gif");
     }
 }
 const Assets& images() { static const Assets assets; return assets; }

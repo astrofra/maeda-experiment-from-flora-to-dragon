@@ -131,5 +131,6 @@
     }
   ],
   "archive_sha256": "All 29 original files verified",
-  "embedded_gifs": "Regeneration is byte-identical"
+  "runtime_assets": "22 external GIFs per port: byte-identical copies of the originals",
+  "resource_layout": "Both ports: relocation with spaces/Unicode, missing and invalid GIF checks passed"
 }

@@ -4,8 +4,8 @@ import java.awt.image.BufferedImage;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.PrintWriter;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -15,13 +15,21 @@ import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 public final class FloraReference {
-    private static Image image(String name) throws IOException {
-        try (InputStream in = FloraReference.class.getResourceAsStream("/ims/" + name + ".gif")) {
-            if (in == null) throw new IOException("Missing resource: " + name);
-            Image image = ImageIO.read(in);
-            if (image == null) throw new IOException("Invalid resource: " + name);
-            return image;
+    private static Path assetDirectory() throws IOException {
+        try {
+            Path application = Path.of(FloraReference.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            return application.getParent().resolve("assets/ims");
+        } catch (URISyntaxException e) {
+            throw new IOException("Cannot locate application assets", e);
         }
+    }
+
+    private static Image image(String name) throws IOException {
+        Path path = assetDirectory().resolve(name + ".gif");
+        if (!Files.isRegularFile(path)) throw new IOException("Missing asset: " + path);
+        Image image = ImageIO.read(path.toFile());
+        if (image == null) throw new IOException("Invalid asset: " + path);
+        return image;
     }
 
     private static cal2panel panel() throws IOException {

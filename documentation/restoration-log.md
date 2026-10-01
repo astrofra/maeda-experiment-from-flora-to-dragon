@@ -119,3 +119,31 @@ offline embedded resources; archives, analysis and reproducible comparisons.
 Both launchers work from another directory, and the native executable also
 runs alone from a temporary directory with spaces. No publishing or packaging
 was performed. Windows/Linux remain prepared in CMake but untested.
+
+## 2026-10-01 — User requests external original assets for all ports
+
+The user clarified that ports should always load original asset files, or
+faithful conversions to a standard format, and asked to persist the preference
+in the Maeda skill. This supersedes the earlier embedding implementation.
+
+Both versions now load external `assets/ims/*.gif` files beside the executable
+or Java JAR. Builds copy the unmodified files from `archive/assets/ims/`;
+no conversion is needed for Flora. Native STB uses `stbi_load()` and
+`SDL_GetBasePath()` for paths independent of the working directory. Java uses
+the JAR location. Removed the generated GIF header and its generator.
+
+Updated the skill's preservation invariants and its native and Java resource
+guidance to require original/standard-format resource files separate from code
+and binaries. The skill validator passed. These edits are outside this Git
+repository, in `/Users/fra/.codex/skills/reactivate-maeda-java/`.
+
+Validation confirmed byte-identical copies of all 22 original assets in both
+runtime layouts and unchanged results for all eighteen image/geometry cases.
+Both applications also rendered from temporary installations containing spaces
+and Unicode, launched with an unrelated working directory. Removing or corrupting
+a copied GIF caused a clear error naming that asset in each application. The
+Java JAR contains no GIF entries. Native GUI/CTest and the Java window smoke
+test passed; `tools/validate.py` records the resource checks in
+`evidence/comparison.json`. Existing reference images remain unchanged.
+The updated native build also passed fixtures and CTest with AddressSanitizer
+and UndefinedBehaviorSanitizer enabled.

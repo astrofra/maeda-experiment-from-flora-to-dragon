@@ -9,8 +9,9 @@
 - `LICENSE` SHA-256: `bebfe904b14301657e4e5d655c811d51fd31b97c455b9cc2d8600d6bac6cff63`
 
 The implementation is compiled once, in `src/stb_image.cpp`, with the GIF
-decoder enabled. The 22 archived GIFs are single-frame images; their original
-bytes are embedded, then decoded at runtime. No image conversion is needed.
+decoder enabled. The 22 archived GIFs are single-frame images, copied unchanged
+to `assets/ims/` beside the executable and decoded with `stbi_load()` at runtime.
+No image conversion is needed. Windows filenames use STB's UTF-8 support.
 
 Retrieve exact copies from
 `https://raw.githubusercontent.com/nothings/stb/2c980bb59875b0d32144a71867fbdebb2f77cd20/stb_image.h`

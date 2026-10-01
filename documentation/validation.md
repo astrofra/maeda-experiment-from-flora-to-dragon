@@ -17,23 +17,30 @@
 | Original archive hashes | All 29 files match `archive/manifest.jsonl` |
 | Java class graph | Six classes; no missing application references |
 | Media inventory | All 22 GIFs decode; single frame, no transparent index |
-| Generated GIF header | Byte-identical regeneration, original GIF bytes retained |
+| External runtime assets | Both ports ship 22 GIF files, byte-identical to the originals |
 | STB vs Java ImageIO | Exact decoded pixel match for all 22 assets in an atlas |
 | Model/geometry | Exact ordered vertices and fill colors in 18 scenarios |
 | Rasterization | 0.04875–0.635625% of pixels differ; all near Java contours |
 | Native GUI smoke | Real Cocoa window, 450 frames, input, resize, minimize/restore, quit |
 | SDL dummy test | Same event queue with assertions for motion, release, focus loss and shutdown |
 | Invalid date | `2026-02-29` rejected before creating a window |
-| Sanitizers | AddressSanitizer and UndefinedBehaviorSanitizer: fixtures, CTest and real GUI smoke pass |
-| Java GUI | Opens, animates and closes; resources load from the JAR |
+| Sanitizers | AddressSanitizer and UndefinedBehaviorSanitizer: external-asset fixtures and CTest pass |
+| Java GUI | Opens, animates and closes; resources load beside the JAR |
 | Working-directory independence | Both root launchers run from `/tmp` |
-| Native resource independence | Copied executable runs alone in a temporary directory containing spaces |
+| Relocation | Executable/JAR plus assets run from a directory with spaces and Unicode, with an unrelated working directory |
+| Missing/invalid media | Both versions fail with the affected GIF filename; no embedded fallback |
 | Shell syntax | `sh -n` passes for all three shell scripts |
 
 The GUI smoke injects SDL events into the application's regular event queue.
 It exercises the implemented handlers but is not a manual mouse/trackpad test.
 Reference PNGs have been visually inspected; they are logical frame captures,
 not historical screenshots or screen grabs of the desktop window.
+
+The user's later asset-layout preference supersedes the initial embedded-media
+build. Both versions now ship original GIFs as external files in `assets/ims/`.
+`tools/validate.py` checks byte identity, relocation and missing/corrupt media,
+as well as the existing visual comparisons. Move that folder with the executable
+or JAR; a lone binary/JAR is no longer a complete application.
 
 ## Comparisons and adaptations
 

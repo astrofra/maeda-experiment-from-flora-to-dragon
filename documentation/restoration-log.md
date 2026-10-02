@@ -378,3 +378,44 @@ the bounded examples. The optional interactive window was not exercised.
 Generated exports remain under the existing ignored `dist/` directory. The
 user's untracked English analysis is unchanged and excluded from the milestone
 commit; only this implementation, documentation and validation report are added.
+
+## 2026-10-02 — Circular reference requested for the analytical plate
+
+The user requested an additional Bézier diagram in a "nominal" configuration
+that draws a circle, suggesting it might be exact. Decision: add a circular
+reference directly beside the existing petal diagram, using the same four-curve
+grammar and clearly identifying the parameters as an educational construction
+absent from the eight CFR presets. Keep the existing demonstrations.
+
+The classical quarter-circle construction has handle ratio
+`kappa = 4 * (sqrt(2) - 1) / 3`. In Flora's parameterization, choose
+`a = b = c = g = kappa * R`, `d = pi/2`, `e = f = R`, and `h = 2R`.
+Polynomial cubic Béziers approximate, but cannot exactly trace, a nonconstant
+circular arc. The new diagram will show both the control geometry and the
+small radial error before Java float32 rounding and Ctm discretization.
+The construction was cross-checked with Spencer Mortensen's primary exposition,
+<https://spencermortensen.com/articles/bezier-circle/>; its standard construction
+is used, not the different optimized approximation discussed later in that text.
+
+## 2026-10-02 — Circular reference added and verified
+
+Added panel 01 bis beside the existing petal diagram, showing the four colored
+curves and handles, a trigonometric circle overlay, the center/radius, parameter
+mapping and a small radial-error graph. The nominal example uses `R = 150`;
+its classical ideal cubic maximum error is `0.0002725300074275516 * R`, or
+approximately 0.027253% of the radius. It remains visibly distinguished from
+the eight recovered presets and is recorded separately in the provenance JSON.
+
+The existing panel identifiers are preserved. The plate is now 22 × 27.5 inches
+(3520 × 4400 at default PNG resolution), with the configuration table beside
+the numerical-texture panel. PNG, SVG and PDF were regenerated and the complete
+layout inspected. The README and formula documentation describe the added
+reference and why an ordinary polynomial cubic cannot exactly trace a circle.
+
+The validation suite passes: all previous 16,008 numeric states and 1,001
+polygons still match CFR Java. Added mathematical checks confirm cardinal
+anchors, joined endpoints and tangents, circle contact at arc midpoints, the
+nonzero radial maximum, and agreement of the constructed parameters through
+`petal2()` with the ideal controls within float32 precision. All export formats
+also pass the existing headless/outside-repository checks at the new dimensions.
+No source presets or original assets were changed.

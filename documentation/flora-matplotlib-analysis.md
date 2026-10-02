@@ -3,7 +3,8 @@
 The user requested a Python program illustrating
 `flora_calendar_artistic_code_analysis_EN.md` with formulas recovered from
 `source/cfr/`. [The program](../tools/plot-flora-analysis.py) produces a French
-plate with nine demonstrations and a table of all eight configurations.
+plate with ten demonstrations and a table of all eight configurations. A
+user-requested circular reference appears next to the first petal diagram.
 The supplied analysis and the CFR files are not modified.
 
 ## Generate the figure
@@ -19,10 +20,10 @@ python3 tools/plot-flora-analysis.py
 The default output directory is `dist/flora-analysis/`, resolved relative to
 the script's repository, independently of the working directory:
 
-- `flora-code-analysis.png`: 3520 × 4000 pixels at the default 160 dpi.
+- `flora-code-analysis.png`: 3520 × 4400 pixels at the default 160 dpi.
 - `flora-code-analysis.svg`: scalable geometry and editable text; the original
   digit GIFs are embedded only in this exported illustration.
-- `flora-code-analysis.pdf`: one 22 × 25 inch page, suitable for scaling/printing.
+- `flora-code-analysis.pdf`: one 22 × 27.5 inch page, suitable for scaling/printing.
 - `flora-code-analysis.json`: extracted float32 parameters, RGB values, source
   hashes, method text and line ranges, image hashes and dependency versions.
 
@@ -41,6 +42,7 @@ excluded from Git under the existing `dist/` rule.
 | Analysis section | Figure panels | CFR evidence |
 | --- | --- | --- |
 | 1. Petal grammar and repertoire | 01, 02, parameter table | `cal2panel.petal2()`, `doinits()`, `morph()` |
+| Additional circular reference requested by the user | 01 bis | Constructed parameters for `petal2()`, using the standard cubic circle approximation |
 | 2. Angular detour | 03, 04 | `doinits()` configurations 2 and 3; `efloat.val()` |
 | 3. Depth through drawing order | 06 | `petal()`, `blend()` |
 | 4. Transformation speed | 05 | `efloat.val()`, `eint.val()` |
@@ -80,6 +82,55 @@ The corresponding ideal curve is
 `B(t) = (1-t)^3 P0 + 3(1-t)^2 t P1 + 3(1-t)t^2 P2 + t^3 P3`.
 Panels 01 and 04 use Matplotlib's smooth cubic paths to explain this geometry.
 Flower panels instead draw polygons from the translated `Ctm` subdivision.
+
+### Circular reference: close to a circle, but not exact
+
+Panel **01 bis** constructs a circular reference using the same petal grammar.
+It is an educational configuration, **not a ninth preset recovered from CFR**
+and not an assertion about Maeda's original design process. The center is
+`C = (0, R)`, so the four anchors are `(0, 0)`, `(R, R)`, `(0, 2R)` and
+`(-R, R)`.
+
+The [standard cubic construction described by Spencer Mortensen](https://spencermortensen.com/articles/bezier-circle/)
+gives:
+
+```text
+kappa = 4 * (sqrt(2) - 1) / 3 = 0.5522847498307936...
+a = b = c = g = kappa * R
+d = pi / 2
+e = f = R
+h = 2R
+```
+
+Here `R = 150`, so the handles have length approximately `82.84271247`.
+The four cubics meet on the circle with matching tangent directions and lengths.
+Their midpoints are also on the circle. Between those points they deviate
+slightly outward. The miniature graph plots
+`100 * (norm(B(t) - C) / R - 1)` for one quarter, with ideal control points
+before float32 rounding or Ctm integer subdivision.
+
+The maximum occurs at `t = (3 ± sqrt(3)) / 6` and equals approximately
+`0.0002725300074 * R`: **0.027253% of the radius**, or about **0.04088 units**
+for `R = 150`. This is the classical construction that passes through the
+quarter-arc midpoint, not the different optimized approximation discussed
+later in Mortensen's article.
+
+A nonconstant polynomial Bézier segment cannot trace an exact circular arc:
+if its coordinate polynomials satisfied `(x-cx)^2 + (y-cy)^2 = R^2` throughout
+an interval, this would be a polynomial identity. The highest-degree nonzero
+terms on the left have a sum of squared real coefficients, which cannot cancel.
+Thus the circular reference must be described as an approximation, even before
+rendering. Rational Bézier curves can represent exact circular arcs, but Flora's
+`curveto()` has no rational weights.
+
+The circle outline is plotted with sampled trigonometric coordinates rather
+than Matplotlib's `Circle` patch (which also approximates circles with Béziers).
+The colored curves use `petal2()` with the constructed float32 parameters;
+the radial-error graph uses ideal float64 controls to isolate the mathematical
+approximation. Their provenance is recorded separately from the eight recovered
+configurations in the JSON export.
+
+### Timing, repetition and rendering
 
 For elapsed time `dt` and duration `D = 2000 ms`, the simplified real-valued
 easing formula is `end + (start-end)(1-dt/D)^3`. The implementation retains
@@ -157,7 +208,11 @@ it executes the recovered geometry/interpolation methods themselves.
   all transitions, clock rotation, pointer positions and the scaling cap.
 - End-to-end PNG, SVG, PDF and JSON export from another working directory,
   using an output path with spaces and Unicode.
-- Default 3520 × 4000 export generated; the complete plate was visually
+- Circular reference: cardinal anchors, matching joins/tangents, circle contact
+  at each quarter's midpoint, and the nonzero theoretical radial maximum were
+  checked independently of the Java arithmetic. The constructed parameters
+  produce the expected controls through the existing `petal2()` translation.
+- Default 3520 × 4400 export generated; the complete plate was visually
   inspected for layout, legibility and the correspondence of the examples.
 
 See [the machine-readable validation report](../evidence/flora-analysis-validation.json).

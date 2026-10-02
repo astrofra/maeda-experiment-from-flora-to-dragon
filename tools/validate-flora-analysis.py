@@ -125,6 +125,25 @@ def geometry(work, classes, sources):
             "result": "Exact Ctm polygon coordinates and blended RGB, including integer angles, scaling, rotation and morphs."}
 
 
+def circular_reference():
+    nominal, ideal = plot.circle_reference()
+    # Independent geometric constraints: cardinal endpoints, joined tangents,
+    # midpoint on the circle, and a known nonzero radial drift between them.
+    np.testing.assert_allclose(ideal[:, 0], [(0, 0), (150, 150), (0, 300), (-150, 150)], atol=1e-12)
+    np.testing.assert_allclose(ideal[:, -1], np.roll(ideal[:, 0], -1, axis=0), atol=1e-12)
+    np.testing.assert_allclose(ideal[:, -1] - ideal[:, -2],
+                               np.roll(ideal[:, 1] - ideal[:, 0], -1, axis=0), atol=1e-12)
+    # The constructed parameters must actually use Flora's petal2 grammar.
+    np.testing.assert_allclose(plot.petal2(nominal), ideal, rtol=0, atol=2e-5)
+    stationary = np.array([(3 - np.sqrt(3)) / 6, (3 + np.sqrt(3)) / 6])
+    for curve in ideal:
+        np.testing.assert_allclose(plot.circle_radial_error(curve, np.array([0, .5, 1])), 0, atol=1e-15)
+        np.testing.assert_allclose(plot.circle_radial_error(curve, stationary), .0002725300074277,
+                                   rtol=0, atol=1e-14)
+    return {"radius": 150, "maximum_relative_radial_error": float(plot.circle_radial_error(ideal[0], stationary[0])),
+            "result": "Four joined cubics with matching tangents and cardinal/midpoint circle contact; nonzero standard radial drift verified before rounding. Constructed Flora parameters match ideal controls within float32 precision."}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, default=ROOT / "evidence/flora-analysis-validation.json")
@@ -133,7 +152,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix="flora-analysis-") as directory:
         work = Path(directory)
         classes, _ = oracle.compile_oracles(work)
-        results = {"numeric": numeric(work, classes, sources), "geometry": geometry(work, classes, sources)}
+        results = {"numeric": numeric(work, classes, sources), "geometry": geometry(work, classes, sources),
+                   "circle_reference": circular_reference()}
         # Exercise the complete CLI from outside the repository, including paths with spaces.
         export = work / "exports é espace"
         subprocess.run([sys.executable, str(ROOT / "tools/plot-flora-analysis.py"),
@@ -141,13 +161,14 @@ def main():
         from PIL import Image
         import xml.etree.ElementTree as ET
         with Image.open(export / "flora-code-analysis.png") as image:
-            assert image.size == (1100, 1250)
+            assert image.size == (1100, 1375)
             assert image.convert("RGB").getextrema()[0][0] < 10
         assert ET.parse(export / "flora-code-analysis.svg").getroot().tag.endswith("svg")
         assert (export / "flora-code-analysis.pdf").read_bytes().startswith(b"%PDF-")
         metadata = json.loads((export / "flora-code-analysis.json").read_text())
         assert metadata["source_sha256"] == plot.provenance(sources)["source_sha256"]
         assert len(metadata["presets"]) == 8
+        assert metadata["circle_reference"]["radius"] == 150
         results["exports"] = "PNG, SVG, PDF and source JSON generated headlessly from another working directory with Unicode/spaces."
     results["source_sha256"] = plot.provenance(sources)["source_sha256"]
     results["scope"] = "Fixed-clock analytical states, not interrupted clicks, historical cadence or pixel-identical AWT rasterization."

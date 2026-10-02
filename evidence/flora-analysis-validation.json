@@ -9,6 +9,11 @@
     "polygons": 1001,
     "result": "Exact Ctm polygon coordinates and blended RGB, including integer angles, scaling, rotation and morphs."
   },
+  "circle_reference": {
+    "radius": 150,
+    "maximum_relative_radial_error": 0.0002725300074275516,
+    "result": "Four joined cubics with matching tangents and cardinal/midpoint circle contact; nonzero standard radial drift verified before rounding. Constructed Flora parameters match ideal controls within float32 precision."
+  },
   "exports": "PNG, SVG, PDF and source JSON generated headlessly from another working directory with Unicode/spaces.",
   "source_sha256": {
     "cal2panel.java": "66a2b1311e6f48c6f156735c9b57ca0aa9958e6785da20aed2bf8459d47c467e",

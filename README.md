@@ -184,10 +184,12 @@ See [browser validation](documentation/wasm.md) and the
 
 ## Explain the artistic code with Matplotlib
 
-Generate a French analytical plate with nine visual demonstrations and the eight
+Generate a French analytical plate with ten visual demonstrations and the eight
 petal configurations. The script reads the parameter literals in `source/cfr/`
 and translates its formulas for Bézier controls, angular interpolation, easing,
-shading, pointer scaling and fixed-point subdivision.
+shading, pointer scaling and fixed-point subdivision. An additional constructed
+circular reference shows the standard Bézier handles and their small radial
+error; it is identified separately from the recovered configurations.
 
 ```sh
 python3 -m pip install -r tools/requirements-flora-analysis.txt

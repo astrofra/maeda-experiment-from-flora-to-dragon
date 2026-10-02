@@ -123,6 +123,34 @@ def petal2(preset: Preset) -> np.ndarray:
     ], dtype=np.float32)
 
 
+def circle_reference(radius=150.) -> tuple[Preset, np.ndarray]:
+    """Construct a standard circular approximation, absent from CFR's presets.
+
+    Return both float32 Flora parameters and the ideal float64 controls, so
+    that the tiny cubic approximation error is not confused with Ctm rounding.
+    """
+    kappa = 4 * (math.sqrt(2) - 1) / 3
+    arm = kappa * radius
+    preset = Preset(np.array([arm, arm, arm, math.pi / 2, radius, radius, arm, 2 * radius],
+                             dtype=np.float32), (8, 127, 140))
+    quarter = np.array([(0., -1.), (kappa, -1.), (1., -kappa), (1., 0.)])
+    curves = np.array([quarter, np.column_stack((-quarter[:, 1], quarter[:, 0])),
+                       -quarter, np.column_stack((quarter[:, 1], -quarter[:, 0]))])
+    return preset, curves * radius + (0., radius)
+
+
+def bezier_points(curve: np.ndarray, t: np.ndarray) -> np.ndarray:
+    """Evaluate an ideal polynomial cubic in float64 for the error diagram."""
+    t = np.asarray(t, dtype=float)
+    weights = np.stack(((1 - t) ** 3, 3 * (1 - t) ** 2 * t,
+                        3 * (1 - t) * t ** 2, t ** 3), axis=-1)
+    return weights @ np.asarray(curve, dtype=float)
+
+
+def circle_radial_error(curve, t, radius=150.):
+    return np.linalg.norm(bezier_points(curve, t) - (0., radius), axis=-1) / radius - 1
+
+
 def transform(curves: np.ndarray, scale=1., angle=0., center=(0., 0.)) -> np.ndarray:
     """Ctm: translate, uniform scale, then rotate; float32 matrix products."""
     theta = float(F(angle)) * math.pi / 180.
@@ -246,12 +274,12 @@ def make_figure(sources: Sources):
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10,
                          "text.color": INK, "axes.labelcolor": INK,
                          "svg.fonttype": "none", "pdf.fonttype": 42})
-    fig = plt.figure(figsize=(22, 25), facecolor=PAPER)
+    fig = plt.figure(figsize=(22, 27.5), facecolor=PAPER)
     grid = fig.add_gridspec(4, 3, left=.045, right=.96, top=.91, bottom=.07,
-                           wspace=.16, hspace=.13, height_ratios=(1, 1, 1, .63))
+                           wspace=.16, hspace=.13)
     fig.text(.045, .974, "FLORA  /  LE DESSIN EST UN CALCUL", fontsize=29, weight="bold", color=INK)
-    fig.text(.045, .951, "John Maeda · Calendar #3  —  neuf expériences pour lire le code", fontsize=17)
-    fig.text(.045, .933, "Formules traduites de source/cfr · configurations extraites à l’exécution · planche analytique, pas capture historique", fontsize=11, color=MUTED)
+    fig.text(.045, .951, "John Maeda · Calendar #3  —  dix expériences pour lire le code", fontsize=17)
+    fig.text(.045, .933, "Formules traduites de source/cfr · huit configurations extraites du code + une référence circulaire construite pour l’étude", fontsize=11, color=MUTED)
     ref = lambda method: sources.ref("cal2panel.java", method)
     presets, duration = sources.presets, sources.duration
     start, end = presets[1], presets[2]
@@ -277,8 +305,44 @@ def make_figure(sources: Sources):
     ax.axis("off")
     ax.legend(loc="upper left", fontsize=8, frameon=False)
 
+    # 1 bis: keep Flora's four-cubic grammar, with constructed circular controls.
+    nominal, ideal = circle_reference()
+    p = card(fig, grid[0, 1], "01 bis  Une référence circulaire",
+             "Configuration d’étude · absente des huit formes CFR",
+             "κ = 4(√2 − 1)/3 ≈ 0,55228475 ; a = b = c = g = κR.\n"
+             "e = f = R ; h = 2R ; d = π/2. Ici R = 150, centre C = (0, R).\n"
+             "Écart cubique maximal ≈ 0,0273 % de R, avant arrondis.")
+    ax = p.inset_axes((.02, .36, .96, .47))
+    # Use explicit sin/cos samples: Matplotlib's Circle patch is itself Bézier-based.
+    theta = np.linspace(0, 2 * math.pi, 1441)
+    ax.plot(150 * np.cos(theta), 150 + 150 * np.sin(theta), color=MUTED,
+            ls="--", lw=1.2, label="Cercle idéal (superposé)", zorder=4)
+    for curve, color in zip(petal2(nominal), colors):
+        ax.plot(*curve.T, "o--", color=color, ms=4, lw=.8, alpha=.6)
+        draw_curve(ax, curve, color=color, lw=2.5)
+    ax.axvline(0, color=MUTED, ls=":", lw=.8)
+    ax.plot([0, 150], [150, 150], color=MUTED, lw=.8)
+    ax.scatter([0], [150], color=INK, s=14)
+    for point, label, offset in [((0, 0), "O = (0, 0)", (7, 10)),
+                                  ((150, 150), "(R, R)", (7, -3)),
+                                  ((0, 300), "(0, 2R)", (7, -14)),
+                                  ((0, 150), "C", (-14, -13)),
+                                  ((75, 150), "R", (0, 8)),
+                                  ((42, 0), "κR", (0, -14))]:
+        ax.annotate(label, point, xytext=offset, textcoords="offset points", fontsize=8)
+    ax.set(xlim=(-205, 235), ylim=(335, -40), aspect="equal")
+    ax.axis("off")
+    ax.legend(loc="lower left", bbox_to_anchor=(-.05, -.16), frameon=False, fontsize=8)
+    ax = graph(p, (.14, .21, .80, .10))
+    t = np.linspace(0, 1, 501)
+    ax.plot(t, 100 * circle_radial_error(ideal[0], t), color=PLUM, lw=1.6)
+    ax.set(xlim=(0, 1), ylim=(-.002, .032), xticks=(0, .5, 1), yticks=(0, .03))
+    ax.set_xlabel("t sur un quart de cercle · avant arrondis", fontsize=8, labelpad=2)
+    ax.set_ylabel("Écart (%)", fontsize=8, labelpad=2)
+    ax.tick_params(labelsize=8, pad=2)
+
     # 2: identical scale/clock for all eight presets, using Ctm polygons.
-    p = card(fig, grid[0, 1], "02  Huit formes, un ordre fixe", "Même échelle : 0,48 · même phase de rotation : 0°",
+    p = card(fig, grid[0, 2], "02  Huit formes, un ordre fixe", "Même échelle : 0,48 · même phase de rotation : 0°",
              "Relâchement → morphc + 1 ; après 8, retour à 1.\n"
              "Géométrie et couleur viennent des huit appels addval().\n" + ref("doinits"))
     for i, preset in enumerate(presets):
@@ -288,7 +352,7 @@ def make_figure(sources: Sources):
         ax.set_title(str(i + 1), fontsize=10, pad=3)
 
     # 3: compare unwrapped source interpolation with an explicitly hypothetical path.
-    p = card(fig, grid[0, 2], "03  Le détour angulaire", "Transition 2 → 3 · angle d des poignées, en degrés",
+    p = card(fig, grid[1, 0], "03  Le détour angulaire", "Transition 2 → 3 · angle d des poignées, en degrés",
              f"Code : {math.degrees(delta):.2f}° ; trajet court : {math.degrees(short_delta):.2f}°.\n"
              "Le trajet court est une comparaison absente du programme.\n" + sources.ref("efloat.java", "val"))
     ax = graph(p)
@@ -303,7 +367,7 @@ def make_figure(sources: Sources):
     ax.annotate(f"{angles[-1]:.2f}°", (duration / 1000, angles[-1]), (-62, 10), textcoords="offset points", fontsize=9)
 
     # 4: the intermediate silhouettes reveal what endpoint pictures cannot.
-    p = card(fig, grid[1, 0], "04  Le trajet produit d’autres formes", "2 → 3 · quatre Béziers lissées pour isoler la géométrie",
+    p = card(fig, grid[1, 1], "04  Le trajet produit d’autres formes", "2 → 3 · quatre Béziers lissées pour isoler la géométrie",
              "Toutes les dimensions et la couleur évoluent ensemble.\n"
              "Seul d change de trajet dans la rangée hypothétique.\n" + ref("petal2"))
     sample_times = [0, 100, 250, 500, duration]
@@ -315,7 +379,7 @@ def make_figure(sources: Sources):
             ax.set_title(f"{t / 1000:g} s", fontsize=8, pad=0)
 
     # 5: float easing plus actual integer RGB samples from eint.
-    p = card(fig, grid[1, 1], "05  Une vitesse composée", "Même profil temporel pour la forme et les canaux RVB",
+    p = card(fig, grid[1, 2], "05  Une vitesse composée", "Même profil temporel pour la forme et les canaux RVB",
              r"$p(u)=p_{fin}+(p_{début}-p_{fin})(1-u)^3$" + "\n"
              "eint tronque le quotient signé avant d’ajouter la cible.\n"
              + sources.ref("efloat.java", "val") + " ; eint.java:val()")
@@ -333,7 +397,7 @@ def make_figure(sources: Sources):
     p.text(.11, .272, "RVB effectif de 2 → 3", fontsize=8, color=MUTED)
 
     # 6: geometry and draw order use original integer angles, never linspace.
-    p = card(fig, grid[1, 2], "06  La profondeur vient de l’ordre", "Treize pétales : i = 1…13, avec n = 14",
+    p = card(fig, grid[2, 0], "06  La profondeur vient de l’ordre", "Treize pétales : i = 1…13, avec n = 14",
              "θᵢ = entier(i × 360 / 14) + rotation ; Cᵢ = entier(C × i / 13).\n"
              "Les derniers pétales, plus clairs, recouvrent les premiers.\n" + ref("petal"))
     ax = p.inset_axes((.14, .28, .72, .55))
@@ -346,7 +410,7 @@ def make_figure(sources: Sources):
     p.text(1, .155, "13 · devant", fontsize=8, color=MUTED, ha="right")
 
     # 7: pointer distance and independent clock rotation.
-    p = card(fig, grid[2, 0], "07  Le geste et l’horloge", "Distance au centre · exemple sur une fenêtre de 400 px",
+    p = card(fig, grid[2, 1], "07  Le geste et l’horloge", "Distance au centre · exemple sur une fenêtre de 400 px",
              "s = min(0,6 ; 0,1 + distance / largeur).\n"
              "Rotation = (t mod 10 000) × 360 / 10 000, avec t en ms.\n" + ref("redraw"))
     ax = graph(p, (.11, .45, .86, .36))
@@ -361,7 +425,7 @@ def make_figure(sources: Sources):
     ax.set(xlabel="Horloge modulo 10 s", ylabel="°", yticks=(0, 360), xticks=(0, 5, 10))
 
     # 8: external original digit GIFs, exact drawdate coordinates; fixed example date.
-    p = card(fig, grid[2, 1], "08  La fleur peut masquer la date", "Date d’exemple fixée au 2 octobre · chiffres GIF archivés",
+    p = card(fig, grid[2, 2], "08  La fleur peut masquer la date", "Date d’exemple fixée au 2 octobre · chiffres GIF archivés",
              "redraw() : fond → drawdate() → petal().\n"
              "La date et l’indice de forme suivent des règles séparées.\n" + ref("drawdate"))
     for column, with_flower in enumerate((False, True)):
@@ -388,7 +452,7 @@ def make_figure(sources: Sources):
     p.text(0, .21, "Échelle : 0,6 · forme 1 · phase : 0° · cadre 400 × 400", fontsize=9, color=MUTED)
 
     # 9: compare ideal cubic with the exact original subdivision's polygon.
-    p = card(fig, grid[2, 2], "09  Le calcul laisse une texture", "Premier segment de la forme 2 · échelle 0,35 · zoom",
+    p = card(fig, grid[3, 0], "09  Le calcul laisse une texture", "Premier segment de la forme 2 · échelle 0,35 · zoom",
              "Contrôles : int(valeur + 0,5), puis subdivisions 16.16.\n"
              "Récursion si (|Δx| >> 16) + (|Δy| >> 16) > 10.\n" + sources.ref("Ctm.java", "BCurve"))
     ax = graph(p, (.1, .25, .85, .57))
@@ -400,9 +464,9 @@ def make_figure(sources: Sources):
     ax.legend(loc="lower left", fontsize=8, frameon=False)
 
     # Numeric table: enough precision to display the actual source literals.
-    p = card(fig, grid[3, :], "LES HUIT CONFIGURATIONS LUES DANS doinits()",
-             "a, b, c, g : longueurs de poignées · d : angle en radians · e, f, h : coordonnées entières · couleurs java.awt.Color",
-             "Les identifiants 1…8 sont ceux de cette planche ; morphc utilise 0…7. Le tableau conserve les décimales des littéraux CFR.")
+    p = card(fig, grid[3, 1:], "LES HUIT CONFIGURATIONS LUES DANS doinits()",
+             "a, b, c, g : longueurs de poignées · d : radians · e, f, h : coordonnées entières\nCouleurs java.awt.Color · la référence circulaire n’est pas une neuvième forme du code",
+             "Les identifiants 1…8 sont ceux de cette planche ; morphc utilise 0…7.\nLe tableau conserve les décimales des littéraux CFR.")
     table_ax = p.inset_axes((0, .15, 1, .66))
     table_ax.axis("off")
     rows = []
@@ -425,7 +489,7 @@ def make_figure(sources: Sources):
             cell.set_text_props(color="black" if np.dot(rgb, [.299, .587, .114]) > .5 else "white")
 
     fig.text(.045, .043, "LECTURE  ·  Les mécanismes sont vérifiables dans le code décompilé ; ils ne prouvent pas à eux seuls une intention artistique.", fontsize=11, weight="bold")
-    fig.text(.045, .027, "Modèle à temps fixé, sans clics interrompant une transition. Panneaux 01 et 04 : courbes lissées ; fleurs : polygones Ctm, rasterisation Matplotlib.\n"
+    fig.text(.045, .027, "Modèle à temps fixé, sans clics interrompant une transition. Panneaux 01, 01 bis et 04 : courbes lissées ; fleurs : polygones Ctm, rasterisation Matplotlib.\n"
              "Source du propos : documentation/flora_calendar_artistic_code_analysis_EN.md. CFR reconstruit le bytecode : ce ne sont pas les fichiers Java originaux de Maeda.", fontsize=10, color=MUTED, linespacing=1.5)
     return fig
 
@@ -433,6 +497,8 @@ def make_figure(sources: Sources):
 def provenance(sources: Sources) -> dict:
     methods = {"cal2panel.java": ("petal2", "petal", "blend", "doinits", "morph", "mouseUp", "drawdate", "redraw"),
                "efloat.java": ("val",), "eint.java": ("val",), "Ctm.java": ("curveto", "BCurve", "x", "y")}
+    nominal, ideal = circle_reference()
+    maximum_t = (3 - math.sqrt(3)) / 6
     return {
         "description": "Analytical visualization of CFR reconstructions; not historical imagery or an AWT renderer.",
         "analysis": "documentation/flora_calendar_artistic_code_analysis_EN.md",
@@ -447,6 +513,15 @@ def provenance(sources: Sources) -> dict:
         "petal_angles_degrees_at_phase_zero": [i * 360 // sources.npetals for i in range(1, sources.npetals)],
         "presets": [{"id": i + 1, "values_float32": dict(zip(PARAMETERS, map(float, p.values))), "rgb": p.rgb}
                     for i, p in enumerate(sources.presets)],
+        "circle_reference": {
+            "status": "Constructed educational reference, absent from the eight CFR presets; not an exact circle.",
+            "radius": 150, "center": [0, 150], "kappa": 4 * (math.sqrt(2) - 1) / 3,
+            "parameter_rule": "a=b=c=g=kappa*R; d=pi/2; e=f=R; h=2R",
+            "values_float32": dict(zip(PARAMETERS, map(float, nominal.values))),
+            "ideal_maximum_relative_radial_error": float(circle_radial_error(ideal[0], maximum_t)),
+            "error_scope": "Ideal cubic controls, before Java float32 and Ctm fixed-point rounding.",
+            "reference": "https://spencermortensen.com/articles/bezier-circle/",
+        },
         "example": {"month": 10, "day": 2, "canvas": [400, 400], "phase_degrees": 0},
         "digit_sha256": {name: hashlib.sha256((ROOT / "archive/assets/ims" / name).read_bytes()).hexdigest()
                          for name in ("b1.gif", "b0.gif", "r2.gif")},

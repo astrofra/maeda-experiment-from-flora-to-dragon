@@ -207,6 +207,9 @@ ten graphics as a separate transparent 600 dpi PNG without captions or legends.
 Files go to `dist/flora-analysis/figures/`, with a combined
 `flora-figures-transparentes.zip` alongside that directory. `--panel-dpi` changes
 their resolution; `--export-panels` generates them together with the full plate.
+Flower contours retain Ctm's integer polygon approximation with antialiasing
+disabled; higher DPI does not smooth that geometry. See the
+[explanation of faceted edges](documentation/flora-matplotlib-analysis.md#why-the-high-resolution-flowers-have-faceted-edges).
 
 `python3 tools/validate-flora-analysis.py` additionally needs a JDK 21+ and compares
 the model against execution of the CFR Java classes. The

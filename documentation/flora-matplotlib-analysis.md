@@ -74,6 +74,36 @@ the composite plate are unchanged. These low-resolution archival digits retain
 their original pixel structure. All temporary visibility/color/image changes
 are restored after export, including when using `--show`.
 
+### Why the high-resolution flowers have faceted edges
+
+The flower graphics in panels **02, 06 and 08**, including
+`06-ordre-et-profondeur.png`, retain the discretization of the recovered `Ctm`
+engine. The Python functions `flower_polygons()`, `polygon()` and `BCurve()`
+transform the controls into the logical **400 × 400** canvas, round them to
+integer coordinates and approximate each cubic with straight polygon segments.
+The subdivision threshold is inherited from CFR. This produces small facets
+and irregularities that become visible when the graphic is displayed large.
+
+Fine pixel stair-stepping also reflects the explicit **`antialiased=False`**
+setting in [`draw_flower()`](../tools/plot-flora-analysis.py). Disabling
+antialiasing was an implementation choice in the Python visualization. It does
+not establish identical rasterization to the original Java/AWT renderer.
+
+**600 dpi specifies the exported raster density, not the precision of the
+underlying geometry.** Increasing `--panel-dpi` renders more output pixels but
+keeps the same already-rounded vertices and polygon segments. The PNGs are
+rendered directly from Matplotlib artists; a higher export resolution does not
+replace those polygons with continuous Bézier curves. Enabling antialiasing
+alone would soften pixel edges but leave the geometric facets.
+
+A smooth illustration could render the four cubic Bézier paths directly with
+antialiasing, preserving the recovered control parameters, rotations, colors
+and overlap order. That would depict the continuous geometry rather than the
+`Ctm` approximation. Such a flower-rendering mode is **not currently implemented**;
+the existing flower exports retain the polygonal calculation. Panels 01,
+01 bis and 04 already use smooth cubic paths, and panel 09 explicitly compares
+a smooth curve with its `Ctm` polygon.
+
 ## Relationship to the supplied analysis
 
 | Analysis section | Figure panels | CFR evidence |

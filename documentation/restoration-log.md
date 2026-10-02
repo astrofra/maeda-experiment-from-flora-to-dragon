@@ -465,3 +465,21 @@ were separately checked and visually reviewed on a checkerboard; the numbered
 flower was also inspected against a light background. The README and usage
 documentation include reproduction commands. Generated images and ZIP stay
 under the existing ignored `dist/` tree.
+
+## 2026-10-02 — Origin of faceted export contours documented
+
+After asking about the approximate-looking edges in panel 06, the user requested
+that the explanation be documented if not already present. Existing notes
+described the Ctm polygons and rounding, but did not explicitly connect the
+visible facets to the unchanged 400 × 400 logical geometry at 600 dpi or record
+the plotting choice `antialiased=False`.
+
+Expanded `documentation/flora-matplotlib-analysis.md` with those two distinct
+causes, the difference between raster density and geometric precision, and the
+limits of enabling antialiasing alone. A short README note links directly to
+the explanation. The documentation distinguishes the current polygonal flower
+exports from a possible continuous-Bézier illustration mode, which has not been
+implemented. This request changes documentation only; no rendering or exports
+were altered. Checked the explanation against the Python functions and the
+previously inspected CFR methods; `git diff --check` passed. No numerical or
+rendering tests were rerun for this documentation-only change.

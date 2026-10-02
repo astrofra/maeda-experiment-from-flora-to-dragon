@@ -211,3 +211,64 @@ listing. These external files are not part of this project's local commit.
 The completed deliverable is `dist/wasm/flora-calendar/` and
 `dist/wasm/flora-calendar.zip`, with deployment instructions, original provenance,
 build identification, library notices and file hashes. No upload was performed.
+
+## 2026-10-02 — Source fidelity becomes a primary restoration requirement
+
+User request: a new C++ proposal must remain as close as possible to the
+recovered Java code, retaining readable correspondence and evidence of artistic
+intent. The disappearance of `addval()` in earlier native ports is a concrete
+failure of that documentary requirement, despite successful behavior checks.
+The user also requests a high-priority update to the Maeda skill.
+
+Implementation decision: add `native-cpp-faithful/` and a separate launcher;
+preserve earlier variants for comparison. Translate the recovered classes and
+methods with their names and call structure, isolate host services, and record
+all necessary deviations. CFR is the primary reconstruction baseline; Procyon
+and archived bytecode resolve ambiguities. Decompiled code is not original
+source. Keep original GIFs external. Validate structure as well as numeric
+state, geometry, rasterization, resources and the SDL host.
+
+The installed skill now prioritizes source correspondence over architectural
+rewrites and optimization, and requires a method map and deviation record.
+Its clock guidance no longer implicitly overrides the fidelity requirement.
+The unrelated untracked artistic-analysis document is left untouched.
+
+## 2026-10-02 — Source-corresponding C++ proposal validated
+
+Implemented all six recovered classes with 64 explicitly decompiled
+methods/constructors, including `addval`, `mvector`, the double initialization,
+unused Ctm helpers and easing state fields. The primary comparison is now a
+fresh CFR-based Java oracle with narrowly identified test instrumentation;
+geometry tests additionally execute the original archived `Ctm.class`.
+`documentation/cpp-faithful-port.md` maps every method and records platform,
+ownership and numerical adaptations with their observable limits.
+
+Language-level checks required explicit Java argument sequencing, double
+trigonometry before the original float casts, wrapping int/long arithmetic and
+signed fixed-point shifts. An initial source conversion incorrectly used smart
+pointer dereference for allocation reset; compilation caught it. Review also
+caught a CLI translation accidentally assigning the time argument as a snapshot
+filename; the corrected behavior has a regression check. These were porting
+errors, not changes to the recovered logic.
+
+Decision: retain the original Ctm stack boundary behavior with checked C++
+access, including exceptions at invalid depths, rather than silently fixing a
+recovered oddity unused by Flora. Live time samples remain at the original
+wall-clock call sites. SDL owns drawing and termination on the main thread;
+`IdlePanel` retains its lifecycle entry points and 5 ms delay field. No claim
+of historical thread scheduling or exact AWT rasterization is made.
+
+Both release and ASan/UBSan full suites pass: 1,228 exact numeric/state samples,
+119 exact geometry/color traces, original Ctm bytecode probes, all 22 decoded
+GIFs, archive hashes, resource relocation and error paths. Maximum measured
+raster difference is 0.635625%, confined to contours. CTest and real Cocoa-window
+smoke tests pass for both builds, including 450 frames, injected mouse events,
+focus loss, resize, minimize/restore and quit. The root launcher works from
+`/tmp`; captures were inspected and preserved with provenance. Tested on macOS
+arm64 only. See the release and sanitizer JSON reports under `evidence/`.
+
+The installed Maeda skill update also covers the Java guidance and UI prompt;
+its validator passes. The skill now explicitly ranks source fidelity above
+unnecessary modernization and requires both method correspondence and behavioral
+checks. Its four modified files live outside this repository. No publication
+or changes to the existing port implementations were needed.

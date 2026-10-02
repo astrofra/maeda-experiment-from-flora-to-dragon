@@ -2,6 +2,7 @@
 *.part
 desktop/build/
 native-sdl2/build*/
+native-cpp-faithful/build*/
 native-c17/build*/
 native-c17-aligned/build*/
 dist/

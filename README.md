@@ -4,7 +4,7 @@ Restoration of **Calendar #3 “Flora”**, from the [1997 Maeda Studio archive]
 The supplied page names `cal2.class`, not `cal3.class`, and declares a 400 × 400 applet.
 The page has a 2005 site copyright; the class format does not establish a compilation date.
 
-The restoration runs as C++11 / SDL2, two C17 / SDL2 variants,
+The restoration runs as two C++11 / SDL2 variants, two C17 / SDL2 variants,
 a Java desktop reference, and a
 WebAssembly website based on the original HTML. Desktop validation uses macOS
 14.1 arm64; browser validation and its limits are recorded below.
@@ -13,6 +13,7 @@ WebAssembly website based on the original HTML. Desktop validation uses macOS
 
 ```sh
 ./run.sh       # Native C++11 version; configures and builds automatically
+./run-cpp-faithful.sh # C++11 preserving the recovered Java classes and methods
 ./run-c17.sh   # Independent C17 version, derived directly from desktop/src
 ./run-c17-aligned.sh # C17 with native-sdl2's file boundaries and responsibilities
 ./run-java.sh  # Java desktop reference; builds its JAR and copies the assets
@@ -51,6 +52,36 @@ the default CMake SDL2 package is used; shared builds require its runtime librar
 ./run.sh --scale 2
 ./run.sh --date 2026-10-01 --frames 120 --snapshot /tmp/flora.ppm
 ```
+
+## C++ with source correspondence
+
+`native-cpp-faithful/` is the preferred C++ variant for studying the recovered
+code. It preserves the six Java class names and all 64 explicitly decompiled
+methods/constructors, including `addval()`, the eight calls in `doinits()`, the
+double `mvector()` initialization, and documentary methods unused by Flora.
+Read `source/cfr/cal2panel.java` beside `native-cpp-faithful/src/cal2panel.cpp`.
+Earlier ports remain available as separately identified comparisons.
+
+```sh
+./run-cpp-faithful.sh
+./run-cpp-faithful.sh --date 2026-10-02 --time 0 --frames 1 --snapshot /tmp/flora-faithful.ppm
+python3 tools/validate-cpp-faithful.py
+```
+
+The executable is `native-cpp-faithful/build/bin/flora`; keep its adjacent
+`assets/` directory. It uses the same native prerequisites and existing vendored
+STB loader. Its artwork code is translated from CFR, checked with Procyon and
+bytecode; the earlier C++ model is not its implementation source.
+Live clock reads retain the original wall-clock call sites. `--time` and fixtures
+inject a fixed clock for comparison. SDL replaces the applet lifecycle and AWT
+graphics; these adaptations are explicitly recorded in the
+[method map and deviation record](documentation/cpp-faithful-port.md).
+
+The [validation report](evidence/cpp-faithful-comparison.json) checks structural
+correspondence, 1,228 exact numeric samples, original `Ctm.class` execution and
+119 frames against a minimally instrumented CFR Java oracle. Geometry and
+colors match exactly; at most 0.636% of pixels differ, confined to polygon
+contours. Runtime cadence is not claimed identical to the historical applet.
 
 ## Independent C17 comparison
 
@@ -181,6 +212,7 @@ then run `native-sdl2/build/bin/flora.exe`; use `--config Release` with MSVC.
 - `documentation/restoration-log.md`: dated findings, decisions and validation.
 - `desktop/`: Java reference adaptation for comparisons.
 - `native-sdl2/`: C++11 restoration, build files and vendored STB decoder.
+- `native-cpp-faithful/`: C++11 translation preserving recovered classes/methods, with a separate SDL/AWT service adapter and correspondence tests.
 - `native-c17/`: independent procedural C17 translation of the Java reference.
 - `native-c17-aligned/`: C17 translation preserving the native C++ module boundaries.
 - `wasm/`: browser adapter sharing the C++11 model, build/package scripts and browser validation.

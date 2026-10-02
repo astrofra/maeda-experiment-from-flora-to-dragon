@@ -57,3 +57,15 @@ historical or desktop screenshots. The rendering source milestone is `e6b694a`;
 exact C, C++ and Java source hashes are in `evidence/c17-aligned-comparison.json`.
 The underlying PPM images are byte-identical to fresh C++ output for these
 states. Reproduce with `python3 tools/validate-c17-aligned.py --save-references`.
+
+`cpp-faithful/{initial,transition,preset3}.png` are 400 × 400 logical-frame
+captures from the C++ port preserving the recovered Java class/method structure.
+Generated on 2026-10-02 on macOS 14.1 arm64, scale 1, they use the named rows of
+`tools/scenarios.txt` (month/day 10/1; 0, 1500 and 9000 ms; mouse 0,0; preceding
+release history retained). They are lossless PPM-to-PNG conversions with Pillow,
+not historical images or desktop screenshots. The source hashes and fresh CFR
+Java comparisons are in `evidence/cpp-faithful-comparison.json`; this entry's
+milestone commit identifies the rendering sources. Reproduce the underlying
+PPMs with `python3 tools/validate-cpp-faithful.py` under
+`native-cpp-faithful/build/validation/baseline/cpp/`. The three PNGs were visually
+inspected. Earlier variants' captures remain unchanged.

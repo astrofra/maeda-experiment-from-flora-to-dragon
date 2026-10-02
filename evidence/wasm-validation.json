@@ -1,15 +1,18 @@
 {
+  "date": "2026-10-02",
   "platform": "darwin/arm64",
-  "package_sha256": "2244d52a1fab1acefe33c7096a8e900b3d3b361bc064a06a6c1e3444303e428f",
+  "native_reference": "native-cpp-faithful",
+  "package_sha256": "d09f1b9452fdd414488972f5ed9b48cd752b445ac0c703c3981d995e6072422e",
   "browsers": [
     {
       "engine": "chromium",
-      "version": "154.0.8037.58",
+      "version": "154.0.8037.95",
       "frames": 18,
       "geometry": "18 exact native traces",
       "decoded_assets": "22 GIFs: exact native atlas",
       "canvas": "18 frames: pixel-identical to native C++",
-      "interaction": "animation, mouse motion/down/up, right button, CSS scaling, touch at device scale 2",
+      "interaction": "animation, mouse motion/down/up, right button, CSS scaling, touch at device scale 2, original mbutton state",
+      "suspension": "Synthetic visibilitychange: IdlePanel hide/show, no hidden redraw, cleared button, resumed animation; physical tab throttling untested",
       "date": "browser local date in Pacific/Honolulu",
       "loading": "nested URL with spaces/Unicode, no external requests, missing/corrupt GIF errors"
     },
@@ -20,10 +23,24 @@
       "geometry": "18 exact native traces",
       "decoded_assets": "22 GIFs: exact native atlas",
       "canvas": "18 frames: pixel-identical to native C++",
-      "interaction": "animation, mouse motion/down/up, right button, CSS scaling, touch at device scale 2",
+      "interaction": "animation, mouse motion/down/up, right button, CSS scaling, touch at device scale 2, original mbutton state",
+      "suspension": "Synthetic visibilitychange: IdlePanel hide/show, no hidden redraw, cleared button, resumed animation; physical tab throttling untested",
       "date": "browser local date in Pacific/Honolulu",
       "loading": "nested URL with spaces/Unicode, no external requests, missing/corrupt GIF errors"
     }
   ],
-  "package": "41 hashes; original HTML, 22 GIFs, CSS and banner byte-identical"
+  "package": "41 hashes; original HTML, 22 GIFs, CSS and banner byte-identical",
+  "compiled_cpp_sources": [
+    "native-cpp-faithful/src/Ctm.cpp",
+    "native-cpp-faithful/src/IdlePanel.cpp",
+    "native-cpp-faithful/src/cal2.cpp",
+    "native-cpp-faithful/src/cal2panel.cpp",
+    "native-cpp-faithful/src/efloat.cpp",
+    "native-cpp-faithful/src/eint.cpp",
+    "native-cpp-faithful/src/host.cpp",
+    "native-sdl2/src/assets.cpp",
+    "native-sdl2/src/stb_image.cpp",
+    "wasm/src/main.cpp"
+  ],
+  "build_info_sha256": "dc845e423a665b5aa07e98b489065f3a6956814d81ff1180226e91f41a4fba24"
 }

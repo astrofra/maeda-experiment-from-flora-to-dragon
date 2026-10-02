@@ -7,11 +7,17 @@ set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-set(native "${CMAKE_CURRENT_SOURCE_DIR}/../native-sdl2")
+set(faithful "${CMAKE_CURRENT_SOURCE_DIR}/../native-cpp-faithful")
+set(resources "${CMAKE_CURRENT_SOURCE_DIR}/../native-sdl2")
+# Compile the same recovered classes as native-cpp-faithful. The older native
+# port supplies only the unchanged resource loader and vendored STB decoder.
 add_executable(flora src/main.cpp
-    "${native}/src/flora.cpp" "${native}/src/assets.cpp" "${native}/src/stb_image.cpp")
-target_include_directories(flora PRIVATE "${native}/src")
-target_include_directories(flora SYSTEM PRIVATE "${native}/vendor/stb")
+    "${faithful}/src/cal2.cpp" "${faithful}/src/cal2panel.cpp"
+    "${faithful}/src/IdlePanel.cpp" "${faithful}/src/Ctm.cpp"
+    "${faithful}/src/efloat.cpp" "${faithful}/src/eint.cpp" "${faithful}/src/host.cpp"
+    "${resources}/src/assets.cpp" "${resources}/src/stb_image.cpp")
+target_include_directories(flora PRIVATE "${faithful}/src" "${resources}/src")
+target_include_directories(flora SYSTEM PRIVATE "${resources}/vendor/stb")
 target_compile_definitions(flora PRIVATE SDL_MAIN_HANDLED)
 target_compile_options(flora PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off
     -sUSE_SDL=2 -fexceptions)

@@ -151,8 +151,12 @@ only Python 3 and the built package. Use HTTP rather than opening `file://`.
 
 The 22 original GIFs remain separate under `assets/ims/`. The browser fetches
 them locally before STB decodes them in WASM; they are not embedded into JS,
-C++ or a packed `.data` file. The shared C++11 model draws through SDL's
-software renderer to Canvas 2D, with the original 400 × 400 logical dimensions.
+C++ or a packed `.data` file. The shared C++11 code from `native-cpp-faithful/`
+draws through SDL's software renderer to Canvas 2D, with the original 400 × 400
+logical dimensions. This replaces the previous WASM implementation; `addval()`
+and the recovered class/method structure are now shared with the faithful native
+port. Clock reads retain their recovered wall-time call sites; browser scheduling
+uses animation callbacks, with drawing suspended while the document is hidden.
 Mouse release and touch change petals; the date follows the browser's timezone.
 
 The generated `index.html` retains the original tables, title, description,
@@ -163,7 +167,7 @@ lead to maedastudio.com when clicked; the running artwork needs no external
 requests. The package includes provenance, build information and file hashes.
 
 ```sh
-./run.sh --frames 1              # Build the native comparison executable
+./run-cpp-faithful.sh --frames 1  # Build the faithful native comparison executable
 npm --prefix wasm ci
 cd wasm
 npx playwright install firefox   # Tests use locally installed Google Chrome
@@ -172,9 +176,10 @@ npm test
 
 The validator extracts the actual ZIP outside the repository and serves it at
 a nested URL containing spaces and Unicode. It compares all eighteen canvas
-frames and geometry traces against native C++, checks original GIF decoding,
-and exercises animation, mouse/touch, CSS scaling, local dates and missing or
-corrupt resources. See [browser validation](documentation/wasm.md) and the
+frames and geometry traces against `native-cpp-faithful`, verifies the compiled
+source list and original GIF decoding, and exercises animation, mouse/touch,
+CSS scaling, local dates, visibility callbacks and missing or corrupt resources.
+See [browser validation](documentation/wasm.md) and the
 [machine-readable report](evidence/wasm-validation.json).
 
 ## Build and validate
@@ -215,7 +220,7 @@ then run `native-sdl2/build/bin/flora.exe`; use `--config Release` with MSVC.
 - `native-cpp-faithful/`: C++11 translation preserving recovered classes/methods, with a separate SDL/AWT service adapter and correspondence tests.
 - `native-c17/`: independent procedural C17 translation of the Java reference.
 - `native-c17-aligned/`: C17 translation preserving the native C++ module boundaries.
-- `wasm/`: browser adapter sharing the C++11 model, build/package scripts and browser validation.
+- `wasm/`: browser adapter compiling `native-cpp-faithful`, build/package scripts and browser validation.
 - `dist/wasm/`: complete static website and ready-to-upload ZIP (generated, excluded from Git).
 - `reference/`: separately identified Java, C++ and browser captures, never historical screenshots.
 - `tools/`: reproducible recovery and validation utilities.

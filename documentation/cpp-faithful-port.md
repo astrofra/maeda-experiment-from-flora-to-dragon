@@ -11,7 +11,9 @@ correspondence. They are not substitutes for it.
 
 This implementation is a new, separately launchable proposal in
 [`native-cpp-faithful/`](../native-cpp-faithful/). It leaves the previous C++, C,
-Java and WASM variants available for comparison. It is translated from
+Java variants available for comparison. The later requested WASM replacement
+now compiles this faithful core directly; see [the browser adapter](wasm.md).
+The previous WASM version remains in Git history. This port is translated from
 [`source/cfr/`](../source/cfr/), with Procyon and the archived bytecode used for
 cross-checks. These are reconstructions, not recovered original source files;
 no inference about artistic intent is claimed as an established fact.

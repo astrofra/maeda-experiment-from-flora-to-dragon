@@ -1,8 +1,8 @@
-#include "flora.hpp"
+// Browser host for the unchanged native-cpp-faithful artwork classes.
+#include "cal2.hpp"
 #include <SDL.h>
 #include <emscripten.h>
 #include <emscripten/html5.h>
-#include <cmath>
 #include <iostream>
 #include <memory>
 #include <stdexcept>
@@ -20,11 +20,11 @@ struct Application {
     std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> window{nullptr, SDL_DestroyWindow};
     std::unique_ptr<SDL_Renderer, decltype(&SDL_DestroyRenderer)> renderer{nullptr, SDL_DestroyRenderer};
     std::unique_ptr<SDL_Texture, decltype(&SDL_DestroyTexture)> texture{nullptr, SDL_DestroyTexture};
-    flora::Calendar calendar;
-    const double epoch = emscripten_date_now(), origin = emscripten_get_now();
+    cal2 artwork;
+    host::Frame frame;
+    host::Graphics graphics{frame};
     bool manual = false;
     int frames = 0;
-    flora::Date date{1, 1};
 
     explicit Application(bool testMode) : manual(testMode) {
         SDL_SetMainReady();
@@ -40,24 +40,29 @@ struct Application {
                                        SDL_TEXTUREACCESS_STREAMING, 400, 400));
         check(bool(texture), "SDL_CreateTexture");
         check(SDL_SetTextureBlendMode(texture.get(), SDL_BLENDMODE_NONE) == 0, "SDL_SetTextureBlendMode");
+        artwork.init();
     }
+    cal2panel& calendar() { return *artwork.panel; }
     void events() {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             switch (event.type) {
             case SDL_MOUSEMOTION:
-                calendar.mouse(event.motion.x, event.motion.y); break;
+                artwork.handleEvent({event.motion.state ? 506 : 503, event.motion.x, event.motion.y}); break;
             case SDL_MOUSEBUTTONDOWN:
-                calendar.mouse(event.button.x, event.button.y); break;
+                artwork.handleEvent({501, event.button.x, event.button.y}); break;
             case SDL_MOUSEBUTTONUP:
-                calendar.mouse(event.button.x, event.button.y); calendar.release(); break;
+                artwork.handleEvent({502, event.button.x, event.button.y}); break;
+            case SDL_WINDOWEVENT:
+                if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST) calendar().mbutton = false;
+                break;
             default: break;
             }
         }
     }
-    void draw(double time, flora::Date today) {
-        date = today;
-        const flora::Frame& frame = calendar.render(std::int64_t(time), date);
+    void draw() {
+        if (!calendar().engine || !calendar().visible) return;
+        calendar().run(graphics);
         check(SDL_UpdateTexture(texture.get(), nullptr, frame.data(), 400 * sizeof(std::uint32_t)) == 0,
               "SDL_UpdateTexture");
         check(SDL_RenderClear(renderer.get()) == 0, "SDL_RenderClear");
@@ -71,12 +76,24 @@ std::unique_ptr<Application> application;
 void tick() {
     try {
         application->events();
-        application->draw(std::floor(application->epoch + emscripten_get_now() - application->origin),
-                          flora::localDate());
+        // The shared artwork samples wall time/date at its recovered call sites.
+        application->draw();
     } catch (const std::exception& error) {
+        application->calendar().stop();
         emscripten_cancel_main_loop();
         reportError(error.what());
     }
+}
+
+bool visibilityChanged(int, const EmscriptenVisibilityChangeEvent* event, void* userData) {
+    Application& app = *static_cast<Application*>(userData);
+    if (event->hidden) {
+        app.calendar().mbutton = false;
+        app.calendar().hide();
+    } else {
+        app.calendar().show();
+    }
+    return false;
 }
 } // namespace
 
@@ -86,25 +103,32 @@ extern "C" {
 EMSCRIPTEN_KEEPALIVE int flora_test_step(double time, int x, int y, int releases, int month, int day) {
     if (!application || !application->manual) return 1;
     try {
-        application->calendar.mouse(x, y);
-        for (int i = 0; i < releases; ++i) application->calendar.release();
-        application->draw(time, {month, day});
+        host::useFixedTime(std::int64_t(time));
+        host::useFixedDate({month, day});
+        application->artwork.handleEvent({503, x, y});
+        for (int i = 0; i < releases; ++i) application->artwork.handleEvent({502, x, y});
+        application->draw();
         return 0;
     } catch (const std::exception& error) { reportError(error.what()); return 1; }
 }
 EMSCRIPTEN_KEEPALIVE int flora_test_fixtures() {
-    try { flora::fixtures("/scenarios.txt", "/fixtures"); return 0; }
+    if (!application || !application->manual) return 1;
+    try { host::fixtures("/scenarios.txt", "/fixtures"); return 0; }
     catch (const std::exception& error) { reportError(error.what()); return 1; }
 }
 EMSCRIPTEN_KEEPALIVE int flora_state(int field) {
     if (!application) return -1;
     switch (field) {
     case 0: return application->frames;
-    case 1: return application->calendar.morphIndex();
-    case 2: return application->calendar.mouseX();
-    case 3: return application->calendar.mouseY();
-    case 4: return application->date.month;
-    case 5: return application->date.day;
+    case 1: return application->calendar().morphc;
+    case 2: return application->calendar().mx;
+    case 3: return application->calendar().my;
+    case 4: return application->calendar().curm;
+    case 5: return application->calendar().curd;
+    case 6: return application->calendar().mbutton;
+    case 7: return application->calendar().visible;
+    case 8: return application->calendar().engine;
+    case 9: return application->calendar().nmorphs;
     default: return -1;
     }
 }
@@ -113,6 +137,11 @@ EMSCRIPTEN_KEEPALIVE int flora_state(int field) {
 int main(int argc, char** argv) {
     try {
         application.reset(new Application(argc == 2 && std::string(argv[1]) == "--test"));
+        check(emscripten_set_visibilitychange_callback(application.get(), false, visibilityChanged) == EMSCRIPTEN_RESULT_SUCCESS,
+              "visibilitychange callback");
+        EmscriptenVisibilityChangeEvent visibility = {};
+        check(emscripten_get_visibility_status(&visibility) == EMSCRIPTEN_RESULT_SUCCESS, "visibility status");
+        visibilityChanged(0, &visibility, application.get());
         if (!application->manual) emscripten_set_main_loop(tick, 0, false);
         return 0;
     } catch (const std::exception& error) {

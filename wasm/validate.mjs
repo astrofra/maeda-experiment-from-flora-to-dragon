@@ -38,7 +38,8 @@ async function ready(page, address) {
   await page.goto(address);
   await page.waitForFunction(() => document.querySelector('#canvas').dataset.state === 'ready');
 }
-const report = {platform: `${process.platform}/${process.arch}`, package_sha256: hash(await readFile(zip)), browsers: []};
+const report = {date: '2026-10-02', platform: `${process.platform}/${process.arch}`,
+  native_reference: 'native-cpp-faithful', package_sha256: hash(await readFile(zip)), browsers: []};
 
 try {
   execFileSync('python3', ['-m', 'zipfile', '-e', zip, site]);
@@ -59,10 +60,24 @@ try {
                      await readFile(path.join(root, 'archive/pages/resources', name)));
   }
   report.package = `${checked} hashes; original HTML, 22 GIFs, CSS and banner byte-identical`;
+  const buildInfo = JSON.parse(await readFile(path.join(site, 'build-info.json'), 'utf8'));
+  assert.equal(buildInfo.artwork_source, 'native-cpp-faithful');
+  const expectedSources = ['cal2', 'cal2panel', 'IdlePanel', 'Ctm', 'efloat', 'eint', 'host']
+    .map(name => `native-cpp-faithful/src/${name}.cpp`)
+    .concat(['native-sdl2/src/assets.cpp', 'native-sdl2/src/stb_image.cpp', 'wasm/src/main.cpp']).sort();
+  assert.deepEqual(buildInfo.compiled_cpp_sources, expectedSources, 'WASM must compile the faithful core');
+  const commands = JSON.parse(await readFile(path.join(root, 'wasm/build/compile_commands.json'), 'utf8'));
+  assert.deepEqual(commands.map(c => path.relative(root, c.file)).sort(), expectedSources);
+  assert(commands.every(c => c.command.includes('-std=c++11')), 'All WASM units must use C++11');
+  for (const [name, expected] of Object.entries(buildInfo.sources_sha256)) {
+    assert.equal(hash(await readFile(path.join(root, name))), expected, `Build source hash: ${name}`);
+  }
+  report.compiled_cpp_sources = buildInfo.compiled_cpp_sources;
+  report.build_info_sha256 = hash(await readFile(path.join(site, 'build-info.json')));
   const native = path.join(captures, 'native');
   await mkdir(native, {recursive: true});
   const scenarioFile = path.join(root, 'tools/scenarios.txt');
-  execFileSync(path.join(root, 'native-sdl2/build/bin/flora'), ['--fixtures', scenarioFile, native], {cwd: scratch});
+  execFileSync(path.join(root, 'run-cpp-faithful.sh'), ['--fixtures', scenarioFile, native], {cwd: scratch, stdio: 'pipe'});
   const scenarios = await readFile(scenarioFile, 'utf8');
   const rows = scenarios.trim().split('\n').filter(line => !line.startsWith('#')).map(line => line.split(/\s+/));
   const engines = (process.env.FLORA_BROWSERS || 'chromium,firefox').split(',');
@@ -132,6 +147,10 @@ try {
       // Real browser events and the real animation loop, with a non-host time zone.
       await ready(page, url);
       await page.waitForFunction(() => window.floraModule._flora_state(0) >= 3);
+      assert.equal(await state(page, 9), 8, 'Original addval calls must initialize eight morphs');
+      assert.equal(await state(page, 8), 1, 'IdlePanel engine must be running');
+      assert.equal(await page.evaluate(() => window.floraModule._flora_test_fixtures()), 1,
+        'Live mode must not allow fixtures to freeze the shared clock');
       const canvas = page.locator('#canvas');
       let box = await canvas.boundingBox();
       await page.mouse.move(Math.ceil(box.x) + 200, Math.ceil(box.y) + 200);
@@ -143,9 +162,11 @@ try {
       }));
       assert.deepEqual(dates.actual, dates.expected);
       await page.mouse.down();
+      await page.waitForFunction(() => window.floraModule._flora_state(6) === 1);
       assert.equal(await state(page, 1), 0, 'Mouse-down must not change petals');
       await page.mouse.up();
       await page.waitForFunction(() => window.floraModule._flora_state(1) === 1);
+      assert.equal(await state(page, 6), 0, 'Release must clear IdlePanel.mbutton');
       await page.mouse.click(box.x + 320, box.y + 80, {button: 'right'});
       await page.waitForFunction(() => window.floraModule._flora_state(1) === 2);
       await canvas.evaluate(element => { element.style.width = '200px'; element.style.height = '200px'; });
@@ -155,6 +176,29 @@ try {
                                       Math.abs(window.floraModule._flora_state(3) - 200) <= 2);
       const before = await state(page, 0);
       await page.waitForFunction(before => window.floraModule._flora_state(0) > before + 10, before);
+      // Exercise the browser visibility callback while RAF keeps running. This
+      // tests our suspension policy, not a physical browser's tab throttling.
+      await page.mouse.down();
+      await page.waitForFunction(() => window.floraModule._flora_state(6) === 1);
+      const hiddenFrames = await page.evaluate(async () => {
+        Object.defineProperty(document, 'hidden', {configurable: true, value: true});
+        Object.defineProperty(document, 'visibilityState', {configurable: true, value: 'hidden'});
+        document.dispatchEvent(new Event('visibilitychange'));
+        const before = window.floraModule._flora_state(0);
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return [before, window.floraModule._flora_state(0)];
+      });
+      assert.equal(await state(page, 7), 0, 'Visibility change must call IdlePanel.hide');
+      assert.equal(await state(page, 6), 0, 'Suspension must release stale button state');
+      assert.equal(hiddenFrames[0], hiddenFrames[1], 'Hidden panels must not redraw');
+      await page.evaluate(() => {
+        delete document.hidden;
+        delete document.visibilityState;
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      assert.equal(await state(page, 7), 1, 'Visibility restoration must call IdlePanel.show');
+      await page.mouse.up();
+      await page.waitForFunction(n => window.floraModule._flora_state(0) > n + 2, hiddenFrames[1]);
       assert.deepEqual(external, [], 'Unexpected external dependencies');
       assert.deepEqual(errors, [], 'Browser errors');
       assert.deepEqual(badResponses, [], 'Missing resources');
@@ -190,7 +234,8 @@ try {
       report.browsers.push({engine, version: browser.version(), frames,
         geometry: '18 exact native traces', decoded_assets: '22 GIFs: exact native atlas',
         canvas: '18 frames: pixel-identical to native C++',
-        interaction: 'animation, mouse motion/down/up, right button, CSS scaling, touch at device scale 2',
+        interaction: 'animation, mouse motion/down/up, right button, CSS scaling, touch at device scale 2, original mbutton state',
+        suspension: 'Synthetic visibilitychange: IdlePanel hide/show, no hidden redraw, cleared button, resumed animation; physical tab throttling untested',
         date: 'browser local date in Pacific/Honolulu',
         loading: 'nested URL with spaces/Unicode, no external requests, missing/corrupt GIF errors'});
       console.log(`${engine} ${browser.version()}: ${frames} exact frames, interaction, assets and error handling passed`);

@@ -272,3 +272,53 @@ its validator passes. The skill now explicitly ranks source fidelity above
 unnecessary modernization and requires both method correspondence and behavioral
 checks. Its four modified files live outside this repository. No publication
 or changes to the existing port implementations were needed.
+
+## 2026-10-02 — Replace WASM with the source-corresponding C++ core
+
+User request: the existing WASM port must compile the sources from
+`native-cpp-faithful` and replace the previous WASM version. The existing web
+entry point, launch/build commands and distribution paths remain the delivery
+surface. This supersedes the previous browser model based on `native-sdl2`.
+
+Implementation decision: compile the recovered six classes and their shared
+host adapter directly, retaining the existing STB/resource loader. Replace the
+browser's `Calendar` calls with `cal2`/`cal2panel` and `IdlePanel` entry points.
+Keep live clock reads in the shared source rather than injecting a timestamp
+per browser frame. Update package provenance and browser validation to name and
+compare against the faithful native core. Preserve historical captures; new
+captures will identify this replacement explicitly.
+
+## 2026-10-02 — Faithful WASM replacement packaged and verified
+
+WASM now compiles the six recovered classes and shared host code directly from
+`native-cpp-faithful`, without modifying those sources. `native-sdl2` supplies
+only its existing resource loader and STB decoder. Browser input dispatches
+through `cal2`/`IdlePanel`; drawing calls `run`/`redraw`. The browser-specific
+per-frame monotonic timestamp has been removed: the shared code retains its
+wall-clock read sites, and `drawdate` reads the browser-local civil date.
+Visibility callbacks call `hide`/`show`, clear stale button state and suppress
+hidden drawing. The unavoidable RAF scheduling adaptation is documented.
+
+The existing distribution directory and ZIP have been regenerated in place.
+Package provenance now records the actual compiled source list and hashes
+from CMake, with `native-cpp-faithful` identified as the artwork source. The
+validator checks this identity and rejects the old model, even though many
+outputs would look identical. Fixture hooks are restricted to explicit test
+mode to keep them from freezing the live shared clock.
+
+Chrome 154.0.8037.95 and Firefox 155.0 passed against the extracted replacement
+ZIP under a nested URL with spaces/Unicode: all 18 actual canvas frames and
+geometry traces are identical to freshly built faithful native output, all
+22 decoded GIFs match, and package/original/source hashes pass. Mouse press,
+release, right button, CSS scaling, touch at device scale 2, browser-local date,
+missing/corrupt resource errors, and original panel state pass. Injected
+visibilitychange signals verify suspension, button clearing and resumption;
+physical tab throttling and historical applet cadence are not inferred from
+that test. New captures preserve their provenance without overwriting the
+previous WASM reference. Safari/WebKit and physical mobile devices remain
+untested for this replacement. See `documentation/wasm.md` and the updated
+`evidence/wasm-validation.json`. No upload was performed.
+
+The three native CTest checks also pass after the browser adaptation. A final
+integrity check confirms that the distribution directory and ZIP are identical
+to the package tested by both browsers and still match the current source hashes.

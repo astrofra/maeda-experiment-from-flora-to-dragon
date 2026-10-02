@@ -72,15 +72,22 @@ def main():
             if hashlib.sha256((ROOT / item['local_path']).read_bytes()).hexdigest() != item['sha256']:
                 raise ValueError('Original hash mismatch: ' + item['local_path'])
         (site / 'provenance.json').write_text(json.dumps(originals, indent=2) + '\n')
+        commands = json.loads((ROOT / 'wasm/build/compile_commands.json').read_text())
+        compiled = sorted({Path(command['file']).resolve() for command in commands})
+        source_files = set(compiled)
+        for folder, pattern in [('native-cpp-faithful/src', '*.hpp'),
+                                ('native-sdl2/src', 'assets.hpp'), ('wasm/web', '*'),
+                                ('native-sdl2/vendor/stb', '*'), ('wasm', 'CMakeLists.txt'),
+                                ('wasm', '*.sh'), ('wasm', '*.py')]:
+            source_files.update(path for path in (ROOT / folder).glob(pattern) if path.is_file())
         build = dict(emscripten=subprocess.check_output(['emcc', '--version'], text=True).splitlines()[0],
                      language='C++11', sdl='2.32.8', stb='2.30', logical_size=[400, 400],
+                     artwork_source='native-cpp-faithful',
+                     compiled_cpp_sources=[str(path.relative_to(ROOT)) for path in compiled],
                      assets='22 unchanged external GIFs, loaded with vendored STB',
                      source_base_commit=subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip(),
                      sources_sha256={str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
-                        for folder, pattern in [('native-sdl2/src', '*'), ('wasm/src', '*'), ('wasm/web', '*'),
-                                                ('native-sdl2/vendor/stb', '*'), ('wasm', 'CMakeLists.txt'),
-                                                ('wasm', '*.sh'), ('wasm', '*.py')]
-                        for path in sorted((ROOT / folder).glob(pattern)) if path.is_file()})
+                        for path in sorted(source_files)})
         (site / 'build-info.json').write_text(json.dumps(build, indent=2) + '\n')
         files = sorted(path for path in site.rglob('*') if path.is_file())
         (site / 'SHA256SUMS').write_text(''.join(

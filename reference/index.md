@@ -69,3 +69,14 @@ milestone commit identifies the rendering sources. Reproduce the underlying
 PPMs with `python3 tools/validate-cpp-faithful.py` under
 `native-cpp-faithful/build/validation/baseline/cpp/`. The three PNGs were visually
 inspected. Earlier variants' captures remain unchanged.
+
+`wasm-faithful/preset3-page.png` is a full-page capture of the WASM replacement
+compiling `native-cpp-faithful`, made on 2026-10-02 with headless Chrome
+154.0.8037.95, macOS 14.1 arm64. Viewport is 900 × 900 CSS pixels, device scale 1,
+with a 400 × 400 logical canvas. It uses the same `preset3` scenario (9000 ms,
+month/day 10/1, mouse 0,0, preceding events retained). The page is generated from
+the archived HTML; this is not historical browser evidence. The exact package
+and build-info hashes are recorded in `evidence/wasm-validation.json`, including
+the faithful compilation-unit list. Reproduce with `npm --prefix wasm test`;
+fresh screenshots go to `wasm/build/validation/`. The earlier WASM screenshot
+remains unchanged. This new capture was visually inspected.

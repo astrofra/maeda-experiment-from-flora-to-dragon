@@ -322,3 +322,59 @@ untested for this replacement. See `documentation/wasm.md` and the updated
 The three native CTest checks also pass after the browser adaptation. A final
 integrity check confirms that the distribution directory and ZIP are identical
 to the package tested by both browsers and still match the current source hashes.
+
+## 2026-10-02 — Matplotlib explanation requested
+
+User request: write a Python program producing a Matplotlib visual table that
+demonstrates `flora_calendar_artistic_code_analysis_EN.md`, using formulas from
+`source/cfr`. The supplied analysis is an existing untracked user file and will
+remain untouched and outside the implementation commit.
+
+Implementation decision: create a French explanatory plate with petal controls,
+the eight configurations, angular detour, intermediate shapes, easing, drawing
+order, pointer scaling, date occlusion and integer curve subdivision. Read the
+configuration literals from CFR at runtime and document translated formulas
+with method/line references. Export standalone PNG, SVG and PDF files and a
+machine-readable parameter/provenance record under the ignored `dist/` tree.
+This is an analytical visualization, not an additional restoration port.
+
+Source findings: `petal()` uses integer division in `i * 360 / n`, loops over
+1 through 13 with `n = 14`, and blends each color with black using float
+arithmetic and truncation. `eint.val()` truncates its signed quotient before
+adding the destination; it must not be replaced by rounding the final real
+interpolation. `Ctm` rounds transformed control points using Java's cast of
+`value + 0.5f`, then subdivides in 16.16 fixed point. These details matter to
+an explanation grounded in the recovered implementation.
+
+## 2026-10-02 — Matplotlib plate generated and validated
+
+Completed `tools/plot-flora-analysis.py`: a French 22 × 25 inch plate with nine
+visual experiments and the complete eight-configuration table. It reads CFR
+parameter literals and relevant constants, translates float32 easing and
+geometry plus integer color/coordinate interpolation, and exports PNG, SVG,
+PDF and JSON provenance to `dist/flora-analysis/`. The calendar example loads
+the original external digit GIFs and fixes October 2 as its illustrative date.
+The root README and `documentation/flora-matplotlib-analysis.md` give commands,
+the analysis-to-panel mapping, formulas, numerical details and limitations.
+
+Implementation choices: smooth Bézier paths isolate the drawing grammar and
+the comparison with a hypothetical shortest angular path; flower panels use
+the translated integer/fixed-point Ctm polygons. The source's additional full
+handle revolution is preserved. The tool is explicitly an analytical plate,
+not a new application port or evidence of original authorial intent.
+
+`tools/validate-flora-analysis.py` executes the existing instrumented CFR Java
+oracle and compares 16,008 complete transition states (176,088 exact scalar
+comparisons) and 77 frames containing 1,001 exact polygon/color comparisons.
+All passed. It also exported PNG/SVG/PDF/JSON headlessly from another working
+directory into a path containing spaces and Unicode. The default PNG is
+3520 × 4000 pixels and the complete plate was visually inspected. The report
+is `evidence/flora-analysis-validation.json`. Matplotlib 3.10.8, NumPy 2.3.5
+and Python 3.14.7 were used on macOS arm64.
+
+Scope limits: fixed common clocks and uninterrupted transitions; no claim of
+historical cadence, AWT-identical rasterization or general Java overflow outside
+the bounded examples. The optional interactive window was not exercised.
+Generated exports remain under the existing ignored `dist/` directory. The
+user's untracked English analysis is unchanged and excluded from the milestone
+commit; only this implementation, documentation and validation report are added.

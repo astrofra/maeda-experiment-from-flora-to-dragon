@@ -1,0 +1,20 @@
+{
+  "numeric": {
+    "states": 16008,
+    "scalar_comparisons": 176088,
+    "result": "Exact float32 bits, integer coordinates and RGB at every millisecond of all eight complete transitions."
+  },
+  "geometry": {
+    "frames": 77,
+    "polygons": 1001,
+    "result": "Exact Ctm polygon coordinates and blended RGB, including integer angles, scaling, rotation and morphs."
+  },
+  "exports": "PNG, SVG, PDF and source JSON generated headlessly from another working directory with Unicode/spaces.",
+  "source_sha256": {
+    "cal2panel.java": "66a2b1311e6f48c6f156735c9b57ca0aa9958e6785da20aed2bf8459d47c467e",
+    "Ctm.java": "9cd2709049bfefb24860c3060f9cf3c2be406242442b589e7639c655a8f6012b",
+    "efloat.java": "2fa0926d30da14dde65a2750ec3cb31a82a4e459205dbca62a99aa217cb19ceb",
+    "eint.java": "28d8005ad7c73d5cb2000757c173367bbc669af03313682a685828a7cbeb09eb"
+  },
+  "scope": "Fixed-clock analytical states, not interrupted clicks, historical cadence or pixel-identical AWT rasterization."
+}

@@ -182,6 +182,29 @@ CSS scaling, local dates, visibility callbacks and missing or corrupt resources.
 See [browser validation](documentation/wasm.md) and the
 [machine-readable report](evidence/wasm-validation.json).
 
+## Explain the artistic code with Matplotlib
+
+Generate a French analytical plate with nine visual demonstrations and the eight
+petal configurations. The script reads the parameter literals in `source/cfr/`
+and translates its formulas for Bézier controls, angular interpolation, easing,
+shading, pointer scaling and fixed-point subdivision.
+
+```sh
+python3 -m pip install -r tools/requirements-flora-analysis.txt
+python3 tools/plot-flora-analysis.py
+```
+
+PNG, SVG, PDF and source-provenance JSON are written to `dist/flora-analysis/`.
+Use `--show` for a Matplotlib window, `--dpi 240` for a larger PNG, or
+`--output-dir /tmp/flora-figures` to change the destination. Python 3.10+ is
+required. This is an explanatory figure based on the decompilation, not a
+historical screenshot. See the [formula mapping and usage](documentation/flora-matplotlib-analysis.md).
+
+`python3 tools/validate-flora-analysis.py` additionally needs a JDK 21+ and compares
+the model against execution of the CFR Java classes. The
+[report](evidence/flora-analysis-validation.json) confirms 16,008 exact numeric
+states and 1,001 exact polygon/color comparisons.
+
 ## Build and validate
 
 ```sh

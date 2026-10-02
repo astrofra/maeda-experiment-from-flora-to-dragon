@@ -247,13 +247,15 @@ def draw_smooth_petal(ax, preset):
     ax.axis("off")
 
 
-def card(fig, slot, title, subtitle, foot):
+def card(fig, slot, title, subtitle, foot, export_name=None):
     ax = fig.add_subplot(slot)
+    if export_name:
+        ax.set_label(export_name)
     ax.axis("off")
-    ax.text(0, 1, title, fontsize=15, weight="bold", color=INK, va="top", transform=ax.transAxes)
-    ax.text(0, .922, subtitle, fontsize=10, color=MUTED, va="top", transform=ax.transAxes)
+    ax.text(0, 1, title, fontsize=15, weight="bold", color=INK, va="top", transform=ax.transAxes, gid="plate-caption")
+    ax.text(0, .922, subtitle, fontsize=10, color=MUTED, va="top", transform=ax.transAxes, gid="plate-caption")
     ax.text(0, .015, foot, fontsize=8.7, color=MUTED, va="bottom", linespacing=1.6,
-            transform=ax.transAxes)
+            transform=ax.transAxes, gid="plate-caption")
     return ax
 
 
@@ -291,7 +293,8 @@ def make_figure(sources: Sources):
     # 1: the actual four control polygons, including the mirrored second half.
     p = card(fig, grid[0, 0], "01  Une grammaire de quatre courbes", "Configuration 2 · coordonnées locales du pétale",
              "A = (e − b cos d, f − b sin d) ; B = (e + c cos d, f + c sin d)\n"
-             "Deux courbes à droite, puis leur symétrie x → −x.\n" + ref("petal2"))
+             "Deux courbes à droite, puis leur symétrie x → −x.\n" + ref("petal2"),
+             export_name="01-grammaire-bezier")
     ax = p.inset_axes((.02, .24, .96, .58))
     colors = (TEAL, ORANGE, PLUM, "#5164a0")
     for i, (curve, color) in enumerate(zip(petal2(start), colors)):
@@ -311,7 +314,8 @@ def make_figure(sources: Sources):
              "Configuration d’étude · absente des huit formes CFR",
              "κ = 4(√2 − 1)/3 ≈ 0,55228475 ; a = b = c = g = κR.\n"
              "e = f = R ; h = 2R ; d = π/2. Ici R = 150, centre C = (0, R).\n"
-             "Écart cubique maximal ≈ 0,0273 % de R, avant arrondis.")
+             "Écart cubique maximal ≈ 0,0273 % de R, avant arrondis.",
+             export_name="01-bis-reference-circulaire")
     ax = p.inset_axes((.02, .36, .96, .47))
     # Use explicit sin/cos samples: Matplotlib's Circle patch is itself Bézier-based.
     theta = np.linspace(0, 2 * math.pi, 1441)
@@ -344,7 +348,8 @@ def make_figure(sources: Sources):
     # 2: identical scale/clock for all eight presets, using Ctm polygons.
     p = card(fig, grid[0, 2], "02  Huit formes, un ordre fixe", "Même échelle : 0,48 · même phase de rotation : 0°",
              "Relâchement → morphc + 1 ; après 8, retour à 1.\n"
-             "Géométrie et couleur viennent des huit appels addval().\n" + ref("doinits"))
+             "Géométrie et couleur viennent des huit appels addval().\n" + ref("doinits"),
+             export_name="02-huit-configurations")
     for i, preset in enumerate(presets):
         row, col = divmod(i, 4)
         ax = p.inset_axes((col * .25, .47 - row * .29, .235, .26))
@@ -354,7 +359,8 @@ def make_figure(sources: Sources):
     # 3: compare unwrapped source interpolation with an explicitly hypothetical path.
     p = card(fig, grid[1, 0], "03  Le détour angulaire", "Transition 2 → 3 · angle d des poignées, en degrés",
              f"Code : {math.degrees(delta):.2f}° ; trajet court : {math.degrees(short_delta):.2f}°.\n"
-             "Le trajet court est une comparaison absente du programme.\n" + sources.ref("efloat.java", "val"))
+             "Le trajet court est une comparaison absente du programme.\n" + sources.ref("efloat.java", "val"),
+             export_name="03-detour-angulaire")
     ax = graph(p)
     times = np.linspace(0, duration, 401).astype(int)
     angles = [math.degrees(float(efloat(start.values[3], end.values[3], int(t), duration))) for t in times]
@@ -369,7 +375,8 @@ def make_figure(sources: Sources):
     # 4: the intermediate silhouettes reveal what endpoint pictures cannot.
     p = card(fig, grid[1, 1], "04  Le trajet produit d’autres formes", "2 → 3 · quatre Béziers lissées pour isoler la géométrie",
              "Toutes les dimensions et la couleur évoluent ensemble.\n"
-             "Seul d change de trajet dans la rangée hypothétique.\n" + ref("petal2"))
+             "Seul d change de trajet dans la rangée hypothétique.\n" + ref("petal2"),
+             export_name="04-formes-intermediaires")
     sample_times = [0, 100, 250, 500, duration]
     for row, (target, label) in enumerate(((end, "Code CFR"), (short_end, "Trajet court · hypothèse"))):
         p.text(0, .79 - .32 * row, label, fontsize=9, color=PLUM if row == 0 else TEAL)
@@ -382,7 +389,8 @@ def make_figure(sources: Sources):
     p = card(fig, grid[1, 2], "05  Une vitesse composée", "Même profil temporel pour la forme et les canaux RVB",
              r"$p(u)=p_{fin}+(p_{début}-p_{fin})(1-u)^3$" + "\n"
              "eint tronque le quotient signé avant d’ajouter la cible.\n"
-             + sources.ref("efloat.java", "val") + " ; eint.java:val()")
+             + sources.ref("efloat.java", "val") + " ; eint.java:val()",
+             export_name="05-interpolation-cubique")
     ax = graph(p, (.11, .34, .85, .47))
     progress = [float(efloat(0, 1, int(t), duration)) for t in times]
     ax.plot(times / 1000, progress, color=TEAL, lw=2.5, label="Progression cubique")
@@ -394,12 +402,13 @@ def make_figure(sources: Sources):
     for i, t in enumerate(np.linspace(0, duration, 13).astype(int)):
         color = np.array(interpolate(start, end, int(t), duration).rgb) / 255
         p.add_patch(plt.Rectangle((.11 + i * .066, .215), .062, .04, color=color, transform=p.transAxes))
-    p.text(.11, .272, "RVB effectif de 2 → 3", fontsize=8, color=MUTED)
+    p.text(.11, .272, "RVB effectif de 2 → 3", fontsize=8, color=MUTED, gid="plate-caption")
 
     # 6: geometry and draw order use original integer angles, never linspace.
     p = card(fig, grid[2, 0], "06  La profondeur vient de l’ordre", "Treize pétales : i = 1…13, avec n = 14",
              "θᵢ = entier(i × 360 / 14) + rotation ; Cᵢ = entier(C × i / 13).\n"
-             "Les derniers pétales, plus clairs, recouvrent les premiers.\n" + ref("petal"))
+             "Les derniers pétales, plus clairs, recouvrent les premiers.\n" + ref("petal"),
+             export_name="06-ordre-et-profondeur")
     ax = p.inset_axes((.14, .28, .72, .55))
     draw_flower(ax, presets[0], sources, labels=True)
     for i in range(1, sources.npetals):
@@ -412,7 +421,8 @@ def make_figure(sources: Sources):
     # 7: pointer distance and independent clock rotation.
     p = card(fig, grid[2, 1], "07  Le geste et l’horloge", "Distance au centre · exemple sur une fenêtre de 400 px",
              "s = min(0,6 ; 0,1 + distance / largeur).\n"
-             "Rotation = (t mod 10 000) × 360 / 10 000, avec t en ms.\n" + ref("redraw"))
+             "Rotation = (t mod 10 000) × 360 / 10 000, avec t en ms.\n" + ref("redraw"),
+             export_name="07-geste-et-horloge")
     ax = graph(p, (.11, .45, .86, .36))
     distances = np.linspace(0, math.sqrt(2) * 200, 300)
     ax.plot(distances, [scale_at(d, 400, sources) for d in distances], color=TEAL, lw=2.5)
@@ -427,7 +437,8 @@ def make_figure(sources: Sources):
     # 8: external original digit GIFs, exact drawdate coordinates; fixed example date.
     p = card(fig, grid[2, 2], "08  La fleur peut masquer la date", "Date d’exemple fixée au 2 octobre · chiffres GIF archivés",
              "redraw() : fond → drawdate() → petal().\n"
-             "La date et l’indice de forme suivent des règles séparées.\n" + ref("drawdate"))
+             "La date et l’indice de forme suivent des règles séparées.\n" + ref("drawdate"),
+             export_name="08-date-et-recouvrement")
     for column, with_flower in enumerate((False, True)):
         ax = p.inset_axes((column * .51, .28, .49, .5))
         ax.set(xlim=(0, 400), ylim=(400, 0), aspect="equal", facecolor="black")
@@ -438,23 +449,24 @@ def make_figure(sources: Sources):
             with Image.open(ROOT / f"archive/assets/ims/b{digit}.gif") as image:
                 rgba = np.array(image.convert("RGBA"))
             bimh, width = rgba.shape[:2]
-            ax.imshow(rgba, extent=(x, x + width, y + bimh, y), interpolation="nearest", zorder=0)
+            ax.imshow(rgba, extent=(x, x + width, y + bimh, y), interpolation="nearest", zorder=0, gid="calendar-digit")
             x += width + 1
         x += 8
         ax.plot([x - 5] * 2, [y - bimh // 4, y + bimh + bimh // 4], color="white", lw=.5, zorder=1)
         with Image.open(ROOT / "archive/assets/ims/r2.gif") as image:
             rgba = np.array(image.convert("RGBA"))
         height, width = rgba.shape[:2]
-        ax.imshow(rgba, extent=(x, x + width, y + height, y), interpolation="nearest", zorder=0)
+        ax.imshow(rgba, extent=(x, x + width, y + height, y), interpolation="nearest", zorder=0, gid="calendar-digit")
         if with_flower:
             draw_flower(ax, presets[0], sources, scale=.6)
         ax.set_title("Date seule" if not with_flower else "Puis la fleur", fontsize=10)
-    p.text(0, .21, "Échelle : 0,6 · forme 1 · phase : 0° · cadre 400 × 400", fontsize=9, color=MUTED)
+    p.text(0, .21, "Échelle : 0,6 · forme 1 · phase : 0° · cadre 400 × 400", fontsize=9, color=MUTED, gid="plate-caption")
 
     # 9: compare ideal cubic with the exact original subdivision's polygon.
     p = card(fig, grid[3, 0], "09  Le calcul laisse une texture", "Premier segment de la forme 2 · échelle 0,35 · zoom",
              "Contrôles : int(valeur + 0,5), puis subdivisions 16.16.\n"
-             "Récursion si (|Δx| >> 16) + (|Δy| >> 16) > 10.\n" + sources.ref("Ctm.java", "BCurve"))
+             "Récursion si (|Δx| >> 16) + (|Δy| >> 16) > 10.\n" + sources.ref("Ctm.java", "BCurve"),
+             export_name="09-subdivision-et-texture")
     ax = graph(p, (.1, .25, .85, .57))
     curve = transform(petal2(start), .35, 0, (200, 200))[:1]
     draw_curve(ax, curve[0], color=TEAL, lw=2, label="Bézier idéale")
@@ -492,6 +504,104 @@ def make_figure(sources: Sources):
     fig.text(.045, .027, "Modèle à temps fixé, sans clics interrompant une transition. Panneaux 01, 01 bis et 04 : courbes lissées ; fleurs : polygones Ctm, rasterisation Matplotlib.\n"
              "Source du propos : documentation/flora_calendar_artistic_code_analysis_EN.md. CFR reconstruit le bytecode : ce ne sont pas les fichiers Java originaux de Maeda.", fontsize=10, color=MUTED, linespacing=1.5)
     return fig
+
+
+def remove_digit_black_matte(rgba):
+    """Recover straight alpha from the digit GIF's opaque black matte.
+
+    This affects export copies only. Recomposition over black reproduces the
+    archived RGB within one 8-bit level, including antialiased edge pixels.
+    Never apply this operation to the dark petals or to the whole plate.
+    """
+    rgba = np.asarray(rgba, dtype=np.uint8)
+    rgb = rgba[..., :3].astype(float)
+    opacity = rgb.max(axis=-1)
+    straight = np.divide(rgb * 255, opacity[..., None],
+                         out=np.zeros_like(rgb), where=opacity[..., None] != 0)
+    alpha = np.rint(opacity * rgba[..., 3] / 255)
+    return np.dstack((np.rint(straight), alpha)).astype(np.uint8)
+
+
+def export_panels(fig, output_dir: Path, dpi=600):
+    """Render the original artists directly to one transparent PNG per panel.
+
+    All visibility and image changes are scoped to this export, so --show and
+    later composite exports retain the original plate's captions/backgrounds.
+    """
+    from contextlib import ExitStack
+    from matplotlib.axes import Axes
+    from matplotlib.transforms import Bbox
+    from PIL import Image
+    import zipfile
+
+    directory = output_dir / "figures"
+    directory.mkdir(parents=True, exist_ok=True)
+    panels = [ax for ax in fig.axes if ax.get_label()]
+    records = []
+    with ExitStack() as restore:
+        def visibility(artist, value):
+            restore.callback(artist.set_visible, artist.get_visible())
+            artist.set_visible(value)
+
+        for text in fig.texts:
+            visibility(text, False)
+        for ax in fig.axes:
+            visibility(ax, False)
+        for ax in fig.findobj(match=Axes):
+            for text in ax.texts:
+                if text.get_gid() == "plate-caption":
+                    visibility(text, False)
+            if ax.get_legend() is not None:
+                visibility(ax.get_legend(), False)
+            # Remove the original canvas outline along with the black matte.
+            if ax.get_facecolor()[:3] == (0., 0., 0.):
+                for spine in ax.spines.values():
+                    visibility(spine, False)
+                for text in ax.texts:
+                    if text.get_color() == "white":
+                        restore.callback(text.set_color, text.get_color())
+                        text.set_color(INK)
+            for artist in ax.images:
+                if artist.get_gid() == "calendar-digit":
+                    original = np.asarray(artist.get_array()).copy()
+                    restore.callback(artist.set_data, original)
+                    artist.set_data(remove_digit_black_matte(original))
+
+        for panel in panels:
+            panel.set_visible(True)
+            fig.canvas.draw()
+            renderer = fig.canvas.get_renderer()
+            boxes = [ax.get_tightbbox(renderer) for ax in panel.child_axes if ax.get_visible()]
+            boxes.extend(artist.get_window_extent(renderer)
+                         for artist in [*panel.texts, *panel.patches] if artist.get_visible())
+            bbox = Bbox.union([box for box in boxes if box is not None])
+            bbox = bbox.transformed(fig.dpi_scale_trans.inverted()).padded(.08)
+            path = directory / f"{panel.get_label()}.png"
+            fig.savefig(path, dpi=dpi, transparent=True, bbox_inches=bbox)
+            with Image.open(path) as im:
+                if im.mode != "RGBA" or im.getchannel("A").getextrema() != (0, 255):
+                    raise ValueError(f"Expected both transparent and opaque pixels: {path}")
+                records.append({"file": path.name, "pixels": list(im.size), "dpi": dpi,
+                                "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+            print(path.resolve())
+            panel.set_visible(False)
+
+    manifest = {
+        "description": "One transparent PNG per graphical panel, rendered directly from Matplotlib artists.",
+        "removed": "Panel titles/subtitles, explanatory footnotes, plot legends and opaque canvas backgrounds.",
+        "retained": "Axis labels/ticks, control-point labels, configuration/time identifiers and in-graphic annotations.",
+        "calendar_digits": "Black matte removed from temporary copies only; original GIF files unchanged.",
+        "figures": records,
+    }
+    index = directory / "index.json"
+    index.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    archive = output_dir / "flora-figures-transparentes.zip"
+    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
+        for record in records:
+            bundle.write(directory / record["file"], record["file"])
+        bundle.write(index, index.name)
+    print(archive.resolve())
+    return manifest
 
 
 def provenance(sources: Sources) -> dict:
@@ -534,22 +644,29 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=ROOT / "dist/flora-analysis", help="Export directory (default: repository/dist/flora-analysis)")
     parser.add_argument("--formats", nargs="+", choices=("png", "svg", "pdf"), default=("png", "svg", "pdf"))
     parser.add_argument("--dpi", type=int, default=160, help="PNG resolution (default: 160)")
+    parser.add_argument("--export-panels", action="store_true", help="Also export ten transparent PNGs without captions/legends, plus a ZIP")
+    parser.add_argument("--panels-only", action="store_true", help="Export separate panels and provenance without regenerating the composite plate")
+    parser.add_argument("--panel-dpi", type=int, default=600, help="Separate PNG resolution (default: 600)")
     parser.add_argument("--show", action="store_true", help="Also open a Matplotlib window")
     args = parser.parse_args()
     if args.dpi <= 0:
         parser.error("--dpi must be positive")
+    if args.panel_dpi <= 0:
+        parser.error("--panel-dpi must be positive")
     if not args.show:
         matplotlib.use("Agg")
     sources = Sources(ROOT / "source/cfr")
     fig = make_figure(sources)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    for fmt in dict.fromkeys(args.formats):
+    for fmt in (() if args.panels_only else dict.fromkeys(args.formats)):
         path = args.output_dir / f"flora-code-analysis.{fmt}"
         fig.savefig(path, dpi=args.dpi, facecolor=fig.get_facecolor())
         print(path.resolve())
     path = args.output_dir / "flora-code-analysis.json"
     path.write_text(json.dumps(provenance(sources), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(path.resolve())
+    if args.export_panels or args.panels_only:
+        export_panels(fig, args.output_dir, args.panel_dpi)
     import matplotlib.pyplot as plt
     if args.show:
         plt.show()

@@ -15,6 +15,7 @@
     "result": "Four joined cubics with matching tangents and cardinal/midpoint circle contact; nonzero standard radial drift verified before rounding. Constructed Flora parameters match ideal controls within float32 precision."
   },
   "exports": "PNG, SVG, PDF and source JSON generated headlessly from another working directory with Unicode/spaces.",
+  "transparent_exports": "Ten RGBA PNGs with clear margins, matching dimensions/DPI/hashes and identical ZIP payloads; digit alpha recomposes over black within one RGB level.",
   "source_sha256": {
     "cal2panel.java": "66a2b1311e6f48c6f156735c9b57ca0aa9958e6785da20aed2bf8459d47c467e",
     "Ctm.java": "9cd2709049bfefb24860c3060f9cf3c2be406242442b589e7639c655a8f6012b",

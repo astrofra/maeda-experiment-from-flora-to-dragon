@@ -144,6 +144,37 @@ def circular_reference():
             "result": "Four joined cubics with matching tangents and cardinal/midpoint circle contact; nonzero standard radial drift verified before rounding. Constructed Flora parameters match ideal controls within float32 precision."}
 
 
+def transparent_exports(export):
+    import hashlib
+    import zipfile
+    from PIL import Image
+
+    directory = export / "figures"
+    index = json.loads((directory / "index.json").read_text())
+    assert len(index["figures"]) == 10
+    with zipfile.ZipFile(export / "flora-figures-transparentes.zip") as archive:
+        assert set(archive.namelist()) == {row["file"] for row in index["figures"]} | {"index.json"}
+        for row in index["figures"]:
+            path = directory / row["file"]
+            assert archive.read(row["file"]) == path.read_bytes()
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == row["sha256"]
+            with Image.open(path) as im:
+                assert im.mode == "RGBA" and list(im.size) == row["pixels"]
+                assert abs(im.info["dpi"][0] - row["dpi"]) < .1
+                alpha = np.asarray(im.getchannel("A"))
+                assert (alpha.min(), alpha.max()) == (0, 255)
+                assert not alpha[0, :].any() and not alpha[-1, :].any()
+                assert not alpha[:, 0].any() and not alpha[:, -1].any()
+    for name in ("b0", "b1", "r2"):
+        with Image.open(ROOT / f"archive/assets/ims/{name}.gif") as im:
+            original = np.array(im.convert("RGBA"))
+        clean = plot.remove_digit_black_matte(original)
+        recomposed = np.rint(clean[..., :3].astype(float) * clean[..., 3, None] / 255)
+        assert np.max(abs(recomposed - original[..., :3])) <= 1
+        assert np.all(clean[..., 3][np.all(original[..., :3] == 0, axis=-1)] == 0)
+    return "Ten RGBA PNGs with clear margins, matching dimensions/DPI/hashes and identical ZIP payloads; digit alpha recomposes over black within one RGB level."
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, default=ROOT / "evidence/flora-analysis-validation.json")
@@ -157,7 +188,8 @@ def main():
         # Exercise the complete CLI from outside the repository, including paths with spaces.
         export = work / "exports é espace"
         subprocess.run([sys.executable, str(ROOT / "tools/plot-flora-analysis.py"),
-                        "--output-dir", str(export), "--dpi", "50"], cwd=work, check=True, capture_output=True)
+                        "--output-dir", str(export), "--dpi", "50", "--export-panels", "--panel-dpi", "72"],
+                       cwd=work, check=True, capture_output=True)
         from PIL import Image
         import xml.etree.ElementTree as ET
         with Image.open(export / "flora-code-analysis.png") as image:
@@ -170,6 +202,7 @@ def main():
         assert len(metadata["presets"]) == 8
         assert metadata["circle_reference"]["radius"] == 150
         results["exports"] = "PNG, SVG, PDF and source JSON generated headlessly from another working directory with Unicode/spaces."
+        results["transparent_exports"] = transparent_exports(export)
     results["source_sha256"] = plot.provenance(sources)["source_sha256"]
     results["scope"] = "Fixed-clock analytical states, not interrupted clicks, historical cadence or pixel-identical AWT rasterization."
     args.report.parent.mkdir(parents=True, exist_ok=True)

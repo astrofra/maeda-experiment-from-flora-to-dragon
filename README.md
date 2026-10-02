@@ -202,6 +202,12 @@ Use `--show` for a Matplotlib window, `--dpi 240` for a larger PNG, or
 required. This is an explanatory figure based on the decompilation, not a
 historical screenshot. See the [formula mapping and usage](documentation/flora-matplotlib-analysis.md).
 
+Use `python3 tools/plot-flora-analysis.py --panels-only` to export each of the
+ten graphics as a separate transparent 600 dpi PNG without captions or legends.
+Files go to `dist/flora-analysis/figures/`, with a combined
+`flora-figures-transparentes.zip` alongside that directory. `--panel-dpi` changes
+their resolution; `--export-panels` generates them together with the full plate.
+
 `python3 tools/validate-flora-analysis.py` additionally needs a JDK 21+ and compares
 the model against execution of the CFR Java classes. The
 [report](evidence/flora-analysis-validation.json) confirms 16,008 exact numeric

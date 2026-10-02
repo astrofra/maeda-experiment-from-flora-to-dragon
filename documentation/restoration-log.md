@@ -419,3 +419,49 @@ nonzero radial maximum, and agreement of the constructed parameters through
 `petal2()` with the ideal controls within float32 precision. All export formats
 also pass the existing headless/outside-repository checks at the new dimensions.
 No source presets or original assets were changed.
+
+## 2026-10-02 — Separate transparent figure exports requested
+
+User request: export each graphic without its caption as a separate transparent
+high-resolution PNG. Implementation decision: export the ten graphical panels
+at 600 dpi, with one file per panel, including the circular reference. Remove
+panel titles, subtitles, explanatory footnotes and plot legends; retain axis
+labels, ticks, control-point labels and the intrinsic identifiers/time labels
+that make the graphics readable. The parameter table is not a graphical panel.
+
+Reuse the actual Matplotlib artists rather than crop or enlarge the existing
+PNG. Make figure and inset-axis backgrounds transparent, preserve artwork colors
+and original GIF transparency, and frame exports around the graphical content.
+Provide a reproducible command, an index of dimensions and a ZIP containing all
+ten PNGs for convenient retrieval. Existing composite exports remain available.
+
+Inspection found that the archived digit GIFs have no alpha channel and use
+opaque black backgrounds. Transparent exports therefore unmatte temporary copies
+using the maximum RGB channel as opacity, retaining the original appearance
+when composited back onto black (within one 8-bit RGB level). This is confined
+to the digit artists; original media and the dark petals are not modified.
+
+## 2026-10-02 — Transparent high-resolution figures delivered
+
+Added `--panels-only`, `--export-panels` and `--panel-dpi` to the existing
+plotting program. Ten PNGs are generated at 600 dpi under
+`dist/flora-analysis/figures/`, with a dimensions/hash index and the ZIP
+`dist/flora-analysis/flora-figures-transparentes.zip`. Their longest dimensions
+range from 2,149 to 3,733 pixels. All are RGBA with transparent margins and both
+transparent and opaque pixels; the final ZIP integrity check passed.
+
+The export renders the existing Matplotlib artists directly, temporarily
+hiding captions/legends and making canvas backgrounds transparent. Figure
+content is framed independently of the removed captions. Internal axes,
+control-point labels and comparison identifiers remain; petal-number labels
+use dark ink for legibility. Calendar digit copies are unmatted while original
+assets remain unchanged. All temporary artist changes are restored afterward.
+
+The updated validator passes the prior 16,008 exact Java numeric states and
+1,001 polygon comparisons, circular-reference checks and standard exports. It
+also checks all ten transparent outputs, dimensions/DPI/hashes, ZIP payloads,
+clear borders and digit recomposition over black. The final 600 dpi exports
+were separately checked and visually reviewed on a checkerboard; the numbered
+flower was also inspected against a light background. The README and usage
+documentation include reproduction commands. Generated images and ZIP stay
+under the existing ignored `dist/` tree.

@@ -37,6 +37,43 @@ python3 tools/plot-flora-analysis.py --show
 available. Normal export uses Agg and needs no display. Generated exports are
 excluded from Git under the existing `dist/` rule.
 
+## Export separate transparent graphics
+
+```sh
+python3 tools/plot-flora-analysis.py --panels-only
+```
+
+This exports **ten RGBA PNGs at 600 dpi**, one per graphical panel, under
+`dist/flora-analysis/figures/`, plus the archive
+`dist/flora-analysis/flora-figures-transparentes.zip`. Filenames follow the
+panel identifiers, including `01-bis-reference-circulaire.png`. The directory
+and ZIP contain `index.json` with pixel dimensions, resolution and hashes.
+The parameter table is excluded; composite panels (such as the eight flowers
+or the two morphing rows) remain together in their respective PNG.
+
+Panel headings, subtitles, explanatory captions and plot legends are removed.
+Axes, ticks, control-point labels and intrinsic configuration/time/row labels
+remain. Canvas backgrounds are transparent, including the formerly black flower
+canvases. Petal-number annotations use dark ink for legibility on light layouts.
+The graphic content is framed with a small transparent margin. The files are
+rendered from the same Matplotlib artists at the requested resolution, rather
+than cropped from or upscaled from the existing plate PNG.
+
+```sh
+# Regenerate the full plate and the separate PNGs together:
+python3 tools/plot-flora-analysis.py --export-panels
+# Override the separate exports' resolution and destination:
+python3 tools/plot-flora-analysis.py --panels-only --panel-dpi 900 --output-dir /tmp/flora-exports
+```
+
+The digit GIFs have opaque black backgrounds. For transparent exports only,
+temporary copies recover alpha from their maximum RGB channel and unmatte
+the corresponding RGB values. Recomposition over black preserves the archived
+appearance within one 8-bit RGB level. Original GIF files, petal colors and
+the composite plate are unchanged. These low-resolution archival digits retain
+their original pixel structure. All temporary visibility/color/image changes
+are restored after export, including when using `--show`.
+
 ## Relationship to the supplied analysis
 
 | Analysis section | Figure panels | CFR evidence |
@@ -214,6 +251,10 @@ it executes the recovered geometry/interpolation methods themselves.
   produce the expected controls through the existing `petal2()` translation.
 - Default 3520 × 4400 export generated; the complete plate was visually
   inspected for layout, legibility and the correspondence of the examples.
+- Separate transparent exports: ten RGBA PNGs, transparent margins, expected
+  dimensions/resolution, exact ZIP payloads and hashes, and digit unmatting
+  checked by recomposition over black. The delivered 600 dpi figures were
+  visually reviewed on a checkerboard background.
 
 See [the machine-readable validation report](../evidence/flora-analysis-validation.json).
 The tested environment used Python 3.14.7, NumPy 2.3.5 and Matplotlib 3.10.8

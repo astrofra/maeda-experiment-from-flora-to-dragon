@@ -483,3 +483,48 @@ implemented. This request changes documentation only; no rendering or exports
 were altered. Checked the explanation against the Python functions and the
 previously inspected CFR methods; `git diff --check` passed. No numerical or
 rendering tests were rerun for this documentation-only change.
+
+## 2026-10-02 — Visual-analysis workflow requested for the preservation skill
+
+User request: extract the process developed here into the artwork-preservation
+skill: analyze the graphics code from the Java decompilation closest to the
+original work, identify revealing visual experiments, and generate PDF/PNG
+study sheets. The installed target is `reactivate-maeda-java` under the user's
+Codex skills directory, outside this Git repository.
+
+Decision: add a concise workflow and discovery/routing guidance to its
+`SKILL.md`, with a focused supporting reference and aligned UI metadata.
+Generalize the method rather than copy Flora's fixed layout or parameter model.
+Preserve the distinctions between evidence and interpretation, between a
+constructed reference and recovered presets, and between continuous geometric
+illustration and historical discretization. Require programmatic Python figures
+for this analytical workflow and document export provenance and meaningful
+validation. The project's figures and the user's original analysis remain
+unchanged; the repository log records the skill update.
+
+## 2026-10-02 — Visual-study method integrated into the installed skill
+
+Updated the installed `reactivate-maeda-java/SKILL.md` with a five-part workflow:
+establish source evidence, write the artistic analysis, choose revealing visual
+experiments, generate from source-derived calculations in Python/Matplotlib,
+and export/verify PDF and PNG. Discovery text now covers artistic code analysis
+and visual study sheets as well as restoration. Existing porting and preservation
+instructions remain in place; analysis requests do not imply creating a port.
+
+Added `references/visual-code-analysis.md` with the source-to-claim evidence
+chain, a mechanism-to-figure selection guide, arithmetic fidelity, constructed
+comparisons, renderer choices, transparent exports and appropriate validation.
+It preserves the lessons about angular detours, authorial-intent limits and
+faceted high-DPI graphics without imposing Flora's constants or layout on other
+works. The UI description/default prompt in `agents/openai.yaml` now include
+analysis, while keeping the same skill identity and invocation policy.
+
+The skill creator's `quick_validate.py` passes. Checked all local Markdown
+references, YAML interface fields and whitespace, reviewed the before/after
+entrypoint and UI diffs, and read the supporting guide for consistency with
+analysis-only requests, figure requests and the existing preservation workflow.
+No new plotting code or figures were generated for this instructions update.
+
+The three skill files are installed under `~/.codex/skills/reactivate-maeda-java/`,
+which is not a Git repository. The local Flora commit records this update in
+the project journal only; it does not version the externally installed skill.

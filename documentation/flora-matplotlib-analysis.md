@@ -128,6 +128,9 @@ Java source or hypothetical future variants of Flora.
 
 ## Formulas and numerical details
 
+For the Java excerpts and their Python counterparts behind panels 01 and 03,
+see [the French Bézier and easing code extract](flora-figures-01-03-code.md).
+
 `cal2panel.petal2()` receives `(a, b, c, d, e, f, g, h)` as
 `(loarm, arma, armb, rot, x, y, hiarm, hiy)`. With
 

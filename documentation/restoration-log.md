@@ -552,3 +552,21 @@ at 600 dpi. The existing validator passes all 176,088 scalar comparisons,
 1,001 polygon comparisons and export checks. Its transparent-export checks
 also pass on the final 600 dpi delivery, including clear margins, manifest
 hashes and identical ZIP payloads. `git diff --check` passed.
+
+## 2026-10-04 — Extract the Bézier and easing code for figures 01 and 03
+
+User request: extract the Bézier and easing code behind figures 01 and 03 into
+a Markdown document. Added `flora-figures-01-03-code.md` in French, with the
+verbatim CFR `cal2panel.petal2()` and `efloat.val()` methods (outer indentation
+removed), the corresponding plotting functions, parameter mappings, formulas,
+source locations and a minimal example of the angle samples. The document
+distinguishes the smooth figure geometry from Ctm's polygonal rendering and
+the fixed-clock easing calculation from the applet's input/state management.
+Linked it from the existing plotting documentation.
+
+Checked all three Java blocks against the CFR files and compared the extracted
+Python function/class syntax trees with the plotting program. Executed the
+three Python blocks together: the example reproduces all 401 angle samples
+exactly, and the Bézier controls match the plotting model. All document links
+resolve and `git diff --check` passes. This is a documentation extraction;
+the plotting code and existing PDF/PNG files are unchanged.

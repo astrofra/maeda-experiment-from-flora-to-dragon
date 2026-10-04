@@ -115,6 +115,133 @@ géométrie continue des courbes. Le moteur Java [`Ctm`](../source/cfr/Ctm.java)
 les approxime ensuite par des segments pour dessiner l’applet ; cette
 discrétisation est étudiée séparément dans la figure 09.
 
+### Où la Bézier est-elle réellement calculée ? `Ctm.curveto()` et `BCurve()`
+
+`curveto()` est une méthode de la classe **`Ctm` fournie avec l’applet**,
+conservée dans [`archive/classes/Ctm.class`](../archive/classes/Ctm.class).
+`cal2panel` crée son instance avec `Ctm ai = new Ctm();` (ligne 15).
+Cette méthode appartient donc au code livré avec l’œuvre, et non au framework
+Java standard. L’archive établit cette provenance ; elle ne permet pas, à elle
+seule, d’attribuer personnellement chaque routine à Maeda.
+
+Le premier extrait, `petal2()`, construit les points de contrôle. Le calcul
+des points intermédiaires du contour se trouve dans **`BCurve()`**, appelée
+par `curveto()` :
+
+```text
+cal2panel.petal2()          définit les quatre courbes du pétale
+  → Ctm.curveto()          transforme leurs contrôles en coordonnées de dessin
+    → Ctm.BCurve()         subdivise chaque Bézier et ajoute des points
+  → Ctm.fill()
+    → Graphics.fillPolygon()  Java AWT remplit le polygone obtenu
+```
+
+#### Préparation des coordonnées : `curveto()`
+
+Extrait de [`source/cfr/Ctm.java`](../source/cfr/Ctm.java), lignes 214–223 :
+
+```java
+public void curveto(float p2x, float p2y, float p3x, float p3y, float p4x, float p4y) {
+    int a = this.x(p2x, p2y);
+    int b = this.y(p2x, p2y);
+    int c = this.x(p3x, p3y);
+    int d = this.y(p3x, p3y);
+    int e = this.x(p4x, p4y);
+    int f = this.y(p4x, p4y);
+    this.BCurve(this.penx << 16, this.peny << 16, a << 16, b << 16, c << 16, d << 16, e << 16, f << 16);
+    this.addpt(e, f);
+}
+```
+
+`penx` et `peny` contiennent le point de départ. `p2`, `p3` et `p4`
+désignent les deux contrôles et l’arrivée. Les méthodes `x()` et `y()`
+appliquent la matrice de transformation puis la conversion entière
+`(int)(valeur + 0.5f)`. Les décalages `<< 16` convertissent ces coordonnées
+en nombres à virgule fixe **16.16**, utilisés pour les subdivisions.
+
+#### Calcul de la courbe : `BCurve()`
+
+Extrait intégral de [`source/cfr/Ctm.java`](../source/cfr/Ctm.java),
+lignes 249–277. La longue expression qui calcule les coordonnées `y` est
+conservée telle que CFR la restitue.
+
+```java
+public void BCurve(int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4) {
+    int y34;
+    int y234;
+    int y23;
+    int y12;
+    int y123;
+    int y1234;
+    int dy;
+    int x12 = x1 + x2 >> 1;
+    int x23 = x2 + x3 >> 1;
+    int x123 = x12 + x23 >> 1;
+    int x34 = x3 + x4 >> 1;
+    int x234 = x23 + x34 >> 1;
+    int x1234 = x123 + x234 >> 1;
+    int dx = (x1 < x1234 ? x1234 - x1 : x1 - x1234) >> 16;
+    if (dx + (dy = (y1 < (y1234 = (y123 = (y12 = y1 + y2 >> 1) + (y23 = y2 + y3 >> 1) >> 1) + (y234 = y23 + (y34 = y3 + y4 >> 1) >> 1) >> 1) ? y1234 - y1 : y1 - y1234) >> 16) > 10) {
+        this.BCurve(x1, y1, x12, y12, x123, y123, x1234, y1234);
+    }
+    int newx = x1234 + this.ONEHALF >> 16;
+    int newy = y1234 + this.ONEHALF >> 16;
+    this.penx = newx;
+    this.peny = newy;
+    this.addpt(this.penx, this.peny);
+    dx = (x1234 < x4 ? x4 - x1234 : x1234 - x4) >> 16;
+    dy = (y1234 < y4 ? y4 - y1234 : y1234 - y4) >> 16;
+    if (dx + dy > 10) {
+        this.BCurve(x1234, y1234, x234, y234, x34, y34, x4, y4);
+    }
+}
+```
+
+Il s’agit d’une subdivision de **de Casteljau au milieu**. Pour lire le calcul,
+on peut regrouper les coordonnées en points `P1` à `P4`, selon la numérotation
+de cette méthode. L’écriture suivante explique la géométrie avant arrondis ;
+elle ne remplace pas l’extrait Java :
+
+```text
+P12 = (P1 + P2) / 2
+P23 = (P2 + P3) / 2
+P34 = (P3 + P4) / 2
+
+P123 = (P12 + P23) / 2
+P234 = (P23 + P34) / 2
+
+M = (P123 + P234) / 2       point de la Bézier au paramètre u = 1/2
+
+Demi-courbe gauche : P1, P12, P123, M
+Demi-courbe droite : M, P234, P34, P4
+```
+
+Dans le Java, `(x1 + x2) >> 1` réalise une moyenne entière. La méthode
+recommence récursivement sur une demi-courbe lorsque la somme des écarts
+absolus en `x` et `y`, chacun ramené à l’unité du dessin par `>> 16`, dépasse
+`10`. Ce seuil mesure la distance entre une extrémité et le milieu calculé ;
+il ne mesure pas une erreur de courbure. Le milieu est ajouté avec
+`(coordonnée + 32768) >> 16`, puisque `ONEHALF = 32768`.
+
+Cette lecture des calculs est également confirmée par la décompilation
+[`Procyon de Ctm`](../source/procyon/Ctm.java), où les moyennes en `y`
+apparaissent sur des lignes séparées.
+
+Enfin, le remplissage passe à Java AWT dans `Ctm.fill()` (lignes 237–241) :
+
+```java
+public void fill(Graphics g) {
+    this.gr = g;
+    this.gr.fillPolygon(this.xpts, this.ypts, this.npts);
+    this.npts = 0;
+}
+```
+
+Les Béziers ont alors été converties en un polygone. Cette conversion et les
+arrondis expliquent les facettes visibles sur les figures qui reproduisent le
+moteur `Ctm`, notamment la figure 06. La figure 01 conserve les mêmes contrôles,
+mais les dessine avec les courbes lisses de Matplotlib.
+
 ## Figure 03 — faire évoluer l’angle avec un easing cubique
 
 ### Java décompilé : `efloat.val()`

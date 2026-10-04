@@ -570,3 +570,23 @@ three Python blocks together: the example reproduces all 401 angle samples
 exactly, and the Bézier controls match the plotting model. All document links
 resolve and `git diff --check` passes. This is a documentation extraction;
 the plotting code and existing PDF/PNG files are unchanged.
+
+## 2026-10-04 — Follow the Bézier implementation through Ctm
+
+The user clarified the extraction by asking whether `curveto()` belongs to
+Java or to the artwork, and where the actual Bézier calculation occurs.
+Confirmed that `cal2panel.ai` is an instance of the archived `Ctm` class:
+`curveto()` transforms the controls and invokes the recursive `BCurve()`;
+only the resulting polygon fill is delegated to Java AWT. The first extract
+covered control construction but omitted this numerical implementation.
+
+Completed `flora-figures-01-03-code.md` with the CFR `curveto()`, `BCurve()`
+and `fill()` methods, the call chain, and a mathematical reading of the midpoint
+de Casteljau subdivision. Cross-read Procyon's separate x/y midpoint calculations.
+Documented the 16.16 representation, distance threshold and distinction between
+the smooth figure 01 and Ctm polygon rendering. Provenance is stated as code
+shipped with the artwork, without inferring personal authorship of each routine.
+
+Verified all six Java blocks against the CFR files, checked every local link
+and ran `git diff --check`. This addition changes documentation only; no
+rendering or application code was modified.

@@ -49,7 +49,7 @@ This exports **ten RGBA PNGs at 600 dpi**, one per graphical panel, under
 panel identifiers, including `01-bis-reference-circulaire.png`. The directory
 and ZIP contain `index.json` with pixel dimensions, resolution and hashes.
 The parameter table is excluded; composite panels (such as the eight flowers
-or the two morphing rows) remain together in their respective PNG.
+or the sequence of intermediate petals) remain together in their respective PNG.
 
 Panel headings, subtitles, explanatory captions and plot legends are removed.
 Axes, ticks, control-point labels and intrinsic configuration/time/row labels
@@ -221,10 +221,12 @@ with a common fixed clock; it does not reimplement `next()` state during rapid
 successive clicks or asynchronous live clock reads.
 
 For configurations 2 and 3, `d` goes from `2.52134` to `-3.84251` radians:
-approximately **−364.62°**. Panels 03 and 04 compare that actual interpolation
-with a clearly labeled hypothetical shortest path of approximately **−4.62°**.
-All other parameters and RGB follow their original interpolation in both rows.
-The shortest path is explanatory and never used in the source-grounded flowers.
+approximately **−364.62°**, more than one complete turn. Panel 03 plots this
+actual interpolation without angle normalization. Panel 04 shows one row of
+five intermediate states at 0, 0.1, 0.25, 0.5 and 2 seconds. All parameters and
+RGB follow their original interpolation. These two panels show only the
+transformation computed by the applet; panel 04 uses continuous Bézier paths
+to make its geometry legible, as described above.
 
 For petal index `i = 1...13`, `petal()` rotates by
 `integer(i * 360 / 14) + (time_ms % 10000) * 360 / 10000`. The base angles are

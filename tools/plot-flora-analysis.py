@@ -286,9 +286,6 @@ def make_figure(sources: Sources):
     presets, duration = sources.presets, sources.duration
     start, end = presets[1], presets[2]
     delta = float(end.values[3]) - float(start.values[3])
-    short_delta = (delta + math.pi) % (2 * math.pi) - math.pi
-    short_end = Preset(end.values.copy(), end.rgb)
-    short_end.values[3] = F(float(start.values[3]) + short_delta)
 
     # 1: the actual four control polygons, including the mirrored second half.
     p = card(fig, grid[0, 0], "01  Une grammaire de quatre courbes", "Configuration 2 · coordonnées locales du pétale",
@@ -356,34 +353,29 @@ def make_figure(sources: Sources):
         draw_flower(ax, preset, sources)
         ax.set_title(str(i + 1), fontsize=10, pad=3)
 
-    # 3: compare unwrapped source interpolation with an explicitly hypothetical path.
+    # 3: the source interpolates d directly, over more than one complete turn.
     p = card(fig, grid[1, 0], "03  Le détour angulaire", "Transition 2 → 3 · angle d des poignées, en degrés",
-             f"Code : {math.degrees(delta):.2f}° ; trajet court : {math.degrees(short_delta):.2f}°.\n"
-             "Le trajet court est une comparaison absente du programme.\n" + sources.ref("efloat.java", "val"),
+             f"d varie de {math.degrees(delta):.2f}° : plus d’un tour complet.\n"
+             "Interpolation directe des valeurs angulaires.\n" + sources.ref("efloat.java", "val"),
              export_name="03-detour-angulaire")
     ax = graph(p)
     times = np.linspace(0, duration, 401).astype(int)
     angles = [math.degrees(float(efloat(start.values[3], end.values[3], int(t), duration))) for t in times]
-    short_angles = [math.degrees(float(efloat(start.values[3], short_end.values[3], int(t), duration))) for t in times]
-    ax.plot(times / 1000, angles, color=PLUM, lw=2.5, label="Code CFR")
-    ax.plot(times / 1000, short_angles, color=TEAL, lw=2, ls="--", label="Trajet court (hypothèse)")
+    ax.plot(times / 1000, angles, color=PLUM, lw=2.5)
     ax.set(xlabel="Temps depuis le début du morphing (s)", ylabel="Angle d (°)", ylim=(-255, 205))
-    ax.legend(loc="center right", fontsize=8, frameon=False)
     ax.annotate(f"{angles[0]:.2f}°", (0, angles[0]), (7, -17), textcoords="offset points", fontsize=9)
     ax.annotate(f"{angles[-1]:.2f}°", (duration / 1000, angles[-1]), (-62, 10), textcoords="offset points", fontsize=9)
 
     # 4: the intermediate silhouettes reveal what endpoint pictures cannot.
     p = card(fig, grid[1, 1], "04  Le trajet produit d’autres formes", "2 → 3 · quatre Béziers lissées pour isoler la géométrie",
              "Toutes les dimensions et la couleur évoluent ensemble.\n"
-             "Seul d change de trajet dans la rangée hypothétique.\n" + ref("petal2"),
+             "Cinq étapes de la transformation calculée par l’applet.\n" + ref("petal2"),
              export_name="04-formes-intermediaires")
     sample_times = [0, 100, 250, 500, duration]
-    for row, (target, label) in enumerate(((end, "Code CFR"), (short_end, "Trajet court · hypothèse"))):
-        p.text(0, .79 - .32 * row, label, fontsize=9, color=PLUM if row == 0 else TEAL)
-        for i, t in enumerate(sample_times):
-            ax = p.inset_axes((i * .20, .51 - row * .32, .19, .245))
-            draw_smooth_petal(ax, interpolate(start, target, t, duration))
-            ax.set_title(f"{t / 1000:g} s", fontsize=8, pad=0)
+    for i, t in enumerate(sample_times):
+        ax = p.inset_axes((i * .20, .31, .19, .42))
+        draw_smooth_petal(ax, interpolate(start, end, t, duration))
+        ax.set_title(f"{t / 1000:g} s", fontsize=8, pad=0)
 
     # 5: float easing plus actual integer RGB samples from eint.
     p = card(fig, grid[1, 2], "05  Une vitesse composée", "Même profil temporel pour la forme et les canaux RVB",

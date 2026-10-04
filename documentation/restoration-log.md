@@ -528,3 +528,27 @@ No new plotting code or figures were generated for this instructions update.
 The three skill files are installed under `~/.codex/skills/reactivate-maeda-java/`,
 which is not a Git repository. The local Flora commit records this update in
 the project journal only; it does not version the externally installed skill.
+
+## 2026-10-04 — Remove the shortest-path comparison from the visual study
+
+User request: remove the hypothetical shortest angular path from panels 03
+and 04, then regenerate the PDF and isolated PNG figures. The comparison was
+confusing because it was introduced for explanation and is not a transformation
+that the applet's mouse inputs select.
+
+Removed the alternate endpoint, curve and row from the plotting program.
+Panel 03 retains the actual unwrapped interpolation of the handle angle;
+panel 04 now centers a single row of five states from the original transition
+2 → 3. Updated both captions and the plotting documentation to describe only
+that transformation. The mathematical model and rendering modes are unchanged.
+Regenerating the complete plate and transparent exports together keeps the
+PDF, PNG, SVG, individual figures and ZIP consistent.
+
+Regenerated with `python3 tools/plot-flora-analysis.py --export-panels` and
+visually inspected the rendered PDF, including the revised row, and both
+isolated figures. The PDF text contains no shortest-path labels. Figure 03 is
+3606 × 2162 pixels and figure 04 is 3697 × 760 pixels, both transparent RGBA
+at 600 dpi. The existing validator passes all 176,088 scalar comparisons,
+1,001 polygon comparisons and export checks. Its transparent-export checks
+also pass on the final 600 dpi delivery, including clear margins, manifest
+hashes and identical ZIP payloads. `git diff --check` passed.

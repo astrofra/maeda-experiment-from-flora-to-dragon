@@ -590,3 +590,35 @@ shipped with the artwork, without inferring personal authorship of each routine.
 Verified all six Java blocks against the CFR files, checked every local link
 and ran `git diff --check`. This addition changes documentation only; no
 rendering or application code was modified.
+
+## 2026-10-05 — Source-based questions about Flora's animation
+
+User request: write a French Markdown document under `documentation/` answering
+whether shape changes, their sequence, colors and the initial shape are fixed
+or random, and explain the implementation level of rotation. Every answer must
+cite decompiled source files and line numbers.
+
+Read the CFR panel, transformation and interpolation classes, and cross-check
+the relevant mechanisms against Procyon. The panel contains eight literal
+shape/color configurations, advances their index on mouse release, and separates
+the time-driven rotation of the whole flower from the interpolated angle of
+the local Bézier handles. Check initialization through the double `mvector()`
+call before documenting the initial state. This is a documentation-only task.
+The pre-existing untracked English artistic analysis is outside this change.
+
+Completed [the French source-based answers](flora-formes-couleurs-rotation.md).
+The initial geometry and color are the first literal configuration: the double
+`mvector()` call sets both interpolation endpoints to that configuration.
+The initial orientation instead depends on the wall-clock phase. Explained
+the separate local handle angle, the 10-second global rotation applied through
+`Ctm` before subdivision, color interpolation and the 13 actually drawn petals.
+
+Cross-checked all eight configuration literals between CFR and Procyon and
+verified the three Java extracts against CFR after removing outer indentation.
+Checked local source links and line anchors, palette line numbers, the numerical
+handle-angle difference and the initial scale. All twelve decompiled files
+match the cited Git baseline and contain no random-generator references.
+The first excerpt-check command mishandled outer indentation; correcting the
+comparison made all three unchanged extracts pass. `git diff --check` passed.
+Application execution and port tests are not needed for this source-reading
+document; no runtime or rendering changes were made.

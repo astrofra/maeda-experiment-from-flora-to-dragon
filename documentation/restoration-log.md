@@ -705,3 +705,34 @@ CLI: viewBox 782.03 × 767.00, width/height 1.020. All five Markdown links resol
 and their targets match commit `30d4002fda70e433ba23a54a2bca7df1b2dc2133`.
 `git diff --check` passes. Only the new Markdown and this log are changed;
 rendered previews remain temporary, and no application code or tests changed.
+
+## 2026-10-05 — Readable bytecode counterpart of petal2
+
+User request: produce a readable Markdown file under `documentation/` showing
+the Java bytecode corresponding to `cal2panel.petal2()`, alongside the supplied
+CFR reconstruction and the independent Procyon counterpart.
+
+Read the archived `cal2panel.class` directly with the installed `javap` 25.0.2.
+The method retains a `LocalVariableTable` with all parameter/local names and a
+`LineNumberTable` referring to the unavailable historical source. Its code is
+165 bytes long. Prepare a French annotated disassembly with source-to-offset
+mapping and an explanation of the operand stack, preserving every instruction
+and constant-pool reference. No recompilation is needed to obtain this evidence.
+Existing untracked documents and PDF exports are outside the change.
+
+Created [the French annotated bytecode document](flora-petal2-bytecode.md).
+It includes the full CFR method, a line-to-offset mapping, the 14 named local
+slots, all 102 bytecode instructions, an operand-stack walkthrough for `ax`,
+and commands to reproduce the extraction. Recorded the class SHA-256, preserved
+conversion order and call counts, and distinguished historical debug line
+numbers from the CFR/Procyon line numbers. Linked the official javap manual and
+JVM instruction specification for the reading conventions.
+
+Compared every instruction offset, opcode and operand with both a fresh javap
+disassembly and the existing archived evidence. Verified the Java excerpt
+verbatim after removing outer indentation, all ten source group annotations,
+the method metadata, the 14 local names, resolved constant-pool references,
+the class hash and all five local links/line anchors. Both documented shell
+commands execute successfully. Corrected a prose line-break typo during the
+final review; `git diff --check` passes. No application runtime tests are needed
+for this documentation-only extraction.

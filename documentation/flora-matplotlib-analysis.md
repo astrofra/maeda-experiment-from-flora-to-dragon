@@ -298,3 +298,41 @@ on macOS arm64. The optional interactive `--show` window was not exercised.
 The plate distinguishes source-observable mechanisms from artistic
 interpretation. CFR files reconstruct original bytecode; they are not recovered
 original Java source files authored by Maeda.
+
+## Annotated panel 01 — 2026-10-05
+
+The user requested a separate reproduction of `01-grammaire-bezier.png`, with
+lettered on-curve controls and tangent handles, plus a color legend for all
+four Bézier segments. The implementation reuses configuration 2, `petal2()`
+and `draw_curve()` from the existing plotting program. It retains continuous
+cubic geometry, the four colors, symmetry axis and transparent background.
+
+The new [generator](../tools/plot-flora-bezier-annotated.py) labels the four
+anchors **O, P, Q, P′** with filled circles and the eight tangent handles
+**U, A, B, V, V′, B′, A′, U′** with open squares. These editorial labels preserve
+the existing analysis's A/B handle convention; a prime denotes reflection in
+the vertical axis. Each legend entry gives its segment's endpoints and handles:
+
+| Segment | Start | First handle | Second handle | End |
+| --- | --- | --- | --- | --- |
+| Bézier 1, teal | O | U | A | P |
+| Bézier 2, orange | P | B | V | Q |
+| Bézier 3, plum | Q | V′ | B′ | P′ |
+| Bézier 4, blue | P′ | A′ | U′ | O |
+
+```sh
+python3 tools/plot-flora-bezier-annotated.py
+```
+
+This writes `dist/flora-analysis/figures/01-grammaire-bezier-annotee.png`
+(6300 × 4200 pixels, 600 dpi) and a companion vector PDF. The output directory
+is resolved relative to the script; `--output-dir` and `--dpi` may override
+the defaults. Dependencies are unchanged. The original exports are retained.
+
+Validation: generated both files from `/tmp` using the script's absolute path;
+compared all four rendered cubic paths exactly with the original model's
+controls; checked closed joins, all twelve point labels and text bounds.
+Inspected the final PNG and a rasterized PDF for legibility and clipping.
+Verified PNG dimensions, 600 dpi metadata and RGBA transparency, and confirmed
+the original PNG still matches the SHA-256 in its existing export manifest.
+The symmetry axis stops short of the centered O/Q labels to avoid crossing text.

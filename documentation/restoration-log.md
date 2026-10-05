@@ -736,3 +736,29 @@ the class hash and all five local links/line anchors. Both documented shell
 commands execute successfully. Corrected a prose line-break typo during the
 final review; `git diff --check` passes. No application runtime tests are needed
 for this documentation-only extraction.
+
+## 2026-10-05 — Extract cal2panel's constant pool
+
+User request: extract the constant pool containing method and variable names,
+following the discussion of `petal2` bytecode and local-variable slot indices.
+Continue the established French Markdown format under `documentation/`.
+
+Extract the complete pool directly from the archived `cal2panel.class`, retain
+its original indices, and explain the references used by `petal2`. Show how
+local-variable debug metadata links local slots to name strings in the pool;
+these two index spaces must remain distinct. Preserve the archive and existing
+untracked user documents. No recompilation or application changes are needed.
+
+Created [the French constant-pool extraction](flora-cal2panel-constant-pool.md)
+and linked it from the annotated bytecode document. It preserves all 520 entries
+(indices 1–522, with reserved slots 259 and 263 after the two Long constants),
+explains the Math.cos and ai reference chains, and maps all 14 petal2 local slots
+to their actual name and descriptor indices. Includes the original resolved
+LocalVariableTable, class SHA-256 and a reproducible javap/awk command.
+
+Verified that the complete pool matches both fresh javap output and the archived
+evidence exactly. An independent binary read of the class confirmed the pool
+count, reserved slots, cos/ai reference chains, and every name_index and
+descriptor_index in petal2's LocalVariableTable. The extraction command runs
+successfully and all local links/line anchors resolve. Reviewed the explanatory
+text and checked whitespace. No runtime or rendering code changed.

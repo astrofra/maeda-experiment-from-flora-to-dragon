@@ -255,6 +255,10 @@ constantes de la classe** (*constant pool*). `javap` les résout en noms dans
 ses commentaires : `#79` désigne ici le champ `ai`, `#134` la méthode `curveto`.
 Ce ne sont pas des numéros d’instructions.
 
+La [constant pool complète et les noms de variables](flora-cal2panel-constant-pool.md)
+sont extraits dans un document séparé, qui détaille les renvois de `#162` vers
+`Math.cos` et le lien entre le slot local 6 et le texte `x`, conservé à `#478`.
+
 Dans les signatures, `F` désigne `float`, `I` désigne `int`, `D` désigne `double`
 et `V` indique un retour `void`. `Ljava/awt/Graphics;` est une référence de type
 `Graphics`. Ainsi, `(D)D` signifie « reçoit un `double`, renvoie un `double` »

@@ -679,3 +679,29 @@ order, nominal sleep versus actual frame rate, and the omitted hide/show/stop
 and interrupted-loading branches. All 23 source links and line anchors were
 checked against the recorded Git commit. The original sources are unchanged;
 `git diff --check` passes. No application runtime tests were needed.
+
+## 2026-10-05 — Mermaid overview for non-programmers
+
+User request: create a second version of the flow diagram for non-programmers,
+with less detail. Keep the French Markdown format, documentation destination
+and roughly square layout established in the preceding request.
+
+Prepare a separate document with everyday language, fewer stages, and no
+function names in the diagram. Preserve the essential distinction between
+continuous animation and mouse-controlled size/shape changes, plus the fixed
+initial form and ordered shape/color sequence. Leave the detailed version and
+the user's untracked PDF exports unchanged; render the simplified Mermaid
+diagram to check layout and legibility.
+
+Created [the simplified French overview](flora-fonctionnement-version-simple.md)
+with eight boxes in three groups: startup, the viewer's gestures and continuous
+animation. Larger text and two columns replace the detailed three-column flow.
+The short explanation distinguishes movement from clicking, states the
+approximately two-second transition and the eight fixed shape/color pairs,
+and links to the technical version and four CFR source references.
+
+Rendered and visually inspected the final Mermaid SVG/PNG with the installed
+CLI: viewBox 782.03 × 767.00, width/height 1.020. All five Markdown links resolve
+and their targets match commit `30d4002fda70e433ba23a54a2bca7df1b2dc2133`.
+`git diff --check` passes. Only the new Markdown and this log are changed;
+rendered previews remain temporary, and no application code or tests changed.

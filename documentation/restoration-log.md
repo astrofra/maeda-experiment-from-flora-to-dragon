@@ -622,3 +622,30 @@ The first excerpt-check command mishandled outer indentation; correcting the
 comparison made all three unchanged extracts pass. `git diff --check` passed.
 Application execution and port tests are not needed for this source-reading
 document; no runtime or rendering changes were made.
+
+## 2026-10-05 — Java and faithful C++ passage for comparison
+
+User request: select a decompiled Java excerpt and its faithful C++ counterpart
+that clearly illustrate the relationship between the languages, then explain
+the comparison in a French Markdown document with source files and line numbers.
+
+Selected `cal2panel.petal2()`: both methods retain the same ten body statements,
+parameter names, arithmetic and four-curve construction. The comparison will
+explain the visible syntax changes, Java reference-value passing versus the
+C++ reference parameter, class-member access and the explicit double argument
+to the C++ trigonometric functions. Use the existing faithful port, not a new
+translation or a claim about the historical origin of the artwork's sources.
+The existing untracked English analysis remains outside this change.
+
+Created [the French Java/C++ comparison](flora-filiation-java-cpp-faithful.md)
+with the complete CFR and faithful C++ `petal2()` methods, a statement mapping
+and explanations of class scope/public access, inheritance, object storage,
+`Graphics` platform substitution and trigonometric conversions. The document
+distinguishes preserved calculation steps from cross-platform bitwise identity.
+
+Verified both twelve-line excerpts verbatim after removing outer indentation.
+Applying only the documented syntax substitutions to the Java block reproduces
+the C++ block exactly; both contain ten body statements. All source links and
+line anchors resolve, and all cited source files match the recorded commit.
+Cross-read the Procyon counterpart. `git diff --check` passes. This is a source
+comparison only; application builds and rendering tests were not rerun.

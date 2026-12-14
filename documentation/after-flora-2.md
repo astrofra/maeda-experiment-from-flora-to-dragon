@@ -14,9 +14,11 @@ The seed is the blue petal from the restored Java calendar. Its four mirrored cu
 
 A crossing toggles the first visible fragment touched by the gesture. When the pen reads a fragment backwards, it puts that fragment’s new start under the current nib. The pen then continues from the other end. This moves the remainder of the contour while retaining the shape of the individual fragment. At each birth a reversal also writes into two neighbouring positions. Paired writes cancel. The inherited instructions fit in sixteen bits, the page keeps ten contours, and the incision fades in under half a second.
 
+Both histories use the same sequence of Flora colors on black. The palette starts with the blue seed, and the colors are lifted toward white to stay legible in thin strokes. A contour has the same 2.15-pixel stroke in both histories.
+
 The first auditions put more ink on selected fragments or lifted the pen over them. I dropped the ink version after the moving comparison because the marks still read as annotations on the same flower. Reversal made the gesture feel like editing the pen’s route. I did not expect the twelfth contour to come so close to closing in A. Both histories reverse ten fragments in that generation. The ends land 5.4 pixels apart in A and 153.0 in B. [Studio contact sheets](../reference/after-flora-2/studio-contact-sheets.pdf)
 
-At logical tick 227 the pointer is at `(134, 73)` in both histories, with one press and three descendants each. The shared stroke crosses fragment 1 in both. At ten seconds the first contour is off the page and the incisions have faded. The recorded pages differ at 25,398 pixels. Replaying A gives the same pixels again.
+At logical tick 227 the pointer is at `(134, 73)` in both histories, with one press and three descendants each. The shared stroke crosses fragment 1 in both. At ten seconds the first contour is off the page and the incisions have faded. The color renders differ at 25,401 pixels. Replaying A gives the same pixels again.
 
 ## Reproduce the recording
 

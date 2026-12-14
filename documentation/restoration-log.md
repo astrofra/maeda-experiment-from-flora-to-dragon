@@ -869,3 +869,14 @@ identical crops. The uncaptioned export is H.264 at 1922 × 600, with 331
 frames at 30 fps. The last review inspected both Poppler-rendered sheets and
 the final film's decoded frames. The studio note records the platform and
 physical timing limits.
+
+## 2026-12-14 — Color on black for A and B
+
+The user asked to keep both histories and give them a colored render on
+black at the same stroke width. The drawing uses Flora's preset colors in
+a shared sequence beginning with blue. The thin strokes are lifted toward
+white and dim as the page fills. A and B still use the same 2.15-pixel nib.
+The cuts, generations, fragment directions and replay times are unchanged.
+The verification still reports the same endpoint gaps of 5.395 and 153.034
+pixels. Only the pixel comparison changes, to 25,401 differing pixels at ten
+seconds. Regenerate the movie and studio sheets from the color renderer.

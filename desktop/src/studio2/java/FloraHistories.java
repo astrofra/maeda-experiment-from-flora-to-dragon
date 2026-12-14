@@ -1,4 +1,3 @@
-import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -63,7 +62,7 @@ final class FloraHistories {
         try {
             g.drawImage(a, 0, 0, null);
             g.drawImage(b, width + 2, 0, null);
-            g.setColor(new Color(204, 194, 179));
+            g.setColor(FloraInheritance.DIVIDER);
             g.fillRect(width, 0, 2, height);
         } finally { g.dispose(); }
         return scene;

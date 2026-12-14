@@ -21,9 +21,13 @@ final class FloraInheritance {
     private static final int SHEET = 2 * COLUMNS;
     private static final double SCALE = 0.43;
     private static final int MARK_TICKS = 28;
-    private static final Color PAPER = new Color(242, 235, 222);
-    private static final Color INK = new Color(45, 28, 36);
-    private static final Color FRESH = new Color(143, 49, 37);
+    static final Color BACKGROUND = Color.BLACK;
+    static final Color DIVIDER = new Color(39, 39, 45);
+    private static final Color INCISION_COLOR = new Color(255, 106, 115);
+    private static final Color[] FLORA_COLORS = {
+        Color.BLUE, new Color(104, 41, 94), Color.PINK, Color.ORANGE,
+        Color.RED, Color.YELLOW, Color.GREEN, Color.WHITE
+    };
     private static final BasicStroke NIB = new BasicStroke(2.15f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
     private static final BasicStroke INCISION = new BasicStroke(1.05f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
 
@@ -260,40 +264,44 @@ final class FloraInheritance {
         Graphics2D g = frame.createGraphics();
         try {
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setColor(PAPER);
+            g.setColor(BACKGROUND);
             g.fillRect(0, 0, WIDTH, HEIGHT);
             g.setStroke(NIB);
             for (Glyph glyph : page) {
                 if (glyph == null) continue;
                 long age = generation - glyph.generation();
-                Color graphite = mix(INK, PAPER, Math.min(0.62, age * 0.055));
+                Color preset = FLORA_COLORS[(int) (glyph.generation() % FLORA_COLORS.length)];
+                // Lift the calendar colors for the thin strokes on black.
+                Color bright = mix(preset, Color.WHITE, 0.34);
+                Color ink = mix(bright, BACKGROUND, age * 0.045);
+                Color highlight = mix(bright, Color.WHITE, 0.32);
                 for (int index = 0; index < FRAGMENTS; index++) {
                     Cubic visible = visibleCurve(glyph, index);
                     if (visible == null) continue;
                     boolean changed = (glyph.instructions() & (1 << index)) != 0;
                     if (trial == Trial.DEPOSIT && changed) {
-                        g.setColor(mix(FRESH, PAPER, 0.55));
+                        g.setColor(mix(ink, BACKGROUND, 0.58));
                         g.setStroke(new BasicStroke(10, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                         draw(g, visible);
                         g.setStroke(NIB);
                     }
-                    g.setColor(glyph.generation() == generation && changed ? FRESH : graphite);
+                    g.setColor(glyph.generation() == generation && changed ? highlight : ink);
                     draw(g, visible);
                 }
             }
             g.setStroke(INCISION);
             if (cutStart != null && markFades > tick) {
                 double fade = (markFades - tick) / (double) MARK_TICKS;
-                g.setColor(mix(FRESH, PAPER, 1 - 0.7 * fade));
+                g.setColor(mix(BACKGROUND, INCISION_COLOR, 0.7 * fade));
                 g.draw(new Line2D.Double(cutStart.x(), cutStart.y(), cutEnd.x(), cutEnd.y()));
             }
             if (strokeStart != null && cursor != null) {
-                g.setColor(mix(FRESH, PAPER, 0.30));
+                g.setColor(mix(BACKGROUND, INCISION_COLOR, 0.75));
                 g.draw(new Line2D.Double(strokeStart.x(), strokeStart.y(), cursor.x(), cursor.y()));
                 if (firstHit != null) dot(g, firstHit.point(), 5);
             }
             if (showCursor && cursor != null) {
-                g.setColor(FRESH);
+                g.setColor(INCISION_COLOR);
                 dot(g, cursor, 2.5);
             }
         } finally { g.dispose(); }

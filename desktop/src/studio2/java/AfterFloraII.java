@@ -1,4 +1,3 @@
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -174,9 +173,6 @@ public final class AfterFloraII {
         }
 
         private final class Canvas extends JPanel {
-            private static final Color GUTTER = new Color(204, 194, 179);
-            private static final Color SURROUND = new Color(242, 235, 222);
-
             private int imageWidth() { return b == null ? FloraInheritance.WIDTH : 2 * FloraInheritance.WIDTH + 2; }
             private double zoom() {
                 return Math.max(0.01, Math.min(getWidth() / (double) imageWidth(), getHeight() / (double) FloraInheritance.HEIGHT));
@@ -196,7 +192,7 @@ public final class AfterFloraII {
             @Override protected void paintComponent(Graphics graphics) {
                 Graphics2D g = (Graphics2D) graphics.create();
                 try {
-                    g.setColor(SURROUND);
+                    g.setColor(FloraInheritance.BACKGROUND);
                     g.fillRect(0, 0, getWidth(), getHeight());
                     g.translate(left(), top());
                     g.scale(zoom(), zoom());
@@ -204,7 +200,7 @@ public final class AfterFloraII {
                     BufferedImage first = a == null ? manual.render(false) : a.work.render(true);
                     g.drawImage(first, 0, 0, null);
                     if (b != null) {
-                        g.setColor(GUTTER);
+                        g.setColor(FloraInheritance.DIVIDER);
                         g.fillRect(FloraInheritance.WIDTH, 0, 2, FloraInheritance.HEIGHT);
                         g.drawImage(b.work.render(true), FloraInheritance.WIDTH + 2, 0, null);
                     }

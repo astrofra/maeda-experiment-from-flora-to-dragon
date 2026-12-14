@@ -26,6 +26,7 @@ public final class AfterFloraII {
         Cross a drawn line with the pointer while holding the mouse button.
         Release to pass the change to the next contour. Click on a line to make a short cut.
         A and B replay the two histories. C plays them side by side.
+        M closes and rematerializes the twelfth contour from each history.
         R resets to the playable page. Space pauses. F toggles full screen.
         Esc leaves full screen or closes the window.
         """;
@@ -34,15 +35,19 @@ public final class AfterFloraII {
         var source = FloraInheritance.sourceFragments();
         if (args.length == 1 && args[0].equals("--verify")) {
             FloraHistories.verify(source);
+            new FloraRematerialization(source).verify();
         } else if (args.length == 2 && (args[0].equals("--capture") || args[0].equals("--auditions"))) {
             FloraHistories.export(source, Path.of(args[1]), args[0].equals("--auditions"));
+        } else if (args.length == 2 && args[0].equals("--rematerialize")) {
+            new FloraRematerialization(source).export(Path.of(args[1]));
         } else if (args.length == 2 && args[0].equals("--fullscreen")) {
             var trial = FloraInheritance.Trial.valueOf(args[1]);
             SwingUtilities.invokeAndWait(() -> new Exhibition(source).preview(trial));
         } else if (args.length == 0) {
             SwingUtilities.invokeAndWait(() -> new Exhibition(source).open());
         } else {
-            throw new IllegalArgumentException("Usage: [--verify | --capture DIR | --auditions DIR | --fullscreen DEPOSIT|OMIT|REVERSE]");
+            throw new IllegalArgumentException(
+                "Usage: [--verify | --capture DIR | --auditions DIR | --rematerialize DIR | --fullscreen DEPOSIT|OMIT|REVERSE]");
         }
     }
 
@@ -54,6 +59,8 @@ public final class AfterFloraII {
         private final Canvas canvas = new Canvas();
         private final Timer timer = new Timer(16, e -> runClock());
         private FloraHistories.Replay a, b;
+        private FloraRematerialization material;
+        private int materialTick;
         private boolean paused;
         private long sampledAt;
         private long pending;
@@ -74,16 +81,16 @@ public final class AfterFloraII {
             });
             MouseAdapter input = new MouseAdapter() {
                 @Override public void mousePressed(MouseEvent e) {
-                    if (a == null && SwingUtilities.isLeftMouseButton(e) && canvas.containsImage(e)) manual.press(canvas.point(e));
+                    if (live() && SwingUtilities.isLeftMouseButton(e) && canvas.containsImage(e)) manual.press(canvas.point(e));
                 }
                 @Override public void mouseDragged(MouseEvent e) { move(e); }
                 @Override public void mouseMoved(MouseEvent e) { move(e); }
-                @Override public void mouseExited(MouseEvent e) { if (a == null) manual.leave(); }
+                @Override public void mouseExited(MouseEvent e) { if (live()) manual.leave(); }
                 @Override public void mouseReleased(MouseEvent e) {
-                    if (a == null && SwingUtilities.isLeftMouseButton(e)) manual.release(canvas.point(e));
+                    if (live() && SwingUtilities.isLeftMouseButton(e)) manual.release(canvas.point(e));
                 }
                 private void move(MouseEvent e) {
-                    if (a == null) {
+                    if (live()) {
                         if (canvas.containsImage(e) || e.getID() == MouseEvent.MOUSE_DRAGGED) manual.move(canvas.point(e));
                         else manual.leave();
                     }
@@ -94,8 +101,15 @@ public final class AfterFloraII {
             bind("A", () -> replay(FloraHistories.History.A, FloraInheritance.Trial.REVERSE, false));
             bind("B", () -> replay(FloraHistories.History.B, FloraInheritance.Trial.REVERSE, false));
             bind("C", () -> replay(FloraHistories.History.A, FloraInheritance.Trial.REVERSE, true));
+            bind("M", () -> {
+                if (material == null) material = new FloraRematerialization(source);
+                materialTick = 0;
+                paused = false;
+                resetClock();
+            });
             bind("R", () -> {
                 a = b = null;
+                material = null;
                 manual.reset();
                 paused = false;
                 resetClock();
@@ -143,6 +157,7 @@ public final class AfterFloraII {
         }
 
         private void replay(FloraHistories.History history, FloraInheritance.Trial trial, boolean compare) {
+            material = null;
             a = new FloraHistories.Replay(source, trial, history);
             b = compare ? new FloraHistories.Replay(source, trial, FloraHistories.History.B) : null;
             paused = false;
@@ -154,6 +169,8 @@ public final class AfterFloraII {
             pending = 0;
         }
 
+        private boolean live() { return a == null && material == null; }
+
         private void runClock() {
             long now = System.nanoTime();
             if (!paused) {
@@ -161,7 +178,8 @@ public final class AfterFloraII {
                 pending += Math.min(now - sampledAt, 5 * NANOS_PER_TICK);
                 while (pending >= NANOS_PER_TICK) {
                     pending -= NANOS_PER_TICK;
-                    if (a == null) manual.advance();
+                    if (material != null) materialTick = Math.min(materialTick + 1, FloraRematerialization.LAST_TICK);
+                    else if (a == null) manual.advance();
                     else if (a.work.tick() < FloraHistories.LAST_TICK) {
                         a.advance();
                         if (b != null) b.advance();
@@ -173,7 +191,9 @@ public final class AfterFloraII {
         }
 
         private final class Canvas extends JPanel {
-            private int imageWidth() { return b == null ? FloraInheritance.WIDTH : 2 * FloraInheritance.WIDTH + 2; }
+            private int imageWidth() {
+                return b == null && material == null ? FloraInheritance.WIDTH : 2 * FloraInheritance.WIDTH + 2;
+            }
             private double zoom() {
                 return Math.max(0.01, Math.min(getWidth() / (double) imageWidth(), getHeight() / (double) FloraInheritance.HEIGHT));
             }
@@ -197,12 +217,20 @@ public final class AfterFloraII {
                     g.translate(left(), top());
                     g.scale(zoom(), zoom());
                     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-                    BufferedImage first = a == null ? manual.render(false) : a.work.render(true);
+                    BufferedImage first;
+                    BufferedImage second;
+                    if (material != null) {
+                        first = material.left(materialTick);
+                        second = material.right(materialTick);
+                    } else {
+                        first = a == null ? manual.render(false) : a.work.render(true);
+                        second = b == null ? null : b.work.render(true);
+                    }
                     g.drawImage(first, 0, 0, null);
-                    if (b != null) {
+                    if (second != null) {
                         g.setColor(FloraInheritance.DIVIDER);
                         g.fillRect(FloraInheritance.WIDTH, 0, 2, FloraInheritance.HEIGHT);
-                        g.drawImage(b.work.render(true), FloraInheritance.WIDTH + 2, 0, null);
+                        g.drawImage(second, FloraInheritance.WIDTH + 2, 0, null);
                     }
                 } finally { g.dispose(); }
             }

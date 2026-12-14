@@ -93,21 +93,50 @@ def histories(frames):
     return fig
 
 
+def rematerialization(frames):
+    fig = page("A contour becomes a flower",
+               "The twelfth descendant from each history keeps its own shape. A is on the left in each pair.")
+    stages = (
+        (0, "Open stroke"), (78, "Closed contour"),
+        (114, "Filled petal"), (240, "Thirteen copies"),
+    )
+    for (x, y), (frame, title) in zip(((.55, 4.68), (6.55, 4.68), (.55, 2.20), (6.55, 2.20)), stages):
+        text(fig, x, y + 1.97, f"{title}   /   {frame / 30:.2f} s", 11)
+        tile(fig, frames / f"frame-{frame:04d}.png", x, y, 5.70, 1.78)
+    text(fig, .55, 1.53, "THE SAME SCALE AND NIB THROUGHOUT", 9, CAPTION)
+    text(fig, .55, 1.03, "The return is distributed along the line. The closed folds become solid before each petal is repeated.", 11)
+    return fig
+
+
+def movie(frames, output, frame_count):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "30", "-i", frames / "frame-%04d.png",
+                    "-frames:v", str(frame_count), "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p",
+                    "-movflags", "+faststart", "-an", output], check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "dist/after-flora-2")
-    parser.add_argument("--frames", type=Path, help="use an existing --auditions directory")
+    parser.add_argument("--frames", type=Path, help="reuse an existing frame directory")
+    parser.add_argument("--rematerialize", action="store_true", help="export the closing and the two new flowers")
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
+    if args.rematerialize:
+        frames = args.frames.resolve() if args.frames is not None else ROOT / "dist/after-flora-2/rematerialize"
+        if args.frames is None:
+            subprocess.run([ROOT / "run-java.sh", "--studio-2", "--rematerialize", frames], check=True)
+        movie(frames, output / "rematerialization.mp4", 241)
+        figure = rematerialization(frames)
+        figure.savefig(output / "rematerialization.png", dpi=180)
+        plt.close(figure)
+        return
     if args.frames is None:
         frames = ROOT / "dist/after-flora-2/auditions"
         subprocess.run([ROOT / "run-java.sh", "--studio-2", "--auditions", frames], check=True)
     else:
         frames = args.frames.resolve()
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "30", "-i", frames / "reverse/frame-%04d.png",
-                    "-frames:v", "331", "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p",
-                    "-movflags", "+faststart", "-an", output / "two-histories.mp4"], check=True)
+    movie(frames / "reverse", output / "two-histories.mp4", 331)
     matplotlib.rcParams.update({"pdf.fonttype": 42, "font.family": "DejaVu Sans"})
     metadata = {"Title": "After Flora II — What the Flower Leaves Behind", "CreationDate": None}
     with PdfPages(output / "studio-contact-sheets.pdf", metadata=metadata) as pdf:

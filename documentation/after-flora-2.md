@@ -20,12 +20,21 @@ The first auditions put more ink on selected fragments or lifted the pen over th
 
 At logical tick 227 the pointer is at `(134, 73)` in both histories, with one press and three descendants each. The shared stroke crosses fragment 1 in both. At ten seconds the first contour is off the page and the incisions have faded. The color renders differ at 25,401 pixels. Replaying A gives the same pixels again.
 
+## From line to flower
+
+Press **M** to watch the twelfth contour of each history close and take on a surface. The two paths use the same scale and the same nib. [Animation](../reference/after-flora-2/rematerialization.mp4) · [Four stages](../reference/after-flora-2/rematerialization.png)
+
+The closure distributes the endpoint offset across the existing curves. If the end is displaced from the start by `d`, a point at normalized path parameter `s` is moved by `−d(3s² − 2s³)`. The start stays in place, the end returns to it, and both endpoint tangents stay intact. The implementation applies the correction to the cubic controls. The contour can still cross itself. A vector fill resolves the crossings, joins the lobes along the stroke and fills enclosed holes.
+
+Each solid shape becomes a petal. It is repeated in thirteen of the original fourteen angular slots, with the original progression of shades. A gives a long, jagged corolla. B gives a small, tight one at the same scale. The surface keeps the geometry inherited from the earlier cuts.
+
 ## Reproduce the recording
 
 ```sh
 ./run-java.sh --studio-2 --verify
 python3 -m pip install -r tools/requirements-flora-analysis.txt
 python3 tools/export-after-flora-2.py
+python3 tools/export-after-flora-2.py --rematerialize
 ```
 
 The export also needs `ffmpeg`. It renders all three audition routes and writes the movie and contact sheets under `dist/after-flora-2/`. The matching histories run on a 60-tick clock. The movie captures every second tick. The full-screen Swing auditions and a live drag were exercised on macOS 14.1 arm64 with JDK 25 targeting Java 21. I reviewed timed frames from those full-screen windows. Other platforms and physical display latency were untested.

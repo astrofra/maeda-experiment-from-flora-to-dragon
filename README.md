@@ -63,8 +63,8 @@ studies, the matched-time comparison and the commands to reproduce the frames.
 ## After Flora II — What the Flower Leaves Behind
 
 `./run-java.sh --studio-2` opens a separate piece about inherited gestures.
-Drag across the drawn contour, press C to replay the paired histories or
-press R to reset. Watch the [uncaptioned recording](reference/after-flora-2/two-histories.mp4)
+Drag across the drawn contour, press C to replay the paired histories, M to
+close and rematerialize them, or R to reset. Watch the [uncaptioned recording](reference/after-flora-2/two-histories.mp4)
 and read the [studio note](documentation/after-flora-2.md) for the controls
 and rehearsal sheets.
 

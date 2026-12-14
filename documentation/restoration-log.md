@@ -880,3 +880,20 @@ The cuts, generations, fragment directions and replay times are unchanged.
 The verification still reports the same endpoint gaps of 5.395 and 153.034
 pixels. Only the pixel comparison changes, to 25,401 differing pixels at ten
 seconds. Regenerate the movie and studio sheets from the color renderer.
+
+The follow-up asks how to make the inherited contour closed and solid, and
+how it can again produce a flower. The new M playback takes generation 12
+of A and B at the same scale. It subtracts the endpoint drift using one
+smooth cubic correction restricted to each of the sixteen fragments.
+A common endpoint is written explicitly. The start and end tangents remain
+unchanged. Java Area resolves self-crossings, with a thin strip along the
+stroke joining the lobes before enclosed holes are filled. Each resulting
+solid petal is repeated in the original thirteen of fourteen slots and
+uses their order of shades. The pen width stays fixed during placement.
+
+The first reconstruction took A into a large barbed rosette and B into a
+small dense one. B starts with the larger endpoint gap; stretching the
+return over its entire contour collapses much of its vertical span. Both
+flowers retain their own closed geometry from the earlier history. In the
+verification the joins and endpoints are exact, a test annulus loses its
+hole, and the final A and B flowers have a measurable raster difference.

@@ -28,7 +28,7 @@ final class FloraInheritance {
         Color.BLUE, new Color(104, 41, 94), Color.PINK, Color.ORANGE,
         Color.RED, Color.YELLOW, Color.GREEN, Color.WHITE
     };
-    private static final BasicStroke NIB = new BasicStroke(2.15f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
+    static final BasicStroke NIB = new BasicStroke(2.15f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
     private static final BasicStroke INCISION = new BasicStroke(1.05f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
 
     record Point(double x, double y) {
@@ -270,9 +270,7 @@ final class FloraInheritance {
             for (Glyph glyph : page) {
                 if (glyph == null) continue;
                 long age = generation - glyph.generation();
-                Color preset = FLORA_COLORS[(int) (glyph.generation() % FLORA_COLORS.length)];
-                // Lift the calendar colors for the thin strokes on black.
-                Color bright = mix(preset, Color.WHITE, 0.34);
+                Color bright = inkForGeneration(glyph.generation());
                 Color ink = mix(bright, BACKGROUND, age * 0.045);
                 Color highlight = mix(bright, Color.WHITE, 0.32);
                 for (int index = 0; index < FRAGMENTS; index++) {
@@ -308,7 +306,13 @@ final class FloraInheritance {
         return frame;
     }
 
-    private static Color mix(Color a, Color b, double u) {
+    static Color inkForGeneration(long generation) {
+        Color preset = FLORA_COLORS[(int) (generation % FLORA_COLORS.length)];
+        // Lift the calendar colors for the thin strokes on black.
+        return mix(preset, Color.WHITE, 0.34);
+    }
+
+    static Color mix(Color a, Color b, double u) {
         return new Color((int) Math.round(a.getRed() + u * (b.getRed() - a.getRed())),
             (int) Math.round(a.getGreen() + u * (b.getGreen() - a.getGreen())),
             (int) Math.round(a.getBlue() + u * (b.getBlue() - a.getBlue())));

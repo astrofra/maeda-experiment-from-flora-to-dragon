@@ -64,3 +64,37 @@ if(BUILD_TESTING)
     add_dependencies(flora-probes flora_assets)
     add_test(NAME lifecycle_and_documentary_methods COMMAND flora-probes lifecycle)
 endif()
+
+option(FLORA_BUILD_LIVE "Build the experimental Flora Live macOS application" OFF)
+if(FLORA_BUILD_LIVE)
+    if(NOT APPLE)
+        message(FATAL_ERROR "Flora Live uses the macOS vector renderer")
+    endif()
+    if(CMAKE_OSX_DEPLOYMENT_TARGET AND CMAKE_OSX_DEPLOYMENT_TARGET VERSION_LESS "14.0")
+        message(FATAL_ERROR "Flora Live requires macOS 14 or later")
+    endif()
+    find_library(flora_coregraphics CoreGraphics REQUIRED)
+    find_library(flora_coretext CoreText REQUIRED)
+    find_library(flora_imageio ImageIO REQUIRED)
+    find_library(flora_corefoundation CoreFoundation REQUIRED)
+    add_executable(flora-live MACOSX_BUNDLE src/live/main.cpp src/live/model.cpp src/live/canvas.cpp)
+    target_compile_definitions(flora-live PRIVATE SDL_MAIN_HANDLED)
+    target_compile_options(flora-live PRIVATE -Wall -Wextra -Wpedantic)
+    target_link_libraries(flora-live PRIVATE flora_core ${flora_sdl}
+        ${flora_coregraphics} ${flora_coretext} ${flora_imageio} ${flora_corefoundation})
+    set_target_properties(flora-live PROPERTIES OUTPUT_NAME "Flora Live"
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/src/live/Info.plist.in")
+    foreach(config DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
+        set_target_properties(flora-live PROPERTIES RUNTIME_OUTPUT_DIRECTORY_${config} "${CMAKE_BINARY_DIR}/bin")
+    endforeach()
+    add_custom_target(flora_live_assets ALL
+        COMMAND "${CMAKE_COMMAND}" -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/../archive/assets"
+            "$<TARGET_BUNDLE_CONTENT_DIR:flora-live>/Resources/assets"
+        DEPENDS flora-live COMMENT "Copying original calendar assets into Flora Live" VERBATIM)
+    if(BUILD_TESTING)
+        add_test(NAME live_model COMMAND flora-live --verify)
+        add_test(NAME live_sdl_smoke COMMAND flora-live --smoke-test)
+        set_tests_properties(live_sdl_smoke PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy" TIMEOUT 15)
+    endif()
+endif()

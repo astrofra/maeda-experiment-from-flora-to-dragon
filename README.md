@@ -68,6 +68,14 @@ close and rematerialize them, or R to reset. Watch the [uncaptioned recording](r
 and read the [studio note](documentation/after-flora-2.md) for the controls
 and rehearsal sheets.
 
+## Flora Live for macOS
+
+`./build-flora-live.sh` builds a standalone C++ app. Move to extrapolate,
+drag across a contour to change its descendants, and use the secondary
+button to unfold or refill them. **Tab** opens the restored calendar inside
+the app. See [Flora Live](documentation/flora-live.md) for the mouse controls,
+the bundle and the verification commands.
+
 ## C++ with source correspondence
 
 `native-cpp-faithful/` is the preferred C++ variant for studying the recovered

@@ -1,0 +1,351 @@
+#include "model.hpp"
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <stdexcept>
+
+namespace live {
+namespace {
+const double lower = -1.12, upper = 2.32;
+const double birthInterval = 0.39;
+const std::size_t echoLimit = 5, strokeLimit = 60;
+const std::array<std::array<int,2>,8> pairs = {{{4,6},{1,2},{6,7},{0,5},{3,0},{7,4},{2,5},{5,1}}};
+
+double clamp(double x, double lo, double hi) { return std::max(lo, std::min(x, hi)); }
+double mix(double a, double b, double u) { return a + (b - a) * u; }
+double smooth(double s) { return s * s * (3 - 2 * s); }
+Point interpolate(Point a, Point b, double u) { return a + (b - a) * u; }
+double cross(Point a, Point b) { return a.x * b.y - a.y * b.x; }
+Point rotate(Point p, double angle) {
+    const double c = std::cos(angle), s = std::sin(angle);
+    return {p.x * c - p.y * s, p.x * s + p.y * c};
+}
+Point bounded(Point p) { return {clamp(p.x, 0, side), clamp(p.y, 0, side)}; }
+
+struct Petal {
+    double lo, armA, armB, angle, x, y, hi, tip;
+    Petal toward(const Petal& b, double u) const {
+        return {mix(lo,b.lo,u), mix(armA,b.armA,u), mix(armB,b.armB,u), mix(angle,b.angle,u),
+                mix(x,b.x,u), mix(y,b.y,u), mix(hi,b.hi,u), mix(tip,b.tip,u)};
+    }
+    std::array<Cubic,4> curves() const {
+        const Point a(x - armA * std::cos(angle), y - armA * std::sin(angle));
+        const Point b(x + armB * std::cos(angle), y + armB * std::sin(angle));
+        return {{{{0,0},{lo,0},a,{x,y}}, {{x,y},b,{hi,tip},{0,tip}},
+                 {{0,tip},{-hi,tip},{-b.x,b.y},{-x,y}}, {{-x,y},{-a.x,a.y},{-lo,0},{0,0}}}};
+    }
+    double seam() const {
+        if (x <= 0 || lo <= 0) return 0;
+        const double a = x - armA * std::cos(angle), ay = y - armA * std::sin(angle);
+        if (a + 2 * std::sqrt(lo * x / 3) >= 0) return 0;
+        const double root = std::sqrt(std::max(0.0, 9 * a * a - 12 * lo * x));
+        const double w0 = (-3 * a - root) / (2 * x), w1 = (-3 * a + root) / (2 * x);
+        const double t0 = w0 / (1 + w0), t1 = w1 / (1 + w1);
+        return std::abs((3 * (1 - t1) * ay + t1 * y) * t1 * t1 -
+                        (3 * (1 - t0) * ay + t0 * y) * t0 * t0);
+    }
+};
+
+Petal preset(const cal2panel& source, int i) {
+    return {source.as[i],source.bs[i],source.cs[i],source.ds[i],double(source.es[i]),
+            double(source.fs[i]),source.gs[i],double(source.hs[i])};
+}
+
+Petal excursion(Petal shape, const Petal& midpoint, double u, double drive) {
+    const double phase = clamp(u, 0, 1);
+    const double lift = 4 * phase * (1 - phase);
+    if (drive < 0) {
+        // The middle of the axis detour makes the mirrored cubics retrace a line.
+        const double weight = -drive * lift;
+        shape.lo -= weight * midpoint.lo;
+        shape.x -= weight * midpoint.x;
+        shape.hi -= weight * midpoint.hi;
+        shape.angle += weight * (-host::PI / 2 - midpoint.angle);
+    } else {
+        const double gap = drive * lift * (shape.tip - shape.y);
+        shape.y += gap;
+        shape.tip -= gap;
+        shape.angle += 1.35 * drive * host::PI * std::sin(2 * host::PI * phase);
+    }
+    return shape;
+}
+
+Contour read(const Petal& petal, std::uint16_t instructions) {
+    Contour result = {};
+    std::size_t index = 0;
+    Point pen;
+    for (const Cubic& cubic : petal.curves()) {
+        for (const Cubic& half : cubic.halves()) {
+            for (Cubic piece : half.halves()) {
+                if (instructions & (1u << index)) piece = {piece.d,piece.c,piece.b,piece.a};
+                const Point offset = pen - piece.a;
+                result[index++] = {pen, piece.b + offset, piece.c + offset, piece.d + offset};
+                pen = result[index-1].d;
+            }
+        }
+    }
+    return result;
+}
+
+std::uint16_t shifted(std::uint16_t word, int steps) {
+    return std::uint16_t((std::uint32_t(word) << steps) | (word >> (fragmentCount - steps)));
+}
+
+host::Color blend(host::Color a, host::Color b, double u) {
+    return {int(std::round(mix(a.r,b.r,u))), int(std::round(mix(a.g,b.g,u))), int(std::round(mix(a.b,b.b,u)))};
+}
+
+void require(bool ok, const char* message) {
+    if (!ok) throw std::runtime_error(message);
+}
+}
+
+double Point::length() const { return std::hypot(x,y); }
+Point Cubic::at(double u) const {
+    const double t = 1 - u;
+    return a * (t*t*t) + b * (3*t*t*u) + c * (3*t*u*u) + d * (u*u*u);
+}
+std::array<Cubic,2> Cubic::halves() const {
+    const Point ab = (a+b)*0.5, bc = (b+c)*0.5, cd = (c+d)*0.5;
+    const Point left = (ab+bc)*0.5, right = (bc+cd)*0.5, mid = (left+right)*0.5;
+    return {{{a,ab,left,mid},{mid,right,cd,d}}};
+}
+Point Pose::map(Point local) const { return center + rotate(local * scale, angle); }
+
+Contour closeContour(const Contour& contour, double strength) {
+    Contour closed = {};
+    const Point start = contour.front().a;
+    const Point drift = (contour.back().d - start) * strength;
+    const double step = 1.0 / fragmentCount;
+    for (int i = 0; i < fragmentCount; ++i) {
+        const double s = i * step, t = (i + 1) * step;
+        const double b = smooth(s) + 2 * step * s * (1 - s);
+        const double c = smooth(t) - 2 * step * t * (1 - t);
+        const auto& segment = contour[i];
+        const Point begin = i == 0 ? start : closed[i-1].d;
+        const Point end = strength == 1 && i == fragmentCount - 1 ? start : segment.d - drift * smooth(t);
+        closed[i] = {begin, segment.b - drift * b, segment.c - drift * c, end};
+    }
+    return closed;
+}
+
+void Studio::reset() {
+    field = cursor = {side * -lower / (upper - lower), side * .5};
+    seconds = followingBirth = spin = 0;
+    relay = .76;
+    opening = 0;
+    closed = sealTarget = 1;
+    pairIndex = 0;
+    copies = 13;
+    word = 0;
+    ghosts.clear();
+    cancel();
+}
+
+void Studio::advance(double dt) {
+    seconds += dt;
+    spin = std::fmod(spin + dt * (0.36 + 0.18 * std::abs(opening)), 2 * host::PI);
+    const double travel = dt * 1.4;
+    closed += clamp(sealTarget - closed, -travel, travel);
+    if (!ghosts.empty() && seconds - ghosts.front().born > 2.8) ghosts.pop_front();
+    if (word && seconds >= followingBirth) {
+        remember();
+        word ^= shifted(word,1) ^ shifted(word,3);
+        followingBirth = seconds + birthInterval;
+    }
+}
+
+void Studio::remember() {
+    if (ghosts.size() == echoLimit) ghosts.pop_front();
+    ghosts.push_back({scene(), seconds});
+}
+
+void Studio::nextPair() {
+    remember();
+    pairIndex = (pairIndex + 1) % static_cast<int>(pairs.size());
+}
+
+void Studio::seal() { sealTarget = sealTarget < .5 ? 1 : 0; }
+void Studio::wheel(int steps) { copies = std::max(3, std::min(57, copies + steps)); }
+
+void Studio::press(Point p, bool secondary) {
+    if (cutting || pulling) return;
+    start = previous = cursor = bounded(p);
+    travelled = false;
+    if (secondary) {
+        pulling = true;
+        beforeRelay = relay;
+        beforeOpening = opening;
+    } else {
+        cutting = true;
+        crossed = false;
+        incision = {cursor};
+    }
+}
+
+void Studio::move(Point p) {
+    cursor = bounded(p);
+    if ((cursor - start).length() >= 7) travelled = true;
+    if (pulling) {
+        opening = clamp(beforeOpening + (cursor.x - start.x) / 270, -1, 1);
+        relay = clamp(beforeRelay + (cursor.y - start.y) / 155, 0, 3.2);
+    } else if (cutting) {
+        if ((cursor - previous).length() >= 1) {
+            if (incision.size() == strokeLimit) incision.pop_front();
+            incision.push_back(cursor);
+            if (!crossed) {
+                const int hit = firstCrossing(previous, cursor);
+                if (hit >= 0) {
+                    remember();
+                    word ^= std::uint16_t(1u << hit);
+                    followingBirth = seconds + birthInterval;
+                    sealTarget = 0;
+                    crossed = true;
+                }
+            }
+            previous = cursor;
+        }
+    } else field = cursor;
+}
+
+void Studio::release(Point p, bool secondary) {
+    if (secondary ? !pulling : !cutting) return;
+    move(p);
+    if (!travelled && !crossed) {
+        if (secondary) seal();
+        else nextPair();
+    }
+    cancel();
+}
+
+void Studio::cancel() {
+    cutting = pulling = crossed = false;
+    incision.clear();
+}
+
+Scene Studio::scene() const {
+    const auto& indices = pairs.at(pairIndex);
+    const Petal a = preset(reference, indices[0]), b = preset(reference, indices[1]);
+    const double u = mix(lower, upper, field.x / side);
+    const double drive = 2 * field.y / side - 1;
+    const Petal petal = excursion(a.toward(b,u), a.toward(b,.5), u, drive);
+    const host::Color base = blend(reference.cols[indices[0]], reference.cols[indices[1]], clamp(u,0,1));
+    const double radialDistance = (field - Point(side*.5,side*.5)).length();
+    const double scale = .31 + .92 * clamp(radialDistance / (side*.61), 0, 1);
+    const double closure = smooth(clamp(closed / .78, 0, 1));
+    Scene out;
+    out.instructions = word;
+    out.sealed = closure;
+    out.fill = smooth(clamp((closed - .78) / (1 - .78), 0, 1));
+    out.contour = closeContour(read(petal,word),closure);
+    out.poses.reserve(copies);
+    const double pull = std::abs(opening);
+    const double split = std::min(105.0, petal.seam() * .42);
+    const double pullAtSeam = 23 * pull + 16 * std::max(0.0, relay - .76);
+    const double step = std::min(42.0, (split + pullAtSeam) * scale * relay * .53);
+    Point origin, center;
+    for (int i = 1; i <= copies; i++) {
+        const double angle = spin + (i*360 / (copies+1)) * host::PI / 180;
+        const double aim = opening >= 0 ? host::PI : 0;
+        const Point radial(-std::sin(angle), std::cos(angle));
+        const Point strand(opening >= 0 ? .42 : -.42, .16 * (i % 2 ? -1 : 1));
+        const auto shade = blend(host::Color::black, base, .12 + .88 * i / copies);
+        out.poses.push_back({origin, mix(angle,aim,pull), scale, shade});
+        center = center + origin * (1.0 / copies);
+        origin = origin + interpolate(radial,strand,pull) * step;
+    }
+    for (Pose& pose : out.poses) pose.center = pose.center + Point(side*.5,side*.5) - center;
+    return out;
+}
+
+int Studio::firstCrossing(Point from, Point to) const {
+    const Scene view = scene();
+    const Point travel = to - from;
+    double nearest = std::numeric_limits<double>::infinity();
+    int hit = -1;
+    // Search in painter's order from front to back so equal hits take the visible copy.
+    for (auto pose = view.poses.rbegin(); pose != view.poses.rend(); ++pose) {
+        for (int i = 0; i < fragmentCount; ++i) {
+            const Cubic& curve = view.contour[i];
+            Point before = pose->map(curve.a);
+            for (int j = 1; j <= 6; ++j) {
+                const Point p = pose->map(curve.at(j / 6.0)), edge = p - before;
+                const double determinant = cross(travel,edge);
+                if (std::abs(determinant) > 1e-8) {
+                    const Point offset = before - from;
+                    const double along = cross(offset,edge) / determinant, across = cross(offset,travel) / determinant;
+                    if (along >= 0 && along <= 1 && across >= 0 && across <= 1 && along < nearest) {
+                        nearest = along;
+                        hit = i;
+                    }
+                }
+                before = p;
+            }
+        }
+    }
+    return hit;
+}
+
+void validateModel(const cal2panel& reference) {
+    Studio a(reference);
+    require(a.scene().poses.size() == 13 && a.scene().sealed == 1, "Opening flower");
+    a.wheel(999);
+    require(a.count() == 57, "Bounded copy count");
+    a.reset();
+    a.move({side * (.5 - lower) / (upper - lower),0});
+    for (const auto& c : a.scene().contour) {
+        require(std::max(std::max(std::abs(c.a.x),std::abs(c.b.x)),std::max(std::abs(c.c.x),std::abs(c.d.x))) < 1e-9,
+                "The axis detour still reaches a zero-width contour");
+    }
+    for (std::size_t pair = 0; pair < pairs.size(); ++pair) {
+        for (double x : {0.,side*.5,double(side)}) {
+            for (double y : {0.,side*.5,double(side)}) {
+                a.move({x,y});
+                for (const auto& c : a.scene().contour)
+                    require(c.a.length() < 4000 && c.b.length() < 4000 && c.c.length() < 4000 && c.d.length() < 4000,
+                            "Extreme extrapolation stays within the vector renderer's domain");
+            }
+        }
+        a.nextPair();
+    }
+    a.reset();
+    a.press({480,480},true);
+    a.move({850,650});
+    a.release({850,650},true);
+    require(a.handoff() == 1 && a.pair() == 0, "Pulling the relay");
+    a.press({800,700},true);
+    a.release({800,700},true);
+    a.advance(.8);
+    require(a.scene().sealed == 0, "Secondary click opens the silhouette");
+    a.seal();
+    a.advance(.8);
+    const auto closed = a.scene().contour;
+    require((closed.front().a - closed.back().d).length() == 0, "Exact closure in the live model");
+    a.reset();
+    a.press({338,480},false);
+    a.release({338,480},false);
+    require(a.pair() == 1, "Primary click advances the pair");
+    a.reset();
+    // Cross a real displayed half-curve without moving its parameter field.
+    a.move({480,480});
+    const Scene seed = a.scene();
+    const Pose pose = seed.poses.back();
+    const Cubic cubic = seed.contour[3];
+    const Point mid = pose.map(cubic.at(.5));
+    Point tangent = pose.map(cubic.at(.6)) - pose.map(cubic.at(.4));
+    const Point crosswise(-tangent.y,tangent.x);
+    const Point normal = crosswise * (55 / crosswise.length());
+    auto stroke = [&](Studio& work) {
+        work.press(mid-normal,false);
+        work.move(mid+normal);
+        work.release(mid+normal,false);
+    };
+    stroke(a);
+    require(a.instructions() != 0, "A mouse cut writes into the visible contour");
+    const auto previous = a.instructions();
+    a.advance(birthInterval + .01);
+    require(a.instructions() != previous, "The cut is inherited");
+    for (int i = 0; i < 80; ++i) a.advance(.4);
+    require(a.echoes().size() <= echoLimit, "Bounded echoes");
+}
+}

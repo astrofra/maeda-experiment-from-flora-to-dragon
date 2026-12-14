@@ -897,3 +897,36 @@ return over its entire contour collapses much of its vertical span. Both
 flowers retain their own closed geometry from the earlier history. In the
 verification the joins and endpoints are exact, a test annulus loses its
 hole, and the final A and B flowers have a measurable raster difference.
+
+## 2026-12-14 — Flora Live for macOS
+
+The user asked for a native C++ live applet for macOS that makes the
+extrapolations playable with a mouse. The fidelity port remains the source
+for the presets, shading order, assets and restored calendar view. The
+experiment uses a continuous vector renderer on a black square. Mouse
+position exposes extrapolation and two departures through parameter space.
+A cut edits the inherited traversal. Holding and dragging the secondary
+button changes the strength and direction of the relay while keeping the
+petal parameters in place. A secondary click closes and fills the inherited
+contours. The build will produce a local arm64 macOS application bundle.
+
+Implemented the separate C++11/SDL2 bundle and generated the icon from the
+running vector model. In the studio the horizontal range is `−1.12` to
+`2.32`. The pointer's vertical position selects the axis detour or the
+height exchange. A secondary drag can carry the seam away from the original
+radial arrangement and align the petal copies in either direction. The
+first crossed fragment in each primary drag edits a sixteen-bit instruction
+word, which evolves every 390 ms. Closure finishes before opacity begins to
+rise. Core Graphics then fills the normalized boundary loops. The sampled
+live sequence produced a red flower, a perforated green rosette, a chain,
+an inherited wire-like trace and a filled body derived from it.
+
+The local classic SDL2 archive was built with a macOS 14 deployment target.
+The packaged executable therefore declares macOS 14 and is arm64. The final
+ZIP was extracted into a temporary directory, checked for its ad hoc signature
+and 22 original GIFs, and launched by LaunchServices from outside the repo.
+That native smoke passed primary click, a cut through live geometry, secondary
+hand-off and seal, scroll, the restored view, and resizing. All five CTest
+checks passed, including the three existing faithful-port tests. `otool -L`
+showed only system frameworks and libraries. The [live notes](flora-live.md)
+record controls, regeneration commands and the packaging limits.

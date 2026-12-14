@@ -1,0 +1,87 @@
+#pragma once
+
+#include "cal2panel.hpp"
+#include <array>
+#include <cstdint>
+#include <deque>
+#include <vector>
+
+namespace live {
+const int side = 960;
+const int fragmentCount = 16;
+
+struct Point {
+    double x, y;
+    Point(double x = 0, double y = 0) : x(x), y(y) {}
+    Point operator+(Point b) const { return {x + b.x, y + b.y}; }
+    Point operator-(Point b) const { return {x - b.x, y - b.y}; }
+    Point operator*(double s) const { return {x * s, y * s}; }
+    double length() const;
+};
+
+struct Cubic {
+    Point a, b, c, d;
+    Point at(double u) const;
+    std::array<Cubic,2> halves() const;
+};
+typedef std::array<Cubic,fragmentCount> Contour;
+
+struct Pose {
+    Point center;
+    double angle, scale;
+    host::Color color;
+    Point map(Point local) const;
+};
+
+struct Scene {
+    Contour contour;
+    std::vector<Pose> poses;
+    double sealed = 1;
+    double fill = 1;
+    std::uint16_t instructions = 0;
+};
+
+struct Echo {
+    Scene scene;
+    double born;
+};
+
+class Studio {
+    const cal2panel& reference;
+    Point field, cursor, start, previous;
+    double seconds = 0, followingBirth = 0, spin = 0;
+    double relay = 0.76, opening = 0, beforeRelay = 0, beforeOpening = 0;
+    double closed = 1, sealTarget = 1;
+    int pairIndex = 0, copies = 13;
+    bool cutting = false, pulling = false, crossed = false, travelled = false;
+    std::uint16_t word = 0;
+    std::deque<Echo> ghosts;
+    std::deque<Point> incision;
+
+    void remember();
+    int firstCrossing(Point from, Point to) const;
+public:
+    explicit Studio(const cal2panel& reference) : reference(reference) { reset(); }
+    void reset();
+    void advance(double dt);
+    void move(Point p);
+    void press(Point p, bool secondary);
+    void release(Point p, bool secondary);
+    void cancel();
+    void wheel(int steps);
+    void nextPair();
+    void seal();
+    Scene scene() const;
+    double now() const { return seconds; }
+    int count() const { return copies; }
+    int pair() const { return pairIndex; }
+    double closure() const { return closed; }
+    double handoff() const { return opening; }
+    std::uint16_t instructions() const { return word; }
+    const std::deque<Echo>& echoes() const { return ghosts; }
+    const std::deque<Point>& stroke() const { return incision; }
+};
+
+Contour closeContour(const Contour& contour, double strength);
+void validateModel(const cal2panel& reference);
+}

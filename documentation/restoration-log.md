@@ -762,3 +762,62 @@ count, reserved slots, cos/ai reference chains, and every name_index and
 descriptor_index in petal2's LocalVariableTable. The extraction command runs
 successfully and all local links/line anchors resolve. Reviewed the explanatory
 text and checked whitespace. No runtime or rendering code changed.
+
+## 2026-12-14 — After Flora studio commission
+
+The user asked for a snapshot of the current project, excluding files above
+95 MB, followed by the separate experiment in [the commission](extrapolation.md)
+and material for an article. Snapshot `c04a48a` preserves the eight new
+analysis and commission files. No outgoing Git blob exceeds 95,000,000 bytes.
+HTTPS push to the configured Framagit remote under `Astrofra` requires a
+credential unavailable in this session. The existing remote head matched the
+local tracking ref, and a non-interactive SSH check found no accepted key.
+
+The Java reference supplies the eight presets through `doinits()`/`addval()`,
+the four mirrored cubics through `petal2()`, and the display operations through
+`Ctm`. The second and third presets store `2.52134` and `-3.84251` radians.
+`efloat.val()` and `eint.val()` follow cubic ease-out over 2,000 ms; the
+integer values use a different rounding order. `petal()` draws thirteen
+polygons with integer slot angles and index-dependent shading. `redraw()`
+maps pointer distance to scale. The studio will call the Java renderer and
+use a fixed pointer for controlled comparisons.
+
+First pass: parsed the preset literals from CFR and plotted the reconstructed
+continuous cubic outlines in four provisional contact sheets. The 2 → 3
+single petal showed two side loops while the whole flower mostly showed a
+broken outer rim. Tested extrapolating 5 → 7 and 7 → 8. The latter narrowed
+into a regular set of spokes and clipped at the fixed study scale. Kept 5 → 7,
+where the dark space between copies opened before a broad green rim formed.
+The two mirrored lower curves touch at approximately `u=1.150269`; just above
+the threshold they cross the axis twice, delimiting a seam with measurable
+length. This accidental seam suggested carrying a distance from one petal's
+contour to the following petal's origin. The first hand-off trials produced a
+ring, so the second pass will progressively turn the hand-off into a line.
+
+Implemented the separate Java studio in `desktop/src/studio/java/`. The
+reference panel supplies the actual 2 → 3 sequence, its palette and the empty
+calendar background. The experimental modes share the reference `Ctm` and
+`blend()` paths, supply continuous cubic controls and bound coordinates before
+16.16 subdivision. The calendar launcher builds its original entry point.
+The studio offers whole flowers, isolated petals, a continuous detail, manual
+scrubbing, an eighth-speed toggle and a return to the live reference.
+
+The second pass kept three specimens after inspecting the rendered contours.
+The axis detour makes the symmetry-axis retracing exact at `u = 0.5`. At
+`412.598948032 ms`, 13 submitted fills change zero calendar pixels. The
+height-exchange route gave an alternate silhouette with the same endpoints.
+The outward search brackets split contact and release at `1.150269352792` and
+`1.841982950766`. The early spatial chain made a familiar ring. Straightening
+the hand-off and turning the copies into register produced a row of parallel
+folds while preserving the ordered green shades and the fixed view scale.
+
+[The studio note](after-flora.md) links to the three final plates, the contact
+film and the still manifest. The plotting script lays out actual Java PNGs.
+Reviewed the Poppler-rendered PDF and adjusted the relay page after finding an
+overlap in the first export. Checked the normal and slowed contact sequence.
+The headless studio verification checks both endpoints of both detours, the
+zero-pixel frame, the thirteen submissions and both sides of each contact.
+Compared 19 PNGs and 18 geometry traces byte for byte with the Java launcher
+built from `c04a48a`. On macOS arm64, a Swing window check exercised the click
+sequence, pause, slow speed, scrubbing, exact contact, switching to the live
+reference and closing. No physical display timing measurement was performed.

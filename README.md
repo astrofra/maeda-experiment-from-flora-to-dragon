@@ -53,6 +53,13 @@ the default CMake SDL2 package is used; shared builds require its runtime librar
 ./run.sh --date 2026-10-01 --frames 120 --snapshot /tmp/flora.ppm
 ```
 
+## After Flora — The Unwritten Petal
+
+`./run-java.sh --studio` opens a separate exhibition after *Flora*. Click to
+advance, press Space to pause, drag to scrub, and press R for the live restored
+calendar. The [studio note](documentation/after-flora.md) links to the three
+studies, the matched-time comparison and the commands to reproduce the frames.
+
 ## C++ with source correspondence
 
 `native-cpp-faithful/` is the preferred C++ variant for studying the recovered

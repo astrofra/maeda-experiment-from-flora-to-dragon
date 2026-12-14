@@ -32,7 +32,7 @@ public final class FloraReference {
         return image;
     }
 
-    private static cal2panel panel() throws IOException {
+    static cal2panel panel() throws IOException {
         Image[] r = new Image[10], b = new Image[10];
         for (int i = 0; i < 10; i++) { r[i] = image("r" + i); b[i] = image("b" + i); }
         cal2panel p = new cal2panel(image("shiseido"), image("maeda2"), r, b);

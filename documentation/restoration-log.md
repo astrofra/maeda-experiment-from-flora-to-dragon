@@ -821,3 +821,51 @@ Compared 19 PNGs and 18 geometry traces byte for byte with the Java launcher
 built from `c04a48a`. On macOS arm64, a Swing window check exercised the click
 sequence, pause, slow speed, scrubbing, exact contact, switching to the live
 reference and closing. No physical display timing measurement was performed.
+
+## 2026-12-14 — After Flora II commission
+
+The new [commission](extrapolation_phase_2.md) asks for a separate playable
+piece where a gesture changes the future construction of a contour. It asks
+for two deterministic histories with matched pointer, time, and click count,
+a shared gesture and an uncaptioned recording. The restoration and first
+exhibition stay available through their existing launchers. The second
+commission supersedes the earlier creative direction involving the dragon.
+
+The first auditions compare pigment left on the image, the suppression of
+pieces of the outline and changing how fragments are handed forward by the
+pen. All three start from the four mirrored cubic curves. The midpoint
+split is the operation used inside the recovered `Ctm.BCurve()` subdivision.
+
+First static comparison used presets 2, 3 and 7. Deposition stayed close
+ to the original outline and removal produced disconnected pieces in the
+same silhouette. Reversing selected midpoint fragments while carrying the
+pen forward produced open lines and tight knots. The blue preset (3) gave
+both long, legible strokes and small curls. The runnable audition will use
+that preset for all three candidates so the rendering rule is the variable.
+
+Implemented the three moving auditions behind a separate Java launcher. The
+reverse rule moves each fragment to the previous fragment's pen position,
+leaving all of its relative control points intact. A cut toggles the first
+fragment it hits. The sixteen instructions propagate to neighbours by XOR,
+and the fixed sheet holds only ten generations. The paired replay reaches
+logical tick 227 at `(134, 73)` with one press and three generations in each
+history. The first cuts choose fragments 2 and 14. The shared stroke selects
+fragment 1 on both pages. The earliest check at ten seconds found 25,398
+pixels of difference between the two histories and exact replay agreement.
+
+Ran Deposit, Omit and Reverse in a visible 1800 × 1169 Swing full-screen
+window on macOS and captured four timed frames from each moving audition.
+The deposited ink highlighted fixed shapes; omission left families of broken
+silhouettes. Reverse gave the pen an open route and made the cut read as an
+instruction. The selected mode keeps that rule and leaves the other two on
+the audition sheet. A live drag produced a descendant, and the window check
+exercised comparison, pause, reset and closing. The chronology rather than
+a new palette or a petal angle is the significant visual variable.
+
+An unexpected near-closure occurs in the twelfth generation. A and B have
+ten reversed fragments each, but the measured endpoint gap is 5.395 pixels
+in A and 153.034 in B. The page comparison enlarges these two paths using
+identical crops. The uncaptioned export is H.264 at 1922 × 600, with 331
+frames at 30 fps. The last review inspected both Poppler-rendered sheets and
+the final film's decoded frames. The studio note records the platform and
+physical timing limits.

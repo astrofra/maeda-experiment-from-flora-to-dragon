@@ -60,6 +60,14 @@ advance, press Space to pause, drag to scrub, and press R for the live restored
 calendar. The [studio note](documentation/after-flora.md) links to the three
 studies, the matched-time comparison and the commands to reproduce the frames.
 
+## After Flora II — What the Flower Leaves Behind
+
+`./run-java.sh --studio-2` opens a separate piece about inherited gestures.
+Drag across the drawn contour, press C to replay the paired histories or
+press R to reset. Watch the [uncaptioned recording](reference/after-flora-2/two-histories.mp4)
+and read the [studio note](documentation/after-flora-2.md) for the controls
+and rehearsal sheets.
+
 ## C++ with source correspondence
 
 `native-cpp-faithful/` is the preferred C++ variant for studying the recovered

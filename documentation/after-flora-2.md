@@ -1,0 +1,29 @@
+# After Flora II — What the Flower Leaves Behind
+
+[Watch the two histories](../reference/after-flora-2/two-histories.mp4). History A is on the left. The recording runs for eleven seconds and has no captions or audio.
+
+```sh
+./run-java.sh --studio-2
+```
+
+Drag across a line and release to write a change into the next contour. A click near a line makes a short cut. The red stroke fades before the next contour appears. Press **A** or **B** for either replay, **C** for both, and **R** to return to a fresh playable page. **Space** pauses, **F** toggles full screen, **F1** shows the shortcuts, and **Esc** leaves full screen or closes the window.
+
+## Studio note
+
+The seed is the blue petal from the restored Java calendar. Its four mirrored cubic curves each undergo two midpoint splits, following the construction used in `Ctm.BCurve()`. I kept the continuous cubics for the pen strokes. The original subdivision uses a fixed-point polygon approximation. [Source for the contours](../desktop/src/main/java/cal2panel.java) · [Recovered drawing operation](../desktop/src/main/java/Ctm.java)
+
+A crossing toggles the first visible fragment touched by the gesture. When the pen reads a fragment backwards, it puts that fragment’s new start under the current nib. The pen then continues from the other end. This moves the remainder of the contour while retaining the shape of the individual fragment. At each birth a reversal also writes into two neighbouring positions. Paired writes cancel. The inherited instructions fit in sixteen bits, the page keeps ten contours, and the incision fades in under half a second.
+
+The first auditions put more ink on selected fragments or lifted the pen over them. I dropped the ink version after the moving comparison because the marks still read as annotations on the same flower. Reversal made the gesture feel like editing the pen’s route. I did not expect the twelfth contour to come so close to closing in A. Both histories reverse ten fragments in that generation. The ends land 5.4 pixels apart in A and 153.0 in B. [Studio contact sheets](../reference/after-flora-2/studio-contact-sheets.pdf)
+
+At logical tick 227 the pointer is at `(134, 73)` in both histories, with one press and three descendants each. The shared stroke crosses fragment 1 in both. At ten seconds the first contour is off the page and the incisions have faded. The recorded pages differ at 25,398 pixels. Replaying A gives the same pixels again.
+
+## Reproduce the recording
+
+```sh
+./run-java.sh --studio-2 --verify
+python3 -m pip install -r tools/requirements-flora-analysis.txt
+python3 tools/export-after-flora-2.py
+```
+
+The export also needs `ffmpeg`. It renders all three audition routes and writes the movie and contact sheets under `dist/after-flora-2/`. The matching histories run on a 60-tick clock. The movie captures every second tick. The full-screen Swing auditions and a live drag were exercised on macOS 14.1 arm64 with JDK 25 targeting Java 21. I reviewed timed frames from those full-screen windows. Other platforms and physical display latency were untested.

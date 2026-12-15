@@ -930,3 +930,26 @@ hand-off and seal, scroll, the restored view, and resizing. All five CTest
 checks passed, including the three existing faithful-port tests. `otool -L`
 showed only system frameworks and libraries. The [live notes](flora-live.md)
 record controls, regeneration commands and the packaging limits.
+
+## 2026-12-15 — Filling an incision while the button is held
+
+The user wanted the evolving held-button gesture to produce closed, filled
+petals and asked to push the extrapolation branch. A primary press now starts
+a 0.8-second delay for closure. A new cut restarts the delay so its next
+inherited contours can appear as outlines first. The closure and fill use
+the existing correction and vector renderer while the instruction word
+continues to evolve. A short drag can still leave the contours open. A held
+press on an open contour can also refill it directly.
+
+Verified a quick cut, a held cut and a stationary hold through the model.
+The SDL smoke crossed a visible fragment and confirmed that the petals fill
+while the primary button is still down. All five CTest checks passed. The
+1.1 ZIP was unpacked and launched through LaunchServices on macOS 14.1.
+The gallery captures show the transition from the inherited green outline
+to the filled body during that same hold.
+
+Homebrew now supplies SDL2 compatibility libraries in this environment.
+The build script therefore falls back to the same classic SDL 2.32.6
+version, built and installed under the ignored build directory from a
+checksum-pinned upstream archive. The rebuilt app links only system
+libraries and frameworks.

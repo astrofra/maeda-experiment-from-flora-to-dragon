@@ -49,7 +49,7 @@ struct Echo {
 class Studio {
     const cal2panel& reference;
     Point field, cursor, start, previous;
-    double seconds = 0, followingBirth = 0, spin = 0;
+    double seconds = 0, followingBirth = 0, spin = 0, refillAt = 0;
     double relay = 0.76, opening = 0, beforeRelay = 0, beforeOpening = 0;
     double closed = 1, sealTarget = 1;
     int pairIndex = 0, copies = 13;

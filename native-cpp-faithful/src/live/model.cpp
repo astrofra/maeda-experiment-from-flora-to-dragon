@@ -8,6 +8,7 @@ namespace live {
 namespace {
 const double lower = -1.12, upper = 2.32;
 const double birthInterval = 0.39;
+const double refillDelay = 0.80;
 const std::size_t echoLimit = 5, strokeLimit = 60;
 const std::array<std::array<int,2>,8> pairs = {{{4,6},{1,2},{6,7},{0,5},{3,0},{7,4},{2,5},{5,1}}};
 
@@ -143,10 +144,19 @@ void Studio::reset() {
 }
 
 void Studio::advance(double dt) {
+    const double untilRefill = refillAt - seconds;
     seconds += dt;
     spin = std::fmod(spin + dt * (0.36 + 0.18 * std::abs(opening)), 2 * host::PI);
-    const double travel = dt * 1.4;
-    closed += clamp(sealTarget - closed, -travel, travel);
+    auto approachSeal = [this](double elapsed) {
+        const double travel = elapsed * 1.4;
+        closed += clamp(sealTarget - closed, -travel, travel);
+    };
+    if (refillAt > 0 && untilRefill <= dt) {
+        approachSeal(untilRefill);
+        sealTarget = 1;
+        approachSeal(dt - untilRefill);
+        refillAt = 0;
+    } else approachSeal(dt);
     if (!ghosts.empty() && seconds - ghosts.front().born > 2.8) ghosts.pop_front();
     if (word && seconds >= followingBirth) {
         remember();
@@ -179,6 +189,7 @@ void Studio::press(Point p, bool secondary) {
     } else {
         cutting = true;
         crossed = false;
+        refillAt = seconds + refillDelay;
         incision = {cursor};
     }
 }
@@ -200,6 +211,7 @@ void Studio::move(Point p) {
                     word ^= std::uint16_t(1u << hit);
                     followingBirth = seconds + birthInterval;
                     sealTarget = 0;
+                    refillAt = seconds + refillDelay;
                     crossed = true;
                 }
             }
@@ -213,13 +225,14 @@ void Studio::release(Point p, bool secondary) {
     move(p);
     if (!travelled && !crossed) {
         if (secondary) seal();
-        else nextPair();
+        else if (refillAt > 0) nextPair();
     }
     cancel();
 }
 
 void Studio::cancel() {
     cutting = pulling = crossed = false;
+    refillAt = 0;
     incision.clear();
 }
 
@@ -335,17 +348,35 @@ void validateModel(const cal2panel& reference) {
     Point tangent = pose.map(cubic.at(.6)) - pose.map(cubic.at(.4));
     const Point crosswise(-tangent.y,tangent.x);
     const Point normal = crosswise * (55 / crosswise.length());
-    auto stroke = [&](Studio& work) {
-        work.press(mid-normal,false);
-        work.move(mid+normal);
-        work.release(mid+normal,false);
-    };
-    stroke(a);
+    a.press(mid-normal,false);
+    a.move(mid+normal);
     require(a.instructions() != 0, "A mouse cut writes into the visible contour");
     const auto previous = a.instructions();
     a.advance(birthInterval + .01);
     require(a.instructions() != previous, "The cut is inherited");
+    a.advance(.35);
+    require(a.scene().fill == 0, "A held cut first exposes the inherited outline");
+    a.advance(.85);
+    require(a.scene().sealed == 1 && a.scene().fill == 1 && a.instructions() != 0,
+            "The same held cut fills the altered petals");
+    a.release(mid+normal,false);
+    const auto filled = a.instructions();
+    a.advance(.41);
+    require(a.scene().fill == 1 && a.instructions() != filled, "Filled petals continue to inherit the cut");
     for (int i = 0; i < 80; ++i) a.advance(.4);
     require(a.echoes().size() <= echoLimit, "Bounded echoes");
+
+    a.reset();
+    a.move({480,480});
+    a.press(mid-normal,false);
+    a.move(mid+normal);
+    require(a.instructions() != 0, "The quick cut hits a contour");
+    a.release(mid+normal,false);
+    a.advance(2);
+    require(a.scene().fill == 0, "Releasing early leaves the inherited outline open");
+    a.press(mid+normal,false);
+    a.advance(2);
+    a.release(mid+normal,false);
+    require(a.scene().fill == 1 && a.pair() == 0, "A stationary hold fills without advancing the pair");
 }
 }

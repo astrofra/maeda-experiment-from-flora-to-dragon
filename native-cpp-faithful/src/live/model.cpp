@@ -121,13 +121,6 @@ std::array<Cubic,2> Cubic::halves() const {
 }
 Point Pose::map(Point local) const { return center + rotate(local * scale, angle); }
 
-ProfilePetal profilePetal(const cal2panel& reference, const std::array<double,8>& seed,
-                          double u, double growth) {
-    const Petal start{seed[0],seed[1],seed[2],seed[3],seed[4],seed[5],seed[6],seed[7]};
-    const Petal petal = start.toward(preset(reference, 4).toward(preset(reference, 6), u), growth);
-    return {petal.curves(), petal.seam()};
-}
-
 Contour closeContour(const Contour& contour, double strength) {
     Contour closed = {};
     const Point start = contour.front().a;
@@ -146,8 +139,9 @@ Contour closeContour(const Contour& contour, double strength) {
 }
 
 void Studio::reset() {
-    field = cursor = {side * -lower / (upper - lower), side * .5};
+    field = targetField = cursor = {side * -lower / (upper - lower), side * .5};
     seconds = spin = 0;
+    initialScale = 0;
     relay = .76;
     opening = 0;
     closed = sealTarget = 1;
@@ -158,9 +152,24 @@ void Studio::reset() {
     cancel();
 }
 
+void Studio::enterFromCalendar(Point position) {
+    reset();
+    orbit = true;
+    const auto& p = reference;
+    initialPetal = {{p.a->val(), p.b->val(), p.c->val(), p.d->val(), double(p.e->val()),
+                     double(p.f->val()), p.g->val(), double(p.h->val())}};
+    initialColor = {p.colr->val(), p.colg->val(), p.colb->val()};
+    initialScale = std::min(.6, .1 + std::hypot(p.mx - 200., p.my - 200.) / 400.);
+    spin = (host::currentTimeMillis() % 10000) * (2 * host::PI / 10000);
+    field = targetField = bounded(position);
+    opening = .29;
+    relay = 1.55;
+}
+
 void Studio::advance(double dt) {
     const double untilRefill = refillAt - seconds;
     seconds += dt;
+    if (orbit) field = interpolate(field, targetField, -std::expm1(-dt / .065));
     spin = std::fmod(spin + dt * (0.36 + 0.18 * std::abs(opening)), 2 * host::PI);
     auto approachSeal = [this](double elapsed) {
         const double travel = elapsed * 1.4;
@@ -221,7 +230,8 @@ void Studio::scrub(double steps) {
 
 void Studio::press(Point p, bool secondary) {
     if (cutting || pulling) return;
-    start = previous = cursor = bounded(p);
+    targetField = field;
+    start = previous = cursor = orbit ? p : bounded(p);
     travelled = false;
     if (secondary) {
         pulling = true;
@@ -236,7 +246,7 @@ void Studio::press(Point p, bool secondary) {
 }
 
 void Studio::move(Point p) {
-    cursor = bounded(p);
+    cursor = orbit ? p : bounded(p);
     if ((cursor - start).length() >= 7) travelled = true;
     if (pulling) {
         opening = clamp(beforeOpening + (cursor.x - start.x) / 270, -1, 1);
@@ -258,7 +268,8 @@ void Studio::move(Point p) {
             }
             previous = cursor;
         }
-    } else field = cursor;
+    } else if (orbit) targetField = bounded(cursor);
+    else field = cursor;
 }
 
 void Studio::release(Point p, bool secondary) {
@@ -282,10 +293,18 @@ Scene Studio::scene() const {
     const Petal a = preset(reference, indices[0]), b = preset(reference, indices[1]);
     const double u = mix(lower, upper, field.x / side);
     const double drive = 2 * field.y / side - 1;
-    const Petal petal = excursion(a.toward(b,u), a.toward(b,.5), u, drive);
-    const host::Color base = blend(reference.cols[indices[0]], reference.cols[indices[1]], clamp(u,0,1));
+    Petal petal = excursion(a.toward(b,u), a.toward(b,.5), u, drive);
+    host::Color base = blend(reference.cols[indices[0]], reference.cols[indices[1]], clamp(u,0,1));
     const double radialDistance = (field - Point(side*.5,side*.5)).length();
-    const double scale = .31 + .92 * clamp(radialDistance / (side*.61), 0, 1);
+    double scale = .31 + .92 * clamp(radialDistance / (side*.61), 0, 1);
+    const double growth = initialScale > 0 ? smooth(std::min(1., seconds / .95)) : 1;
+    if (growth < 1) {
+        const auto& s = initialPetal;
+        const Petal start{s[0],s[1],s[2],s[3],s[4],s[5],s[6],s[7]};
+        petal = start.toward(petal, growth);
+        base = blend(initialColor, base, growth);
+        scale = mix(initialScale, scale, growth);
+    }
     const double closure = smooth(clamp(closed / .78, 0, 1));
     Scene out;
     out.instructions = instructions();
@@ -300,22 +319,26 @@ Scene Studio::scene() const {
     }
     out.contour = closeContour(contour, closure);
     out.poses.reserve(copies);
-    const double pull = std::abs(opening);
+    const double pull = std::abs(opening) * growth;
     const double split = std::min(105.0, petal.seam() * .42);
     const double pullAtSeam = 23 * pull + 16 * std::max(0.0, relay - .76);
-    const double step = std::min(42.0, (split + pullAtSeam) * scale * relay * .53);
+    const double step = std::min(42.0, (split + pullAtSeam) * scale * relay * .53) * growth;
+    const double rotation = orbit ? spin : 0;
     Point origin, center;
     for (int i = 1; i <= copies; i++) {
-        const double angle = spin + (i*360 / (copies+1)) * host::PI / 180;
+        const double angle = (spin - rotation) + (i*360 / (copies+1)) * host::PI / 180;
         const double aim = opening >= 0 ? host::PI : 0;
         const Point radial(-std::sin(angle), std::cos(angle));
         const Point strand(opening >= 0 ? .42 : -.42, .16 * (i % 2 ? -1 : 1));
         const auto shade = blend(host::Color::black, base, .12 + .88 * i / copies);
-        out.poses.push_back({origin, mix(angle,aim,pull), scale, shade});
+        out.poses.push_back({origin, rotation + mix(angle,aim,pull), scale, shade});
         center = center + origin * (1.0 / copies);
         origin = origin + interpolate(radial,strand,pull) * step;
     }
-    for (Pose& pose : out.poses) pose.center = pose.center + Point(side*.5,side*.5) - center;
+    for (Pose& pose : out.poses) {
+        const Point offset = pose.center - center;
+        pose.center = Point(side*.5,side*.5) + (orbit ? rotate(offset, spin) : offset);
+    }
     return out;
 }
 

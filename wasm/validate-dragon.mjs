@@ -105,21 +105,55 @@ try {
       await page.waitForFunction(() => window.floraModule._flora_state(1) === 1);
       assert.equal(await page.locator('#flora-dragon').count(), 0, 'A click must stay in the applet');
       const frame = await flower.boundingBox();
-      await page.mouse.move(frame.x + 370, frame.y + 170);
-      await page.mouse.down();
-      await page.locator('#flora-dragon').waitFor();
-      await page.mouse.up();
-      assert.deepEqual(await paragraph.boundingBox(), box, 'No reflow during the takeover');
-      await page.waitForFunction(() => {
-        const overlay = document.querySelector('#flora-dragon');
-        const bounds = document.querySelector('#canvas').getBoundingClientRect();
-        const y = Math.ceil(bounds.bottom / 2);
-        const image = overlay.getContext('2d').getImageData(0, y, overlay.width, overlay.height - y);
-        return image.data.some((value, i) => i % 4 === 3 && value === 255);
+      const cx = frame.x + 200, cy = frame.y + 200;
+      await page.evaluate(() => {
+        window.drags = 0;
+        window.addEventListener('dragstart', () => ++window.drags);
+        // Inspect the same zero-delta frame geometry consumed by the renderer.
+        window.studioFrame = () => {
+          const module = window.floraModule;
+          let at = module._flora_dragon_frame(0) / 4;
+          const data = module.HEAP32;
+          const [word, pair, count, fill, pen] = data.subarray(at, at + 5);
+          at += 6;
+          let x = 0, y = 0;
+          const hull = [];
+          for (let i = 0; i < count; i++) {
+            at++;
+            const length = data[at++];
+            x += data[at] / count;
+            y += data[at + 1] / count;
+            for (let j = 0; j < length; j++) hull.push([data[at++],data[at++]]);
+          }
+          return {word, pair, count, fill, pen, x, y, hull};
+        };
       });
-      await page.screenshot({path: path.join(captures, `${engine}-overflow.png`)});
-      await page.locator('.flora-japanese').waitFor();
-      assert.equal(await page.locator('.flora-japanese').getAttribute('lang'), 'ja');
+      const state = () => page.evaluate(() => window.studioFrame());
+      const overlay = page.locator('#flora-dragon');
+      const japaneseLayer = page.locator('.flora-japanese');
+      await page.mouse.move(cx, cy);
+      await page.mouse.down();
+      await overlay.waitFor();
+      await page.mouse.up();
+      await page.waitForTimeout(1200);
+      assert.deepEqual(await paragraph.boundingBox(), box, 'No reflow during the takeover');
+      const small = await state();
+      assert(small.hull.every(([x, y]) => Math.hypot(x, y) < 200));
+      assert(Math.hypot(small.x, small.y) < 1, 'The ring stays on the calendar center');
+      await page.waitForTimeout(400);
+      assert.notDeepEqual((await state()).hull, small.hull, 'The ring keeps rotating');
+      assert(await japaneseLayer.isHidden(), 'A small flower cannot alter the text');
+      await page.keyboard.press('Space');
+      await page.mouse.move(box.x + 6, box.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width - 6, box.y + 10, {steps: 8});
+      assert((await state()).pen > 1);
+      assert(await japaneseLayer.isHidden(), 'Only petal pixels count, never the incision guide');
+      await page.mouse.up();
+      await page.keyboard.press('Space');
+      await page.mouse.move(960, cy);
+      await japaneseLayer.waitFor();
+      assert.equal(await japaneseLayer.getAttribute('lang'), 'ja');
       const [english, japanese] = await readMasks(page);
       assert(japanese.includes(255) && japanese.includes(0), 'The first bite shows both languages');
       assert(japanese.every((alpha, i) => (alpha === 0 || alpha === 255) && english[i] === 255 - alpha));
@@ -136,38 +170,81 @@ try {
       assert.deepEqual(font, ['loaded'], 'The package supplies the Japanese glyphs');
       await page.screenshot({path: path.join(captures, `${engine}-bite.png`)});
 
-      await page.evaluate(() => {
-        const module = window.floraModule;
-        const profile = module._flora_dragon_profile;
-        module._flora_dragon_profile = (...args) => {
-          window.testDragonU = args[2];
-          return profile(...args);
-        };
-      });
-      await page.mouse.move(frame.x + 200, frame.y + 200);
-      await page.mouse.wheel(0, 200);
-      await page.waitForFunction(() => window.testDragonU > 1.48);
+      // Freeze a remote edge to cut the same contour regardless of wall-clock rotation.
+      await page.waitForFunction(() => window.studioFrame().hull.some(([x, y]) =>
+        x > 250 && x < 640 && Math.abs(y) < 300));
+      await page.keyboard.press('Space');
+      const large = await state();
+      assert(Math.hypot(large.x, large.y) < 1, 'Overflow retains the same pivot');
+      const edge = large.hull.find(([x, y]) => x > 230 && x < 640 && Math.abs(y) < 320);
+      assert(edge);
+      await page.screenshot({path: path.join(captures, `${engine}-overflow.png`)});
+      // Sweep a closed square around the chosen vertex, entirely outside the black canvas.
+      const x = cx + edge[0], y = cy + edge[1];
+      await page.mouse.move(x - 20, y - 20);
       await page.mouse.down();
-      await page.mouse.move(820, 180, {steps: 12});
-      await page.waitForFunction(() => {
-        const overlay = document.querySelector('#flora-dragon');
-        const image = overlay.getContext('2d').getImageData(355, 10, 55, 120);
-        return image.data.some((value, i) => i % 4 === 3 && value === 255);
-      });
+      for (const [dx, dy] of [[20,-20],[20,20],[-20,20],[-20,-20]]) {
+        await page.mouse.move(x + dx, y + dy, {steps: 3});
+      }
+      const cut = await state();
+      assert(cut.word && cut.pen > 1, 'An incision outside the frame edits the live contour');
+      await page.keyboard.press('Space');
+      await page.waitForFunction(() => window.studioFrame().fill === 0);
+      await page.screenshot({path: path.join(captures, `${engine}-cut.png`)});
+      await page.waitForFunction(() => window.studioFrame().fill === 255);
+      assert.equal((await state()).word, cut.word, 'Holding refills the same inherited petal');
+      await page.screenshot({path: path.join(captures, `${engine}-refill.png`)});
+      await page.mouse.wheel(0, -100);
+      await page.waitForFunction(before => window.studioFrame().word !== before, cut.word);
+      await page.mouse.wheel(0, 100);
+      await page.waitForFunction(before => window.studioFrame().word === before, cut.word);
       await page.mouse.up();
+      await page.keyboard.down('Shift');
+      await page.mouse.wheel(0, -200);
+      await page.keyboard.up('Shift');
+      await page.waitForFunction(() => window.studioFrame().count === 15);
+      await page.mouse.click(cx, cy, {button: 'right'});
+      await page.waitForFunction(() => window.studioFrame().fill === 0);
+      await page.mouse.click(cx, cy, {button: 'right'});
+      await page.waitForFunction(() => window.studioFrame().fill === 255);
+      await page.mouse.move(cx, cy);
+      await page.mouse.down({button: 'right'});
+      await page.mouse.move(750, cy + 180, {steps: 10});
+      await page.mouse.up({button: 'right'});
+      const pulled = await state();
+      assert.equal(pulled.pair, 0);
+      assert(Math.hypot(pulled.x, pulled.y) < 1, 'Pulling the ring keeps its pivot');
+      await page.mouse.click(cx, cy);
+      assert.equal((await state()).pair, 1);
+      assert.equal(await page.evaluate(() => window.floraModule._flora_state(1)), 1, 'No hidden SDL click');
+      assert.equal(await page.evaluate(() => window.drags), 0);
+      assert.equal(await page.evaluate(() => String(getSelection())), '');
       await page.setViewportSize({width: 640, height: 680});
       await page.evaluate(() => document.querySelector('#flora-description').scrollIntoView());
       assert((await readMasks(page))[1].includes(255), 'Masks persist after scrolling and resizing');
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('#flora-dragon').count(), 0);
       assert.equal(await paragraph.textContent(), originalText);
+      await flower.scrollIntoViewIfNeeded();
+      const reset = await flower.boundingBox();
+      await page.mouse.move(reset.x + 380, reset.y + 210);
+      await page.mouse.down();
+      await page.mouse.move(reset.x + 195, reset.y + 200, {steps: 12});
+      await page.mouse.up();
+      await overlay.waitFor();
+      assert((await state()).word, 'The first drag on the original flower can already incise');
+      await page.waitForFunction(() => window.studioFrame().fill === 0);
+      await page.keyboard.press('r');
+      assert.equal((await state()).word, 0);
+      assert.equal((await state()).fill, 255);
+      await page.keyboard.press('Escape');
       await flower.focus();
       await page.keyboard.press('Enter');
       await page.locator('#flora-dragon').waitFor();
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('#flora-dragon').count(), 0);
       assert.deepEqual(errors, []);
-      console.log(`${engine}: identical opening, overflow, complementary 1-bit masks, wheel, drag and reset`);
+      console.log(`${engine}: identical opening, anchored rotation, contact masks, outside cut, held refill, wheel, pull and reset`);
 
       if (engine === 'chromium') {
         const mobile = await browser.newContext({viewport: {width: 390, height: 760},
@@ -177,7 +254,7 @@ try {
         const box = await touch.locator('#canvas').boundingBox();
         const session = await mobile.newCDPSession(touch);
         await session.send('Input.dispatchTouchEvent', {
-          type: 'touchStart', touchPoints: [{x: box.x + 160, y: box.y + 160}],
+          type: 'touchStart', touchPoints: [{x: box.x + 385, y: box.y + 375}],
         });
         await touch.locator('#flora-dragon').waitFor();
         await session.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});

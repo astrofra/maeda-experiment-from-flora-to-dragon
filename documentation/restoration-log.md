@@ -1017,3 +1017,30 @@ project root. All 47 files matched across runs. Chrome and Firefox fetched
 32 resources under the project URL path on a local HTTP server. The downloaded
 bytes matched the manifest through the first Japanese text reveal. The ZIP
 tests also passed, including the Chromium touch simulation.
+
+## 2026-12-16 — Bring the live instrument onto the page
+
+The user wanted the native incision and refill gestures across the whole
+page, a flower rotating around the original calendar center, and incidental
+contact with the text. The previous browser version gave the paragraph a
+sequence of targets and moved the whole drawing toward them. The user also
+reported an unwanted bitmap drag starting inside the calendar.
+
+The browser now drives the same C++ Studio as Flora Live. An initial drag
+can already cut the calendar petal, while a stationary hold starts from the
+pointer's position. Moving away from the center can extend the drawing.
+The positions of the petal roots rotate along with their angles. The pointer
+field uses the page dimensions, while the actual pen can travel outside the
+native 960-pixel square. Pointer capture and drag suppression keep the stroke
+active across the original frame. The HTML remains in place under a
+transparent canvas. The text mask accumulates only the current petal
+pixels coinciding with the paragraph, before the guide and echoes are drawn.
+
+The [browser tests](../wasm/validate-dragon.mjs) passed in Chrome and Firefox.
+They cover a compact rotating flower, a cut guide crossing unmarked text,
+contact during expansion, a cut wholly outside the original square, held
+refill, wheel reversal, copy count, secondary gestures, reset and the first
+drag from the calendar. A touch hold also passed in Chromium emulation.
+The solid fill was separately checked on nested contours, open gaps and a
+ring extending beyond the viewport. The restored calendar still matched
+18 reference frames in each browser. All five native CTest checks passed.

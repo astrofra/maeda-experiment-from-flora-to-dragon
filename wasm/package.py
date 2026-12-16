@@ -50,7 +50,8 @@ def adapted_html(dragon=False):
         html = html.replace('</HEAD>', '<link rel="stylesheet" href="dragon.css">\n</HEAD>')
         html = html.replace('</BODY>', '<script type="module" src="dragon.js"></script>\n</BODY>')
         html = html.replace('click or tap to change petals.">', 'click or tap to change petals. '
-                            'Hold or press Enter to let it escape. Press Escape to return.">')
+                            'Drag to cut, hold to fill, right-drag to unfold. '
+                            'Press Enter to explore the page or Escape to return.">')
     return html.encode('latin-1')
 
 
@@ -85,9 +86,11 @@ def main():
             shutil.copy2(ROOT / 'wasm/web/flora-mincho-OFL.txt', site / 'licenses/Flora-Mincho-OFL.txt')
             with (site / 'UPLOAD.txt').open('a', encoding='utf-8') as notes:
                 notes.write('\nFlora Dragon edition\n\n'
-                            'Hold the flower for about a second, or focus it and press Enter.\n'
-                            'Drag to steer the dragon. Scroll the wheel over the black square to\n'
-                            'vary its shape. Escape restores the flower and English text.\n\n'
+                            'Hold or drag on the flower, or focus it and press Enter. Move anywhere\n'
+                            'to change the shape. Drag across a petal to cut it. Keep holding to\n'
+                            'fill. Right-drag to unfold the ring, or right-click to open or seal it.\n'
+                            'Scroll to explore generations. Shift-scroll changes the petal count.\n'
+                            'Escape restores the calendar and English text.\n\n'
                             'Japanese excerpt: Banana Yoshimoto, ムーンライト・シャドウ (Moonlight Shadow).\n'
                             'Quoted in Yuka Mizuta’s Osaka Kyoiku University thesis, chapter 2.\n'
                             'Source: https://www.osaka-kyoiku.ac.jp/~kokugo/nonami/99soturon/mizuta/mizuta.html\n')

@@ -1,30 +1,47 @@
 # Flora Dragon
 
-The browser opens on the restored Calendar #3 page. An ordinary click changes
-the applet's petal as before. Hold the flower for about a second, or focus the
-canvas and press Enter. The flower swells through the edge of its black square
-and descends onto the description. Drag to steer its mouth. While the dragon
-is active, scroll over the square to vary the extrapolation continuously from
-`u = 1.20` to `u = 1.60`. Escape brings back the English text and the calendar.
+The page opens on the restored Calendar #3. A short click cycles the original
+petals. Hold the button for a moment, start a cut directly on the flower, or
+focus the canvas and press Enter to play across the page. A hold near the
+center starts with a compact flower. Near the right edge the green petals
+begin to separate. Enter starts close to the `u = 1.39` dragon study.
 
-## What makes the bite
+## Play across the page
 
-The C++11 model takes the flower's current controls, color, size and rotation
-at takeoff. It expands toward the red-to-green extrapolation from the
-[dragon study](extrapolation.md), opening at `u = 1.39`. The crossing in each
-petal displaces the next copy. Copies 12 and 13 rotate in opposite directions
-around their own roots, giving the profile its two jaws. The WASM geometry
-uses the restored applet's integer Bézier tessellator.
+| Gesture | Result |
+| --- | --- |
+| Move the pointer freely | Vary the extrapolation horizontally and the curve deformation vertically. Size increases with distance from the center. |
+| Click in the studio | Choose another pair of presets. |
+| Drag across a petal | Reverse the first fragment the cut crosses. Release quickly to keep its outline open. |
+| Keep holding after a cut | Closure begins after 0.8 seconds and the closed petals fill. A stationary hold can also refill a previous cut. |
+| Right-drag | Pull the ring into a chain horizontally and adjust spacing vertically. |
+| Right-click | Toggle closure and fill. |
+| Scroll | Scrub forward and backward through inherited contours. Before the first cut it changes the copy count. |
+| Shift + scroll | Change the number of copies from 3 to 57. |
+| Space | Pause or resume rotation and transitions. |
+| R | Reset the studio and restore the English text. |
+| Escape | Return to the original calendar and English text. |
 
-The browser draws the contours above the page in a transparent canvas with a
-two-CSS-pixel grid. It samples the space between the lips while the mouth is
-open. When they snap shut, the intersected cells in the description become
-Japanese. English and Japanese share one rectangle with complementary binary
-masks. The line breaks and height of the English copy still govern the layout.
-The gaps accumulate on the page even when the dragon moves on. That ties the
-replacement to an opening in the creature's geometry, in the same way that
-the original crossings in the petal had already become a way to move its
-successive copies.
+## When a petal meets the paragraph
+
+The WebAssembly build runs the [Flora Live](flora-live.md) C++ studio. Its
+first frame inherits the running calendar's petal, size, color and rotation.
+The ring and its displaced origins turn together about the center of the
+400 × 400 calendar. While the pointer moves freely, the page edges define
+the limits of the parameter field. During a drag, the pen and the petal
+geometry use the same coordinates relative to the calendar, including beyond
+the native studio's 960 × 960 bounds.
+
+The browser draws the contours above the HTML on a transparent two-pixel
+grid. The original Ctm tessellator subdivides the cubics. The browser uses
+the even-odd rule for intact petals. After an incision, it also fills enclosed
+loops by following gaps between scanlines, including beyond the viewport.
+
+Only a live petal crossing the description can change the text. Its occupied
+cells accumulate in a binary mask before the cut guide and afterimages are
+drawn. English and Japanese share a rectangle with complementary masks. The
+English line breaks still set its height. The paragraph has no influence on
+the motion of the flower, and the page keeps its scroll position.
 
 The Japanese sentence is from Banana Yoshimoto's *Moonlight Shadow*
 (`ムーンライト・シャドウ`). It describes Hitoshi carrying a small bell.
@@ -52,8 +69,9 @@ npm --prefix wasm run test:dragon
 
 The validator extracts both ZIPs under a path containing spaces and accented
 characters, then compares their initial screenshots at a fixed date and
-animation frame. It checks the first overflow, binary masks and persistence
-across bites, scrolling and resizing, wheel input, steering and reset.
+animation frame. It checks rotation about the calendar, overflow, contact-only masks,
+incisions outside the frame, held refill, wheel input, secondary gestures,
+scrolling, resizing and reset.
 Reference stills are in `wasm/build-dragon/validation/`.
 
 ## GitHub Pages

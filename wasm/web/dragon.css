@@ -4,6 +4,18 @@
   font-display: swap;
 }
 
+#canvas, #flora-dragon, .flora-live, .flora-live * {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.flora-live {
+  touch-action: none;
+  cursor: crosshair;
+}
+
 #flora-dragon {
   position: fixed;
   inset: 0 auto auto 0;

@@ -4,45 +4,81 @@ const pixel = 2;
 const holdTime = 680;
 const quote = '等はいつも小さな鈴をパス入れにつけて、肌身離さず持ち歩いていた。';
 const credit = '吉本ばなな『ムーンライト・シャドウ』';
-const bitePeriod = 1.36;
-// Cross each printed line in a different direction, starting a little in from the margin.
-const route = [
-  [.23, .19], [.48, .30], [.73, .20], [.92, .36],
-  [.80, .72], [.56, .61], [.32, .76], [.09, .66],
-  [.07, .27], [.31, .49], [.61, .45], [.92, .67],
-  [.75, .88], [.48, .86], [.22, .89], [.07, .88],
-];
 let press, holdTimer, flight;
+flower.draggable = false;
 
-const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
-function ease(value) {
-  const t = clamp(value, 0, 1);
-  return t * t * (3 - 2 * t);
+// A refilled incision can wind back inside itself. Link the empty spans
+// between successive rows so only gaps connected to the outside stay open.
+function enclosedSpans() {
+  const outside = {neighbors: [], open: true};
+  const gaps = [];
+  let previous = [];
+  function row(crossings, y) {
+    const current = [];
+    for (let i = 0; i <= crossings.length; i += 2) {
+      const left = i === 0 ? -Infinity : Math.ceil(crossings[i - 1]);
+      const right = i === crossings.length ? Infinity : Math.ceil(crossings[i]);
+      if (left >= right) continue;
+      const border = i === 0 || i === crossings.length;
+      const region = border ? outside : {neighbors: [], left, right, y, open: false};
+      if (!border) gaps.push(region);
+      for (const prior of previous) {
+        if (prior.right <= left || prior.left >= right || prior.region === region) continue;
+        prior.region.neighbors.push(region);
+        region.neighbors.push(prior.region);
+      }
+      current.push({left, right, region});
+    }
+    previous = current;
+  }
+  function fill(span) {
+    const stack = [outside];
+    while (stack.length) {
+      for (const neighbor of stack.pop().neighbors) {
+        if (neighbor.open) continue;
+        neighbor.open = true;
+        stack.push(neighbor);
+      }
+    }
+    for (const gap of gaps) {
+      if (!gap.open) span(gap.y, gap.left, gap.right);
+    }
+  }
+  return {row, fill};
 }
 
-// Even-odd fill on cell centers, for both the folded petals and the bite.
-function rasterize(vertices, width, height, paintSpan) {
+function rasterize(vertices, width, height, solid, paintSpan) {
   const crossings = [];
-  let top = height, bottom = 0;
+  let top = Infinity, bottom = -Infinity;
   for (let i = 1; i < vertices.length; i += 2) {
     top = Math.min(top, vertices[i]);
     bottom = Math.max(bottom, vertices[i]);
   }
-  for (let y = Math.max(0, Math.ceil(top - .5)); y < Math.min(height, Math.ceil(bottom - .5)); y++) {
-    const scan = y + .5;
+  if (top >= height || bottom < 0) return;
+  function span(y, left, right) {
+    if (y < 0 || y >= height) return;
+    const from = Math.max(0, Math.ceil(left));
+    const to = Math.min(width, Math.ceil(right));
+    if (from < to) paintSpan(y * width + from, y * width + to);
+  }
+  // Resolve connectivity on the entire outline, including offscreen gaps.
+  const holes = solid ? enclosedSpans() : null;
+  const start = solid ? top - 1 : Math.max(0, top);
+  const end = solid ? bottom + 1 : Math.min(height, bottom);
+  for (let y = start; y < end; y++) {
     crossings.length = 0;
     for (let i = 0, j = vertices.length - 2; i < vertices.length; j = i, i += 2) {
       const a = vertices[j + 1], b = vertices[i + 1];
-      if ((a <= scan) === (b <= scan)) continue;
-      crossings.push(vertices[j] + (scan - a) * (vertices[i] - vertices[j]) / (b - a));
+      if ((a <= y) === (b <= y)) continue;
+      crossings.push(vertices[j] + (y - a) * (vertices[i] - vertices[j]) / (b - a));
     }
     crossings.sort((a, b) => a - b);
+    if (holes) holes.row(crossings, y);
     for (let i = 1; i < crossings.length; i += 2) {
-      const from = Math.max(0, Math.ceil(crossings[i - 1] - .5));
-      const to = Math.min(width, Math.ceil(crossings[i] - .5));
-      if (from < to) paintSpan(y * width + from, y * width + to);
+      span(y, crossings[i - 1], crossings[i]);
     }
   }
+  if (holes) holes.fill(span);
 }
 
 class TextMask {
@@ -52,7 +88,7 @@ class TextMask {
     this.width = 0;
     this.height = 0;
     this.cells = new Uint8Array();
-    this.bites = 0;
+    this.covered = 0;
     this.originalText = description.firstChild;
     this.english = document.createElement('span');
     this.japanese = document.createElement('span');
@@ -72,7 +108,7 @@ class TextMask {
     const width = Math.ceil(rect.width / pixel), height = Math.ceil(rect.height / pixel);
     if (width === this.width && height === this.height) return;
     const cells = new Uint8Array(width * height);
-    if (this.bites) {
+    if (this.covered) {
       for (let y = 0; y < height; y++) {
         const row = Math.floor(y / height * this.height) * this.width;
         for (let x = 0; x < width; x++) {
@@ -81,23 +117,32 @@ class TextMask {
       }
     }
     this.cells = cells;
+    this.covered = cells.reduce((sum, bit) => sum + bit, 0);
     this.width = this.image.width = width;
     this.height = this.image.height = height;
-    if (this.bites) this.paint();
+    if (this.covered) this.paint();
   }
 
-  bite(mouth, rect) {
-    const polygon = mouth.map((value, i) => (value - (i % 2 ? rect.top : rect.left)) / pixel);
-    let changed = false;
-    rasterize(polygon, this.width, this.height, (from, to) => {
-      for (let i = from; i < to; i++) {
-        if (this.cells[i]) continue;
-        this.cells[i] = 1;
-        changed = true;
+  contact(pixels, width, height) {
+    const rect = description.getBoundingClientRect();
+    this.resize(rect);
+    if (this.covered === this.cells.length) return;
+    const left = Math.round(rect.left / pixel), top = Math.round(rect.top / pixel);
+    const previous = this.covered;
+    const endX = Math.min(this.width, width - left);
+    const endY = Math.min(this.height, height - top);
+    // Only the live petals have been drawn at this point. Neither the cut
+    // guide nor a fading afterimage can write into the paragraph.
+    for (let y = Math.max(0, -top); y < endY; y++) {
+      const row = (y + top) * width + left;
+      for (let x = Math.max(0, -left); x < endX; x++) {
+        const index = y * this.width + x;
+        if (this.cells[index] || !pixels[row + x]) continue;
+        this.cells[index] = 1;
+        ++this.covered;
       }
-    });
-    if (changed) {
-      ++this.bites;
+    }
+    if (this.covered !== previous) {
       this.paint();
       this.japanese.hidden = false;
     }
@@ -114,12 +159,6 @@ class TextMask {
     }
   }
 
-  nextFragment() {
-    const index = this.cells.indexOf(0);
-    if (index < 0) return null;
-    return [((index % this.width) + .5) / this.width, (Math.floor(index / this.width) + .5) / this.height];
-  }
-
   reset() {
     this.english.replaceWith(this.originalText);
     this.japanese.remove();
@@ -127,102 +166,48 @@ class TextMask {
   }
 }
 
-function cancelPress() {
-  clearTimeout(holdTimer);
-  press = undefined;
+// Coordinates in the WASM frame are relative to the center of the calendar.
+// Only the field for free movement is normalized to the whole page. A cut
+// always uses the same physical coordinates as the displayed polygon.
+function pivot() {
+  const box = flower.getBoundingClientRect();
+  return {x: box.left + box.width / 2, y: box.top + box.height / 2};
 }
 
-function escapeFrame() {
-  if (flight || flower.dataset.state !== 'ready') return;
-  const overlay = document.createElement('canvas');
-  overlay.id = 'flora-dragon';
-  overlay.setAttribute('aria-hidden', 'true');
-  document.body.append(overlay);
-  const rect = flower.getBoundingClientRect();
-  flight = {
-    overlay, context: overlay.getContext('2d'), mask: new TextMask(), module: window.floraModule,
-    elapsed: 0, last: performance.now(), phase: 0, u: 1.39, targetU: 1.39, angle: 0,
-    x: rect.left + rect.width / 2 + scrollX, y: rect.top + rect.height / 2 + scrollY,
-    turn: -1, courseTurn: -1,
-  };
-  flight.module._flora_dragon_enter(1);
-  flight.animation = requestAnimationFrame(draw);
+function fieldPosition(x, y, center) {
+  // Keep the seam within reach of the frame on wide displays, with the
+  // extreme settings at the actual edges of the page.
+  function axis(value, origin, extent) {
+    const radius = Math.max(1, value < 0 ? origin : extent - origin);
+    return 480 * value / radius * (480 + radius) / (480 + Math.abs(value));
+  }
+  const page = document.scrollingElement;
+  return [axis(x - center.x, center.x + scrollX, page.scrollWidth),
+          axis(y - center.y, center.y + scrollY, page.scrollHeight)];
 }
 
-function land() {
-  cancelPress();
-  if (!flight) return;
-  cancelAnimationFrame(flight.animation);
-  flight.module._flora_dragon_enter(0);
-  flight.overlay.remove();
-  flight.mask.reset();
-  flight = undefined;
+function line(vertices, width, height, pixels, color, behind = false) {
+  for (let i = 2; i < vertices.length; i += 2) {
+    const x = vertices[i - 2], y = vertices[i - 1];
+    const dx = vertices[i] - x, dy = vertices[i + 1] - y;
+    const steps = Math.max(1, Math.abs(dx), Math.abs(dy));
+    for (let j = 0; j <= steps; j++) {
+      const px = Math.round(x + j * dx / steps), py = Math.round(y + j * dy / steps);
+      if (px < 0 || py < 0 || px >= width || py >= height) continue;
+      const index = py * width + px;
+      if (!behind || !pixels[index]) pixels[index] = color;
+    }
+  }
 }
 
 function draw(now) {
   const scene = flight;
   const {overlay, context, module, mask} = scene;
-  const dt = clamp((now - scene.last) / 1000, 0, .05);
+  const dt = scene.paused ? 0 : Math.min(.05, Math.max(0, (now - scene.last) / 1000));
   scene.last = now;
-  scene.elapsed += dt;
-  const elapsed = scene.elapsed;
-  const growth = ease(elapsed / 1.36);
-  const rect = description.getBoundingClientRect();
-  mask.resize(rect);
-  if (!scene.looked && elapsed > 1.65 && !scene.steer) {
-    scene.looked = true;
-    if (rect.bottom > document.documentElement.clientHeight - 12) {
-      description.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'smooth'});
-    }
-  }
-
-  const step = Math.max(0, (elapsed - 1.78) / bitePeriod);
-  const turn = Math.floor(step), phase = step - turn;
-  const opening = ease((phase - .10) / .34) * (1 - ease((phase - .57) / .19));
-  const jaw = -8 + 34 * opening;
-  scene.u += (scene.targetU - scene.u) * (1 - Math.exp(-8 * dt));
-  const address = module._flora_dragon_profile(elapsed, growth, scene.u, jaw) / 4;
-  const data = module.HEAP32.subarray(address, address + module._flora_dragon_profile_size());
-
-  if (scene.courseTurn !== turn) {
-    scene.courseTurn = turn;
-    scene.previousTarget = scene.target || route[0];
-    scene.target = route[turn] || mask.nextFragment() || route[turn % route.length];
-  }
-  const [col, row] = scene.target;
-  const previous = scene.previousTarget;
-  const stepAlong = turn === 0 ? 1 : ease(phase / .30);
-  const courseX = previous[0] + (col - previous[0]) * stepAlong;
-  const courseY = previous[1] + (row - previous[1]) * stepAlong;
-  const pointX = scene.steer ? scene.steer.x : rect.left + scrollX + rect.width * courseX;
-  const pointY = scene.steer ? scene.steer.y : rect.top + scrollY + rect.height * courseY;
-  const angle = scene.steer ? scene.steer.angle : -.28 * (1 - opening) - .10 * Math.sin(turn * 1.7);
-  const angleDiff = Math.atan2(Math.sin(angle - scene.angle), Math.cos(angle - scene.angle));
-  scene.angle += angleDiff * (1 - Math.exp(-6 * dt)) * growth;
-  const c = Math.cos(scene.angle), s = Math.sin(scene.angle);
-  const scale = 1 + .11 * growth * opening;
-  // Follow the midpoint of the two lip tips, rather than the root of the flower.
-  const lipX = -(data[2] + data[6]) / 2, lipY = (data[3] + data[7]) / 2;
-  const reach = 45 * (1 - ease(phase / .35));
-  const wantedX = pointX - scale * (lipX * c - lipY * s) + reach;
-  const wantedY = pointY - scale * (lipX * s + lipY * c);
-  const pursuit = (1 - Math.exp(-8 * dt)) * ease((elapsed - .65) / 1.25);
-  scene.x += (wantedX - scene.x) * pursuit;
-  scene.y += (wantedY - scene.y) * pursuit;
-  const x = scene.x - scrollX, y = scene.y - scrollY;
-
-  function project(start, count, cell) {
-    const vertices = new Float64Array(count * 2);
-    for (let i = 0; i < count; i++) {
-      const px = -scale * data[start + 2 * i], py = scale * data[start + 2 * i + 1];
-      vertices[2 * i] = (x + px * c - py * s) / cell;
-      vertices[2 * i + 1] = (y + px * s + py * c) / cell;
-    }
-    return vertices;
-  }
-
-  const width = Math.ceil(document.documentElement.clientWidth / pixel);
-  const height = Math.ceil(document.documentElement.clientHeight / pixel);
+  const center = pivot();
+  const width = Math.ceil(innerWidth / pixel);
+  const height = Math.ceil(innerHeight / pixel);
   if (!scene.image || overlay.width !== width || overlay.height !== height) {
     overlay.width = width;
     overlay.height = height;
@@ -231,62 +216,166 @@ function draw(now) {
     scene.image = context.createImageData(width, height);
     scene.pixels = new Uint32Array(scene.image.data.buffer);
   }
-  scene.pixels.fill(0);
-  for (let i = 8; i < data.length;) {
-    const count = data[i++], rgb = data[i++];
-    const rgba = 0xff000000 | ((rgb & 255) << 16) | (rgb & 65280) | (rgb >>> 16);
-    rasterize(project(i, count, pixel), width, height, (from, to) => scene.pixels.fill(rgba, from, to));
-    i += count * 2;
+
+  const address = module._flora_dragon_frame(dt) / 4;
+  const data = module.HEAP32;
+  // Header followed by live petals, the pen and the studio's echoes.
+  const inherited = data[address] !== 0;
+  const copies = data[address + 2], fill = data[address + 3];
+  const strokeLength = data[address + 4], echoCount = data[address + 5];
+  let at = address + 6;
+  function vertices(count) {
+    const points = new Int32Array(2 * count);
+    for (let i = 0; i < points.length; i += 2) {
+      points[i] = Math.floor((center.x + data[at++]) / pixel);
+      points[i + 1] = Math.floor((center.y + data[at++]) / pixel);
+    }
+    return points;
+  }
+
+  const pixels = scene.pixels;
+  function petals(count, opacity, interior, behind = false) {
+    for (let i = 0; i < count; i++) {
+      const rgb = data[at++];
+      const color = ((rgb & 255) << 16) | (rgb & 65280) | (rgb >>> 16);
+      const points = vertices(data[at++]);
+      if (interior) {
+        const ink = (interior << 24) | color;
+        rasterize(points, width, height, inherited, (from, to) => pixels.fill(ink, from, to));
+      }
+      line(points, width, height, pixels, (opacity << 24) | color, behind);
+    }
+  }
+
+  pixels.fill(0);
+  petals(copies, 255, fill);
+  mask.contact(pixels, width, height);
+  if (strokeLength > 1) line(vertices(strokeLength), width, height, pixels, 0xce598cff);
+  else at += 2 * strokeLength;
+
+  for (let i = 0; i < echoCount; i++) {
+    const opacity = data[at++], count = data[at++];
+    petals(count, opacity, 0, true);
   }
   context.putImageData(scene.image, 0, 0);
-
-  if (phase >= .45 && phase <= .59) {
-    const mouth = project(0, 4, 1);
-    // Keep the open mouth in page coordinates as the jaws close and the page scrolls.
-    scene.imprint = mouth.map((value, i) => value + (i % 2 ? scrollY : scrollX));
-  }
-  if (phase >= .75 && scene.turn !== turn && scene.imprint) {
-    const mouth = scene.imprint.map((value, i) => value - (i % 2 ? scrollY : scrollX));
-    mask.bite(mouth, rect);
-    scene.turn = turn;
-    scene.imprint = undefined;
-  }
   scene.animation = requestAnimationFrame(draw);
 }
 
-window.addEventListener('pointerdown', event => {
-  if (!event.isPrimary || event.button !== 0 || (!flight && event.target !== flower)) return;
-  if (event.target.closest('a')) return;
-  press = {id: event.pointerId, x: event.pageX, y: event.pageY};
-  if (!flight) holdTimer = setTimeout(escapeFrame, holdTime);
-});
-window.addEventListener('pointermove', event => {
-  if (press?.id !== event.pointerId) return;
-  if (Math.hypot(event.pageX - press.x, event.pageY - press.y) < 8) return;
-  if (!flight) return;
-  const angle = Math.atan2(flight.y - event.pageY, flight.x - event.pageX);
-  flight.steer = {x: event.pageX, y: event.pageY, angle};
-});
-for (const name of ['pointerup', 'pointercancel']) {
-  window.addEventListener(name, event => {
-    if (press?.id !== event.pointerId) return;
-    cancelPress();
-    if (flight) flight.steer = undefined;
-  });
+function activate() {
+  if (flight || flower.dataset.state !== 'ready') return;
+  const overlay = document.createElement('canvas');
+  overlay.id = 'flora-dragon';
+  overlay.setAttribute('aria-hidden', 'true');
+  overlay.draggable = false;
+  document.body.append(overlay);
+  document.documentElement.classList.add('flora-live');
+  flight = {
+    overlay, context: overlay.getContext('2d'), mask: new TextMask(), module: window.floraModule,
+    last: performance.now(), paused: false,
+  };
+  const center = pivot();
+  // Keyboard entry starts at the green seam, near u = 1.39.
+  const start = press ? fieldPosition(press.x, press.y, center) : [220, 0];
+  flight.module._flora_dragon_enter(1, ...start);
+  draw(flight.last);
 }
-window.addEventListener('blur', () => {
-  cancelPress();
-  if (flight) flight.steer = undefined;
+
+function endPress(event) {
+  if (!press || (event && press.id !== event.pointerId)) return;
+  const gesture = press;
+  press = undefined;
+  clearTimeout(holdTimer);
+  if (flight && gesture.started) {
+    if (event?.type === 'pointerup') {
+      const center = pivot();
+      flight.module._flora_dragon_release(event.clientX - center.x, event.clientY - center.y, gesture.secondary);
+    } else flight.module._flora_dragon_cancel();
+  }
+  if (flower.hasPointerCapture(gesture.id)) flower.releasePointerCapture(gesture.id);
+}
+
+function land() {
+  endPress();
+  if (!flight) return;
+  cancelAnimationFrame(flight.animation);
+  flight.module._flora_dragon_enter(0, 0, 0);
+  flight.overlay.remove();
+  flight.mask.reset();
+  document.documentElement.classList.remove('flora-live');
+  flight = undefined;
+}
+
+function beginGesture() {
+  activate();
+  const center = pivot();
+  flight.module._flora_dragon_press(press.x - center.x, press.y - center.y, press.secondary);
+  press.started = true;
+}
+
+window.addEventListener('pointerdown', event => {
+  if (press || !event.isPrimary || (event.button !== 0 && event.button !== 2)) return;
+  if (flower.dataset.state !== 'ready' || (!flight && event.target !== flower) || event.target.closest('a')) return;
+  const secondary = event.button === 2 || event.ctrlKey;
+  press = {id: event.pointerId, x: event.clientX, y: event.clientY, secondary, started: false};
+  flower.setPointerCapture(event.pointerId);
+  if (flight || secondary) {
+    event.preventDefault();
+    beginGesture();
+  } else {
+    // A quick click still goes to SDL. The first drag can already cut the
+    // calendar, and a stationary hold enters the studio without a pair change.
+    holdTimer = setTimeout(activate, holdTime);
+  }
+}, true);
+
+window.addEventListener('pointermove', event => {
+  if (!event.isPrimary || (!flight && !press)) return;
+  if (press && press.id !== event.pointerId) return;
+  if (press && !press.started) {
+    if (Math.hypot(event.clientX - press.x, event.clientY - press.y) < 4) return;
+    clearTimeout(holdTimer);
+    beginGesture();
+  }
+  const center = pivot();
+  if (press) flight.module._flora_dragon_move(event.clientX - center.x, event.clientY - center.y);
+  else flight.module._flora_dragon_move(...fieldPosition(event.clientX, event.clientY, center));
+}, true);
+
+for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  window.addEventListener(name, endPress, true);
+}
+window.addEventListener('blur', () => endPress());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) endPress();
 });
-flower.addEventListener('keydown', event => {
-  if (event.key === 'Enter' && !event.repeat) escapeFrame();
-});
+for (const name of ['dragstart', 'selectstart', 'contextmenu']) {
+  window.addEventListener(name, event => {
+    if (event.target === flower || press || (flight && !event.target.closest?.('a'))) event.preventDefault();
+  }, true);
+}
+
 window.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && (flight || press)) land();
-});
-flower.addEventListener('wheel', event => {
-  if (!flight || event.ctrlKey) return;
+  if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.key === 'Enter' && event.target === flower) activate();
+  if (event.key === 'Escape') land();
+  if (!flight) return;
+  if (event.code === 'Space') {
+    event.preventDefault();
+    flight.paused = !flight.paused;
+  }
+  if (event.key.toLowerCase() === 'r') {
+    endPress();
+    flight.module._flora_dragon_reset();
+    flight.mask.reset();
+    flight.mask = new TextMask();
+    flight.paused = false;
+  }
+}, true);
+
+window.addEventListener('wheel', event => {
+  if (!flight || event.ctrlKey || event.metaKey || event.altKey) return;
   event.preventDefault();
-  const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1);
-  flight.targetU = clamp(flight.targetU + delta * .0007, 1.20, 1.60);
-}, {passive: false});
+  const delta = event.shiftKey && event.deltaY === 0 ? event.deltaX : event.deltaY;
+  const step = event.deltaMode === 1 ? 3 : event.deltaMode === 2 ? 1 : 100;
+  flight.module._flora_dragon_wheel(-delta / step, event.shiftKey);
+}, {capture: true, passive: false});

@@ -49,6 +49,11 @@ struct Application {
     void events() {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
+#ifdef FLORA_DRAGON
+            // The page owns the gesture until Escape returns to the calendar.
+            if (calendar().npetals == 1 && event.type >= SDL_MOUSEMOTION && event.type <= SDL_MOUSEWHEEL)
+                continue;
+#endif
             switch (event.type) {
             case SDL_MOUSEMOTION:
                 artwork.handleEvent({event.motion.state ? 506 : 503, event.motion.x, event.motion.y}); break;
@@ -104,10 +109,12 @@ bool visibilityChanged(int, const EmscriptenVisibilityChangeEvent* event, void* 
 // --test disables automatic frames; it is used only by the browser validator.
 extern "C" {
 #ifdef FLORA_DRAGON
-EMSCRIPTEN_KEEPALIVE void flora_dragon_enter(int active) {
+EMSCRIPTEN_KEEPALIVE void flora_dragon_enter(int active, double x, double y) {
     if (!application) return;
     auto& panel = application->calendar();
-    if (active) dragon::capture(panel);
+    if (active) dragon::enter(panel, x, y);
+    else dragon::leave();
+    panel.mbutton = false;
     panel.npetals = active ? 1 : 14;
     if (application->manual) application->draw();
 }

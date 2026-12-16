@@ -26,14 +26,6 @@ struct Cubic {
 };
 typedef std::array<Cubic,fragmentCount> Contour;
 
-struct ProfilePetal {
-    std::array<Cubic,4> curves;
-    double seam;
-};
-
-ProfilePetal profilePetal(const cal2panel& reference, const std::array<double,8>& seed,
-                          double u, double growth);
-
 struct Pose {
     Point center;
     double angle, scale;
@@ -56,7 +48,13 @@ struct Echo {
 
 class Studio {
     const cal2panel& reference;
-    Point field, cursor, start, previous;
+    // The calendar starts with its current flower and rotates the whole
+    // arrangement around the clock, even when the copies form a chain.
+    bool orbit = false;
+    std::array<double,8> initialPetal = {};
+    host::Color initialColor;
+    double initialScale = 0;
+    Point field, targetField, cursor, start, previous;
     double seconds = 0, spin = 0, refillAt = 0;
     double relay = 0.76, opening = 0, beforeRelay = 0, beforeOpening = 0;
     double closed = 1, sealTarget = 1;
@@ -73,6 +71,7 @@ class Studio {
     int firstCrossing(Point from, Point to) const;
 public:
     explicit Studio(const cal2panel& reference) : reference(reference) { reset(); }
+    void enterFromCalendar(Point position);
     void reset();
     void advance(double dt);
     void move(Point p);

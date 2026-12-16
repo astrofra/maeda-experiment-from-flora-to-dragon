@@ -1193,3 +1193,8 @@ reflow, link focus, reset, rotation and incision. Chrome also passed touch
 entry. In a separate pointer sweep the note went from 10.2% to 98.3%
 coverage. The captures are `fine-trace-{partial,memory}.png` under
 `wasm/build-dragon/validation/`.
+
+Rebuilt `docs/` from `db174d1` with `./publish-wasm.sh` and verified all
+44 manifest entries. Chrome and Firefox each loaded 32 matching resources
+from the local project URL. The 480-pixel calendar, incision, held refill,
+three traces, link and Escape all passed in the packaged site.

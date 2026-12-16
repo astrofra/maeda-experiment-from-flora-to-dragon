@@ -27,8 +27,15 @@
   image-rendering: pixelated;
 }
 
-.flora-live #flora-description, .flora-live #flora-instructions {
+.flora-live .flora-trace-area {
   position: relative;
+}
+
+/* Keep the original-page link discoverable under the accumulated trace. */
+.flora-live #flora-restoration a:is(:hover, :focus-visible) {
+  position: relative;
+  z-index: 2;
+  background: white;
 }
 
 .flora-trace {

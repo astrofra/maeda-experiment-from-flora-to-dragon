@@ -120,7 +120,8 @@ def main():
             source_files.update(path for path in (ROOT / folder).glob(pattern) if path.is_file())
         source_files.update(ROOT / 'wasm/web' / filename for filename in web_files)
         if dragon:
-            source_files.update([ROOT / 'wasm/src/dragon.hpp', ROOT / 'native-cpp-faithful/src/live/model.hpp'])
+            source_files.update([ROOT / 'wasm/src/dragon.hpp', ROOT / 'wasm/src/silhouette.hpp',
+                                 ROOT / 'native-cpp-faithful/src/live/model.hpp'])
         build = dict(emscripten=subprocess.check_output(['emcc', '--version'], text=True).splitlines()[0],
                      language='C++11', sdl='2.32.8', stb='2.30', logical_size=[400, 400],
                      artwork_source='native-cpp-faithful',

@@ -37,10 +37,18 @@ the limits of the parameter field. During a drag, the pen and the petal
 geometry use the same coordinates relative to the calendar, including beyond
 the native studio's 960 × 960 bounds.
 
-The browser draws the contours above the HTML on a transparent two-pixel
-grid. The original Ctm tessellator subdivides the cubics. The browser uses
-the even-odd rule for intact petals. After an incision, it also fills enclosed
-loops by following gaps between scanlines, including beyond the viewport.
+The original calendar uses its recovered Ctm tessellator. In the studio,
+the [geometry code](../wasm/src/silhouette.hpp) samples each cubic before
+rotation. Every copy uses the same vertices in the same drawing order.
+Intact petals keep their even-odd fill. For a sealed incision, the studio
+splits crossing segments and follows the outer boundary of the petal.
+This fills enclosed loops while keeping even narrow openings connected
+to the outside. Rotating a petal cannot change which loops are enclosed.
+
+The [WebAssembly adapter](../wasm/src/dragon.cpp) projects the stroke and
+fill with eight fractional bits per coordinate. The browser samples both
+on the final two-pixel grid. The stroke stays sharp and the geometry can
+move in smaller increments before a pixel changes.
 
 Only the visible outlines of live petals mark the description and
 instructions. The [renderer](../wasm/web/dragon.js) records the exact
@@ -106,6 +114,18 @@ binary pixels, ring wrap, idle retention,
 incisions outside the frame, held refill, wheel input, secondary gestures,
 scrolling, resizing and reset.
 Reference stills are in `wasm/build-dragon/validation/`.
+
+The rotation test compares the colour order and filled area of all 13
+copies over 90 consecutive frames at 60 Hz. It covers an intact flower
+outside the calendar and a refilled incision that used to flicker.
+To check the boundary calculation independently, run these commands
+after the Dragon build.
+
+```sh
+c++ -std=c++11 -Inative-cpp-faithful/src -Inative-sdl2/src \
+  wasm/validate-silhouette.cpp -o wasm/build-dragon/validate-silhouette
+wasm/build-dragon/validate-silhouette
+```
 
 ## GitHub Pages
 

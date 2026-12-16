@@ -56,8 +56,9 @@ async function verifyOutlines(page) {
     const rect = flower.getBoundingClientRect();
     const scale = rect.width / flower.width;
     const cx = rect.x + rect.width / 2, cy = rect.y + rect.height / 2;
-    const square = (w, y, h) => [0x00ff00, 5, -w,y, w,y, w,y+h, -w,y+h, -w,y];
-    const frame = [0, 0, 2, 255, 0, 0, ...square(20, 230, 40), ...square(80, 190, 210)];
+    const square = (w, y, h) => [0x00ff00, 5,
+      ...[-w,y, w,y, w,y+h, -w,y+h, -w,y].map(v => v * 256)];
+    const frame = [0, 0, 2, 255, 0, 0, 0, ...square(20, 230, 40), ...square(80, 190, 210)];
     const heap = new Int32Array(frame.length + 16);
     heap.set(frame);
     const original = window.floraModule;
@@ -92,6 +93,59 @@ async function verifyOutlines(page) {
       window.floraModule = original;
     }
   });
+}
+
+// A narrow loop on this particular cut used to alternate between solid
+// and hollow as it rotated. Measure each copy before clipping or overlap.
+async function verifyRotation(page) {
+  const result = await page.evaluate(async () => {
+    const {rasterize} = await import('./dragon.js');
+    const m = window.floraModule;
+    m._flora_dragon_enter(1, 260, 0);
+    const advance = n => {
+      for (let i = 0; i < n; i++) m._flora_dragon_frame(.05);
+    };
+    function measure(word) {
+      const colors = [], previous = [];
+      let largest = 0;
+      for (let frame = 0; frame < 90; frame++) {
+        const address = m._flora_dragon_frame(1 / 60) / 4;
+        const data = m.HEAP32;
+        const solid = data[address + 6];
+        if (data[address] !== word || data[address + 2] !== 13 || data[address + 3] !== 255 ||
+            Boolean(solid) !== Boolean(word)) throw new Error('Unexpected rotating petal fixture');
+        let at = address + 7;
+        for (let copy = 0; copy < 13; copy++) {
+          const color = data[at++], count = data[at++];
+          if (!frame) colors.push(color);
+          if (color !== colors[copy]) throw new Error('Petal order changed during rotation');
+          if (solid) at += 2 * count;
+          const end = at + 2 * (solid || count);
+          const points = Float64Array.from(data.subarray(at, end), v => 800 + v * 1.2 / (256 * 2));
+          at = end;
+          let area = 0;
+          rasterize(points, 1600, 1600, (a, b) => { area += b - a; });
+          if (frame) largest = Math.max(largest, Math.abs(previous[copy] - area));
+          if (word && (area < 6100 || area > 6450)) throw new Error('A sealed loop lost its fill');
+          previous[copy] = area;
+        }
+      }
+      return largest;
+    }
+    try {
+      advance(30);
+      m._flora_dragon_press(-173, 80, 0);
+      for (const [x, y] of [[-133,80],[-133,120],[-173,120],[-173,80]]) m._flora_dragon_move(x, y);
+      advance(40);
+      m._flora_dragon_release(-173, 80, 0);
+      const cut = measure(256);
+      m._flora_dragon_enter(1, 480, 480);
+      advance(30);
+      return {cut, intact: measure(0)};
+    } finally { m._flora_dragon_enter(0, 0, 0); }
+  });
+  assert(result.cut < 80 && result.intact < 120, 'A rigid rotation must preserve petal area');
+  console.log('Largest change in filled cells over 90 frames', result);
 }
 
 // Drive the real trace with known Float32 bytes and isolated outline pixels.
@@ -225,6 +279,7 @@ try {
       assert.deepEqual(before, original, `${engine}: idle screenshot must match the restoration`);
       await page.screenshot({path: path.join(captures, `${engine}-opening.png`)});
       await verifyOutlines(page);
+      await verifyRotation(page);
 
       await open(page, names.dragon);
       await verifyTrace(page);
@@ -257,15 +312,17 @@ try {
           let at = module._flora_dragon_frame(0) / 4;
           const data = module.HEAP32;
           const [word, pair, count, fill, pen] = data.subarray(at, at + 5);
-          at += 6;
+          const solid = data[at + 6];
+          at += 7;
           let x = 0, y = 0;
           const hull = [];
           for (let i = 0; i < count; i++) {
             at++;
             const length = data[at++];
-            x += data[at] / count;
-            y += data[at + 1] / count;
-            for (let j = 0; j < length; j++) hull.push([data[at++],data[at++]]);
+            x += data[at] / (256 * count);
+            y += data[at + 1] / (256 * count);
+            for (let j = 0; j < length; j++) hull.push([data[at++] / 256, data[at++] / 256]);
+            at += 2 * solid;
           }
           return {word, pair, count, fill, pen, x, y, hull};
         };

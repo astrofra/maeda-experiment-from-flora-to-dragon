@@ -116,7 +116,9 @@ EMSCRIPTEN_KEEPALIVE void flora_dragon_enter(int active, double x, double y) {
     else dragon::leave();
     panel.mbutton = false;
     panel.npetals = active ? 1 : 14;
-    if (application->manual) application->draw();
+    // Replace the calendar petals in the same event that swaps the overlay.
+    // Waiting for SDL's next frame can briefly show both flowers or neither.
+    application->draw();
 }
 #endif
 EMSCRIPTEN_KEEPALIVE int flora_test_step(double time, int x, int y, int releases, int month, int day) {

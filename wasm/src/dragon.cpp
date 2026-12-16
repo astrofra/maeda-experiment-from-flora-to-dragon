@@ -1,5 +1,5 @@
 #include "dragon.hpp"
-#include "live/model.hpp"
+#include "silhouette.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -12,7 +12,6 @@ using live::Point;
 const Point center(live::side / 2, live::side / 2);
 std::unique_ptr<live::Studio> studio;
 double wheelRemainder = 0;
-Ctm polygon;
 std::vector<int> frame;
 Point input;
 std::array<float, 16> sample;
@@ -23,7 +22,7 @@ Point position(double x, double y) {
 }
 
 // Keep a single explicit record for the bitmap. Sample the live cubics
-// before Ctm rounds their control points to integer screen coordinates.
+// before the renderer flattens them into polygons.
 void sampleStudio(const live::Scene& scene) {
     const auto& pose = scene.poses.front();
     const Point a = pose.map(scene.contour[0].b) - center;
@@ -37,25 +36,26 @@ void sampleStudio(const live::Scene& scene) {
                float(pose.angle), float(scene.contour[12].c.y)}};
 }
 
-// Give Ctm positive coordinates for its original +0.5 rounding. The points
-// crossing into JavaScript are signed calendar pixels around the applet center.
-const int offset = 4096;
-void writePetals(const live::Scene& scene) {
+// Keep eight fractional bits through projection. Only the browser knows
+// the final zoom, calendar center and pixel grid.
+void writePoint(Point p) {
+    frame.push_back(int(std::round(p.x * 256)));
+    frame.push_back(int(std::round(p.y * 256)));
+}
+
+void writePetals(const live::Scene& scene, bool live) {
+    const auto outline = dragon::flatten(scene.contour);
+    const auto solid = live && scene.instructions && scene.fill > 0
+        ? dragon::silhouette(outline) : dragon::Path();
+    if (live) frame.push_back(int(solid.size()));
     for (const auto& pose : scene.poses) {
         const Point start = pose.center - center;
-        polygon.moveto(start.x + offset, start.y + offset);
-        for (const auto& curve : scene.contour) {
-            const Point b = pose.map(curve.b) - center;
-            const Point c = pose.map(curve.c) - center;
-            const Point d = pose.map(curve.d) - center;
-            polygon.curveto(b.x + offset, b.y + offset, c.x + offset, c.y + offset, d.x + offset, d.y + offset);
-        }
+        const double c = pose.scale * std::cos(pose.angle), s = pose.scale * std::sin(pose.angle);
+        auto project = [&](Point p) { writePoint(start + Point(c*p.x - s*p.y, s*p.x + c*p.y)); };
         frame.push_back((pose.color.r << 16) | (pose.color.g << 8) | pose.color.b);
-        frame.push_back(polygon.npts);
-        for (int i = 0; i < polygon.npts; i++) {
-            frame.push_back(polygon.xpts[i] - offset);
-            frame.push_back(polygon.ypts[i] - offset);
-        }
+        frame.push_back(int(outline.size()));
+        for (Point p : outline) project(p);
+        for (Point p : solid) project(p);
     }
 }
 }
@@ -102,7 +102,8 @@ EMSCRIPTEN_KEEPALIVE void flora_dragon_wheel(double amount, int shift) {
 }
 
 // One frame contains the live petals, the pen, then the fading outlines.
-// A petal record holds RGB, vertex count and that many pairs of coordinates.
+// Word 6 gives the extra fill vertex count per live petal. Each record holds
+// RGB, line vertex count, line coordinates and optional fill coordinates.
 EMSCRIPTEN_KEEPALIVE const int* flora_dragon_frame(double dt) {
     if (!studio) return nullptr;
     studio->advance(dt);
@@ -112,16 +113,13 @@ EMSCRIPTEN_KEEPALIVE const int* flora_dragon_frame(double dt) {
     const auto& echoes = studio->echoes();
     frame = {scene.instructions, studio->pair(), studio->count(), int(std::round(scene.fill * 255)),
              int(stroke.size()), int(echoes.size())};
-    writePetals(scene);
-    for (const auto& p : stroke) {
-        frame.push_back(int(std::round(p.x - center.x)));
-        frame.push_back(int(std::round(p.y - center.y)));
-    }
+    writePetals(scene, true);
+    for (const auto& p : stroke) writePoint(p - center);
     for (const auto& echo : echoes) {
         const double life = std::max(0., 1 - (studio->now() - echo.born) / 2.8);
         frame.push_back(int(255 * .17 * life * life));
         frame.push_back(int(echo.scene.poses.size()));
-        writePetals(echo.scene);
+        writePetals(echo.scene, false);
     }
     return frame.data();
 }

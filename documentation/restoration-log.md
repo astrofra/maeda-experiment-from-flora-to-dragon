@@ -1131,3 +1131,42 @@ Rebuilt the [Pages folder](../docs/) with `./publish-wasm.sh` from
 `692b2c6`. The output matched the distribution folder. Chrome and Firefox
 verified 32 resources each over local HTTP at the project path, checked
 the new instructions and exercised incision, refill, both traces and Escape.
+
+## 2026-12-16 — Stabilize rotating petals outside the calendar
+
+The user reported flicker as the dragon grows past the frame and suggested
+that the draw order might be changing. In fixed-step trials of the shipped
+WebAssembly build, the RGB sequence stayed in the same order. A wider search
+over 192 cuts and generations exposed a different failure. With the pointer
+at (260, 0) in studio coordinates and cut word 256, one rotating copy jumped
+from 6,299 to 5,411 filled cells in a single 1/60 s step. The screen-space
+gap search sometimes classified a whole loop differently after rounding.
+There was smaller edge jitter even on uncut petals. The Ctm subdivision
+and both coordinate rounding steps took place after rotating each copy.
+
+The [studio geometry](../wasm/src/silhouette.hpp) now subdivides the
+Bézier curves in petal coordinates. For a sealed incision it splits the
+segments at intersections and walks the exterior boundary once per
+scene. All copies share that boundary. The original drawing order stays
+intact. The adapter sends coordinates with eight fractional bits and the
+browser rounds only on the final two-pixel grid. The calendar retains
+Ctm. Entry and exit redraw the calendar immediately to avoid a frame with
+two sets of petals or none.
+
+Ran `./build-wasm.sh`, `./build-wasm.sh --dragon` and
+`npm --prefix wasm run test:dragon`. In the [90-frame regression
+test](../wasm/validate-dragon.mjs), the greatest frame-to-frame change in
+filled area for one of the 13 copies fell from 896 to 31 cells on the
+refilled cut. For an intact flower at (480, 480) it fell from 198 to 74.
+Chrome and Firefox returned the same new results. These counts measure
+rasterized area before clipping, not display refresh or subjective flicker.
+A separate replay of 192 twelve-frame sequences kept every incision word
+and colour order, with the largest step falling from 888 to 68 cells.
+
+The [standalone C++ check](../wasm/validate-silhouette.cpp) passed ten
+geometries in both directions under AddressSanitizer and UndefinedBehaviorSanitizer,
+including nested loops, a subpixel opening and collinear edges. A live
+Chrome trial confirmed immediate removal and return of the calendar petals
+and an unchanged overlay through 15 paused frames. The original calendar
+comparison, touch hold, two text masks, incision, held refill and wheel
+tests also passed.

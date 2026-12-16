@@ -953,3 +953,21 @@ The build script therefore falls back to the same classic SDL 2.32.6
 version, built and installed under the ignored build directory from a
 checksum-pinned upstream archive. The rebuilt app links only system
 libraries and frameworks.
+
+## 2026-12-16 — Scrubbing inherited shapes with the wheel
+
+The abrupt changes came from the live studio replacing its inheritance word
+on a 390-ms timer. The user asked to treat this as an exploratory dimension
+under mousewheel control. After a cut, scrolling now selects a position in
+the cycle of inherited words. Fractional wheel input interpolates the cubic
+controls between neighbours. The target eases in with a bounded speed and
+the selected shape stays in place after scrolling stops. The closure and
+fill are applied after interpolation, including during a held cut. Shift
+scroll changes the copy count, and ordinary scrolling still does so before
+an incision.
+
+The model test holds a filled contour for four seconds without scroll input,
+checks a fractional intermediate contour, and checks reverse scrolling across
+the cycle boundary. All five CTest checks pass. SDL input was also exercised
+through the extracted 1.2 bundle with a held cut, forward and reverse wheel
+commands, and a horizontal Shift-wheel event for the copy count.

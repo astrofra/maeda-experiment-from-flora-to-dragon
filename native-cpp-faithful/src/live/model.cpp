@@ -7,7 +7,6 @@
 namespace live {
 namespace {
 const double lower = -1.12, upper = 2.32;
-const double birthInterval = 0.39;
 const double refillDelay = 0.80;
 const std::size_t echoLimit = 5, strokeLimit = 60;
 const std::array<std::array<int,2>,8> pairs = {{{4,6},{1,2},{6,7},{0,5},{3,0},{7,4},{2,5},{5,1}}};
@@ -88,6 +87,15 @@ Contour read(const Petal& petal, std::uint16_t instructions) {
     return result;
 }
 
+void interpolateContour(Contour& from, const Contour& to, double weight) {
+    for (std::size_t i = 0; i < from.size(); ++i) {
+        Cubic& a = from[i];
+        const Cubic& b = to[i];
+        a = {interpolate(a.a, b.a, weight), interpolate(a.b, b.b, weight),
+             interpolate(a.c, b.c, weight), interpolate(a.d, b.d, weight)};
+    }
+}
+
 std::uint16_t shifted(std::uint16_t word, int steps) {
     return std::uint16_t((std::uint32_t(word) << steps) | (word >> (fragmentCount - steps)));
 }
@@ -132,13 +140,13 @@ Contour closeContour(const Contour& contour, double strength) {
 
 void Studio::reset() {
     field = cursor = {side * -lower / (upper - lower), side * .5};
-    seconds = followingBirth = spin = 0;
+    seconds = spin = 0;
     relay = .76;
     opening = 0;
     closed = sealTarget = 1;
     pairIndex = 0;
     copies = 13;
-    word = 0;
+    startLineage(0);
     ghosts.clear();
     cancel();
 }
@@ -158,11 +166,32 @@ void Studio::advance(double dt) {
         refillAt = 0;
     } else approachSeal(dt);
     if (!ghosts.empty() && seconds - ghosts.front().born > 2.8) ghosts.pop_front();
-    if (word && seconds >= followingBirth) {
-        remember();
-        word ^= shifted(word,1) ^ shifted(word,3);
-        followingBirth = seconds + birthInterval;
+    const double gap = targetGeneration - generation;
+    if (gap != 0) {
+        const double speed = dt * 10;
+        generation += clamp(gap * -std::expm1(-dt / .07), -speed, speed);
+        if (std::abs(targetGeneration - generation) < 1e-5) generation = targetGeneration;
+        const double wrap = std::floor(generation / lineageLength) * lineageLength;
+        generation -= wrap;
+        targetGeneration -= wrap;
     }
+}
+
+void Studio::startLineage(std::uint16_t seed) {
+    // On sixteen addresses the XOR rule returns to the seed within sixteen steps.
+    lineage[0] = seed;
+    lineageLength = 1;
+    auto word = seed;
+    while (lineageLength < fragmentCount) {
+        word ^= shifted(word, 1) ^ shifted(word, 3);
+        if (word == seed) break;
+        lineage[lineageLength++] = word;
+    }
+    generation = targetGeneration = 0;
+}
+
+std::uint16_t Studio::instructions() const {
+    return lineage[static_cast<int>(std::round(generation)) % lineageLength];
 }
 
 void Studio::remember() {
@@ -176,7 +205,12 @@ void Studio::nextPair() {
 }
 
 void Studio::seal() { sealTarget = sealTarget < .5 ? 1 : 0; }
-void Studio::wheel(int steps) { copies = std::max(3, std::min(57, copies + steps)); }
+void Studio::changeCopies(int steps) { copies = std::max(3, std::min(57, copies + steps)); }
+
+void Studio::scrub(double steps) {
+    if (lineageLength > 1)
+        targetGeneration = generation + clamp(targetGeneration - generation + steps, -4, 4);
+}
 
 void Studio::press(Point p, bool secondary) {
     if (cutting || pulling) return;
@@ -208,8 +242,8 @@ void Studio::move(Point p) {
                 const int hit = firstCrossing(previous, cursor);
                 if (hit >= 0) {
                     remember();
-                    word ^= std::uint16_t(1u << hit);
-                    followingBirth = seconds + birthInterval;
+                    // The next cut branches from the nearest inherited construction.
+                    startLineage(std::uint16_t(instructions() ^ (1u << hit)));
                     sealTarget = 0;
                     refillAt = seconds + refillDelay;
                     crossed = true;
@@ -247,10 +281,17 @@ Scene Studio::scene() const {
     const double scale = .31 + .92 * clamp(radialDistance / (side*.61), 0, 1);
     const double closure = smooth(clamp(closed / .78, 0, 1));
     Scene out;
-    out.instructions = word;
+    out.instructions = instructions();
     out.sealed = closure;
     out.fill = smooth(clamp((closed - .78) / (1 - .78), 0, 1));
-    out.contour = closeContour(read(petal,word),closure);
+    const int first = static_cast<int>(generation) % lineageLength;
+    auto contour = read(petal, lineage[first]);
+    const double fraction = generation - std::floor(generation);
+    if (fraction > 0) {
+        const int next = (first + 1) % lineageLength;
+        interpolateContour(contour, read(petal, lineage[next]), fraction);
+    }
+    out.contour = closeContour(contour, closure);
     out.poses.reserve(copies);
     const double pull = std::abs(opening);
     const double split = std::min(105.0, petal.seam() * .42);
@@ -302,7 +343,7 @@ int Studio::firstCrossing(Point from, Point to) const {
 void validateModel(const cal2panel& reference) {
     Studio a(reference);
     require(a.scene().poses.size() == 13 && a.scene().sealed == 1, "Opening flower");
-    a.wheel(999);
+    a.changeCopies(999);
     require(a.count() == 57, "Bounded copy count");
     a.reset();
     a.move({side * (.5 - lower) / (upper - lower),0});
@@ -352,17 +393,41 @@ void validateModel(const cal2panel& reference) {
     a.move(mid+normal);
     require(a.instructions() != 0, "A mouse cut writes into the visible contour");
     const auto previous = a.instructions();
-    a.advance(birthInterval + .01);
-    require(a.instructions() != previous, "The cut is inherited");
-    a.advance(.35);
+    a.advance(.75);
     require(a.scene().fill == 0, "A held cut first exposes the inherited outline");
     a.advance(.85);
     require(a.scene().sealed == 1 && a.scene().fill == 1 && a.instructions() != 0,
             "The same held cut fills the altered petals");
+    const auto filled = a.scene();
+    a.advance(4);
+    require(a.instructions() == previous && (a.scene().contour[3].c - filled.contour[3].c).length() == 0,
+            "The inherited contour holds its phase without scroll input");
+    a.scrub(1);
+    a.advance(.03);
+    const auto between = a.scene();
+    require(a.instructions() == previous, "A single update has not snapped to the next generation");
+    a.advance(.9);
+    const auto next = a.scene();
+    require(a.instructions() != previous && next.fill == 1, "The wheel advances a filled generation");
+    bool intermediate = false;
+    for (std::size_t i = 0; i < next.contour.size(); ++i) {
+        const auto start = filled.contour[i].c, end = next.contour[i].c;
+        const auto during = between.contour[i].c;
+        if ((during-start).length() > 1e-6 && (during-end).length() > 1e-6) intermediate = true;
+    }
+    require(intermediate && between.fill == 1 && (between.contour.front().a - between.contour.back().d).length() == 0,
+            "Intermediate wheel geometry stays closed and filled");
+    a.scrub(-1);
+    a.advance(.9);
+    require(a.instructions() == previous && (a.scene().contour[3].c - filled.contour[3].c).length() < 1e-9,
+            "Reversing the wheel restores the same inherited contour");
+    a.scrub(-.5);
+    a.advance(.9);
+    a.scrub(.5);
+    a.advance(.9);
+    require((a.scene().contour[3].c - filled.contour[3].c).length() < 1e-9,
+            "Fractional trackpad scrubbing reverses across the wrap");
     a.release(mid+normal,false);
-    const auto filled = a.instructions();
-    a.advance(.41);
-    require(a.scene().fill == 1 && a.instructions() != filled, "Filled petals continue to inherit the cut");
     for (int i = 0; i < 80; ++i) a.advance(.4);
     require(a.echoes().size() <= echoLimit, "Bounded echoes");
 

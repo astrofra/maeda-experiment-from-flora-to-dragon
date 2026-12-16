@@ -146,7 +146,7 @@ void Canvas::render(const Studio& studio, bool interface, bool icon) {
         label("?",side-33,35,19,.62);
         const double fade = std::max(0.0,std::min(1.0,(7 - studio.now()) / 2));
         if (fade > 0)
-            label("Déplacer  ·  Glisser pour inciser  ·  Maintenir pour remplir  ·  Glisser bouton droit pour déployer",
+            label("Glisser pour inciser  ·  Maintenir pour remplir  ·  Molette pour parcourir les générations",
                   29,side-26,15,.64*fade);
     }
     CGContextRestoreGState(context);

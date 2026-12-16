@@ -35,9 +35,10 @@ struct Options {
 const char* controls =
     "Déplacer la souris — traverser et dépasser les formes. La hauteur change leur trajectoire.\n"
     "Clic gauche — changer de couple de pétales. Glissé gauche à travers le contour — inciser.\n"
-    "Maintenir le bouton gauche — refermer et remplir les pétales pendant que le tracé évolue.\n"
+    "Maintenir le bouton gauche — refermer et remplir les pétales.\n"
     "Glissé bouton droit — ouvrir la couronne horizontalement, écarter ou rapprocher les copies verticalement.\n"
-    "Clic droit — ouvrir ou refermer et remplir les contours hérités. Molette — changer le nombre de copies.\n\n"
+    "Clic droit — ouvrir ou refermer et remplir les contours hérités.\n"
+    "Molette — parcourir les générations après une incision. Maj + molette — changer le nombre de copies.\n\n"
     "Cliquer de nouveau sur un contour permet de transmettre une autre incision. Les traces anciennes s'effacent.\n"
     "Tab — calendrier restauré. R — repartir. F — plein écran. Espace — suspendre. Échap — quitter.";
 
@@ -87,14 +88,7 @@ struct Session {
             break;
         case SDL_MOUSEBUTTONDOWN: button(event.button,true); break;
         case SDL_MOUSEBUTTONUP: button(event.button,false); break;
-        case SDL_MOUSEWHEEL:
-            if (!original) {
-                scroll += (event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -1 : 1) * event.wheel.preciseY;
-                const int whole = static_cast<int>(std::max(-57.,std::min(scroll,57.)));
-                studio.wheel(whole);
-                scroll -= whole;
-            }
-            break;
+        case SDL_MOUSEWHEEL: if (!original) wheel(event.wheel); break;
         case SDL_WINDOWEVENT:
             if (event.window.event == SDL_WINDOWEVENT_CLOSE) running = false;
             if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST) {
@@ -106,6 +100,21 @@ struct Session {
             if (event.window.event == SDL_WINDOWEVENT_RESTORED) hidden = false;
             break;
         default: break;
+        }
+    }
+
+    void wheel(const SDL_MouseWheelEvent& event) {
+        const bool shift = (SDL_GetModState() & KMOD_SHIFT) != 0;
+        // macOS may turn Shift-scroll into a horizontal wheel event.
+        const double axis = shift && event.preciseY == 0 ? event.preciseX : event.preciseY;
+        const double amount = event.direction == SDL_MOUSEWHEEL_FLIPPED ? -axis : axis;
+        if (!shift && studio.instructions() != 0) {
+            studio.scrub(amount);
+        } else {
+            scroll += amount;
+            const int whole = static_cast<int>(std::max(-57., std::min(scroll, 57.)));
+            studio.changeCopies(whole);
+            scroll -= whole;
         }
     }
 
@@ -172,6 +181,14 @@ void queueKey(SDL_Keycode key) {
     check(SDL_PushEvent(&e) == 1,"SDL_PushEvent key");
 }
 
+void queueWheel(float x, float y) {
+    SDL_Event event = {};
+    event.type = SDL_MOUSEWHEEL;
+    event.wheel.preciseX = x;
+    event.wheel.preciseY = y;
+    check(SDL_PushEvent(&event) == 1, "SDL_PushEvent wheel");
+}
+
 std::array<Point,2> crossing(const Scene& scene) {
     const auto& pose = scene.poses.back();
     const auto& cubic = scene.contour[3];
@@ -192,15 +209,18 @@ void enqueueSmoke(int frame, const Session& session, Point& cutEnd) {
         queueButton(cut[0],SDL_MOUSEBUTTONDOWN,SDL_BUTTON_LEFT);
         cutEnd = cut[1];
         queueMotion(cutEnd);
-    } else if (frame == 104) queueButton(cutEnd,SDL_MOUSEBUTTONUP,SDL_BUTTON_LEFT);
+    } else if (frame == 102) queueWheel(0, 1);
+    else if (frame == 104) queueButton(cutEnd,SDL_MOUSEBUTTONUP,SDL_BUTTON_LEFT);
     else if (frame == 110) {
         queueButton({350,380},SDL_MOUSEBUTTONDOWN,SDL_BUTTON_RIGHT);
         queueMotion({720,630});
         queueButton({720,630},SDL_MOUSEBUTTONUP,SDL_BUTTON_RIGHT);
-        SDL_Event wheel = {};
-        wheel.type = SDL_MOUSEWHEEL;
-        wheel.wheel.preciseY = 9;
-        check(SDL_PushEvent(&wheel) == 1,"SDL_PushEvent wheel");
+        SDL_SetModState(KMOD_LSHIFT);
+        queueWheel(9, 0);
+    } else if (frame == 111) {
+        SDL_SetModState(KMOD_NONE);
+    } else if (frame == 121) {
+        queueWheel(0, -1);
     } else if (frame == 114 || frame == 126) {
         queueButton({780,640},SDL_MOUSEBUTTONDOWN,SDL_BUTTON_RIGHT);
         queueButton({780,640},SDL_MOUSEBUTTONUP,SDL_BUTTON_RIGHT);
@@ -208,21 +228,27 @@ void enqueueSmoke(int frame, const Session& session, Point& cutEnd) {
     else if (frame == 142) SDL_SetWindowSize(session.window,760,640);
 }
 
-void smokeCheck(int frame, const Session& session) {
+void smokeCheck(int frame, const Session& session, std::uint16_t& cutWord) {
     if (frame == 2) check(session.studio.pair() == 1,"Smoke: primary click");
-    if (frame == 7) check(session.studio.instructions() != 0,"Smoke: mouse cut");
+    if (frame == 7) {
+        cutWord = session.studio.instructions();
+        check(cutWord != 0, "Smoke: mouse cut");
+    }
     if (frame == 43) check(session.studio.scene().fill == 0 && session.studio.stroke().size() > 1,"Smoke: open held cut");
     if (frame == 101) {
         const Scene scene = session.studio.scene();
         check(scene.sealed == 1 && scene.fill == 1 && session.studio.stroke().size() > 1,
               "Smoke: filled petals while the primary button is held");
+        check(session.studio.instructions() == cutWord, "Smoke: no new generation without the wheel");
     }
     if (frame == 110) {
-        check(session.studio.count() == 22,"Smoke: wheel");
+        check(session.studio.count() == 22,"Smoke: Shift-wheel changes copy count");
         check(session.studio.handoff() == 1,"Smoke: secondary drag");
     }
+    if (frame == 120) check(session.studio.instructions() != cutWord, "Smoke: wheel advances the inherited shape");
     if (frame == 132) check(session.original,"Smoke: enter restored calendar");
     if (frame == 137) check(!session.original,"Smoke: return to the studio");
+    if (frame == 153) check(session.studio.instructions() == cutWord, "Smoke: reverse wheel restores the earlier shape");
 }
 
 int run(cal2panel& calendar, const Options& options) {
@@ -250,12 +276,13 @@ int run(cal2panel& calendar, const Options& options) {
     Uint64 previous = SDL_GetPerformanceCounter();
     int frames = 0;
     Point smokeCutEnd;
+    std::uint16_t smokeCutWord = 0;
     while (session.running) {
         if (options.smoke) enqueueSmoke(frames,session,smokeCutEnd);
         SDL_Event event;
         while (SDL_PollEvent(&event)) session.dispatch(event);
         if (!session.running) break;
-        if (options.smoke) smokeCheck(frames,session);
+        if (options.smoke) smokeCheck(frames,session,smokeCutWord);
         const Uint64 now = SDL_GetPerformanceCounter();
         const double elapsed = options.smoke ? 1/60.0 : std::min(.06,(now-previous)/frequency);
         previous = now;
@@ -282,7 +309,7 @@ int run(cal2panel& calendar, const Options& options) {
         canvas.render(session.studio,false);
         canvas.save(options.snapshot);
     }
-    if (options.smoke) std::cout << "Live SDL smoke passed: cut and fill during one hold, hand-off, wheel, original view and resize.\n";
+    if (options.smoke) std::cout << "Live SDL smoke passed: held fill, reversible wheel, Shift-wheel, hand-off, calendar and resize.\n";
     return 0;
 }
 
@@ -301,14 +328,16 @@ void gallery(const cal2panel& calendar, const std::string& directory) {
     studio.press({330,360},true);
     studio.move({535,555});
     studio.release({535,555},true);
-    studio.wheel(11);
+    studio.changeCopies(11);
     capture("03-handoff");
     const auto cut = crossing(studio.scene());
     studio.press(cut[0],false);
     studio.move(cut[1]);
     check(studio.instructions() != 0,"Gallery: incision misses the contour");
+    studio.scrub(1);
     studio.advance(.6);
     capture("04-inheritance");
+    studio.scrub(1.4);
     studio.advance(.6);
     studio.advance(.8);
     capture("05-rematerialization");

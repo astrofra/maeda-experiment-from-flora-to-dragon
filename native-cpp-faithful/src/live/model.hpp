@@ -49,16 +49,19 @@ struct Echo {
 class Studio {
     const cal2panel& reference;
     Point field, cursor, start, previous;
-    double seconds = 0, followingBirth = 0, spin = 0, refillAt = 0;
+    double seconds = 0, spin = 0, refillAt = 0;
     double relay = 0.76, opening = 0, beforeRelay = 0, beforeOpening = 0;
     double closed = 1, sealTarget = 1;
     int pairIndex = 0, copies = 13;
     bool cutting = false, pulling = false, crossed = false, travelled = false;
-    std::uint16_t word = 0;
+    std::array<std::uint16_t, fragmentCount> lineage = {};
+    int lineageLength = 1;
+    double generation = 0, targetGeneration = 0;
     std::deque<Echo> ghosts;
     std::deque<Point> incision;
 
     void remember();
+    void startLineage(std::uint16_t seed);
     int firstCrossing(Point from, Point to) const;
 public:
     explicit Studio(const cal2panel& reference) : reference(reference) { reset(); }
@@ -68,7 +71,8 @@ public:
     void press(Point p, bool secondary);
     void release(Point p, bool secondary);
     void cancel();
-    void wheel(int steps);
+    void changeCopies(int steps);
+    void scrub(double steps);
     void nextPair();
     void seal();
     Scene scene() const;
@@ -77,7 +81,7 @@ public:
     int pair() const { return pairIndex; }
     double closure() const { return closed; }
     double handoff() const { return opening; }
-    std::uint16_t instructions() const { return word; }
+    std::uint16_t instructions() const;
     const std::deque<Echo>& echoes() const { return ghosts; }
     const std::deque<Point>& stroke() const { return incision; }
 };

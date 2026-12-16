@@ -23,7 +23,7 @@
     "wasm/src/main.cpp"
   ],
   "assets": "22 unchanged external GIFs, loaded with vendored STB",
-  "source_base_commit": "6ed9d65170e2b2811603aa1693ecda4e8a54c4db",
+  "source_base_commit": "692b2c6022e619e920ec1955aec110f4df12b209",
   "sources_sha256": {
     "native-cpp-faithful/src/Ctm.cpp": "3c58cb3f0cbf1104bde811a3ed15081210a7518c27c652cec95ea55c1512bdfa",
     "native-cpp-faithful/src/Ctm.hpp": "f6181a7c173f82a5bd3295f2e20a169dd140ae155aa6c77cd0c8fa874dd23622",
@@ -50,15 +50,15 @@
     "native-sdl2/vendor/stb/stb_image.h": "594c2fe35d49488b4382dbfaec8f98366defca819d916ac95becf3e75f4200b3",
     "wasm/CMakeLists.txt": "5fb22be2a241bfa81b9743c7fb4f21f9d250a27dd037cd18864fbdb818780494",
     "wasm/build.sh": "433228dff65e7bd9dc8a40cff69d8ead29721b19c8e4dd74074d6712c53b91a4",
-    "wasm/package.py": "a43e8dde55a1964e1a5d39660b5b69e83d01676d139705cf01aaa834735bca87",
+    "wasm/package.py": "234fc5aa5ebfc8e9a77996f784778439a6cb7b717b8c747f42bd9f334da5442d",
     "wasm/src/dragon.cpp": "3f81554cd471eff0586cf48add4d2baba040c545d6d1e872766e908f491398fe",
     "wasm/src/dragon.hpp": "1336b1b382383139154ce09cefa696727c7405759e73976b425b8c27fc0fdfaa",
     "wasm/src/main.cpp": "3cdec34f034649150c1d731d4126b83a22cd96cbb50c1af9a6fa035a316cb2e1",
     "wasm/web/bootstrap.js": "783544b0858316c20e8afbeab3cf648b1ad66447ce22e4ff288a9b039a1c19ea",
-    "wasm/web/dragon.css": "ddb459d1751f52e0a507564b4d4927ee47e8b7e3180876db3d3b0ce500c1c45e",
-    "wasm/web/dragon.js": "2399fd2f827c902b2687e145c693973d7ff07ba19fb1b855a6640ccadc3db304",
+    "wasm/web/dragon.css": "85a44fec4a2c5078815c64254767ea70a88301fb562d535680866f792071bc00",
+    "wasm/web/dragon.js": "c138d882076d38cf1da11fe49bd41d8b682cf09120fd744f76c203937e5d5114",
     "wasm/web/flora.css": "2e42cf1578c068d91129e924973ce5eaf105a81536dd52b74a60fbf4c17e5be2",
-    "wasm/web/trace.js": "97ba45ab0bb2de52f9c7109dba79f922552b44a6c291d28844ee94f479f99872"
+    "wasm/web/trace.js": "ac79fc942df15ba2b1bb8a16d09783e1ecd54d7a1d7f2946254b540c07932d63"
   },
   "extrapolation": "flora-dragon"
 }

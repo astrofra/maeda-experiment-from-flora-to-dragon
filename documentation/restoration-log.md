@@ -1126,3 +1126,8 @@ hold in Chromium. A live Chrome trial at 1024 × 1060 left traces on 67.9%
 of the description and 8.8% of the instructions before further sweeps took
 the coverage to 100% and 99.4%. These are observations of a gesture, not
 programmed thresholds. The user approved the GitHub Pages update.
+
+Rebuilt the [Pages folder](../docs/) with `./publish-wasm.sh` from
+`692b2c6`. The output matched the distribution folder. Chrome and Firefox
+verified 32 resources each over local HTTP at the project path, checked
+the new instructions and exercised incision, refill, both traces and Escape.

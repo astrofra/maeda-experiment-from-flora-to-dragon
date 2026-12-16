@@ -32,9 +32,11 @@ SHA256SUMS records package integrity; build-info.json identifies the build.
 
 Flora Dragon edition
 
-Hold the flower for about a second, or focus it and press Enter.
-Drag to steer the dragon. Scroll the wheel over the black square to
-vary its shape. Escape restores the flower and English text.
+Hold or drag on the flower, or focus it and press Enter. Move anywhere
+to change the shape. Drag across a petal to cut it. Keep holding to
+fill. Right-drag to unfold the ring, or right-click to open or seal it.
+Scroll to explore generations. Shift-scroll changes the petal count.
+Escape restores the calendar and English text.
 
 Japanese excerpt: Banana Yoshimoto, ムーンライト・シャドウ (Moonlight Shadow).
 Quoted in Yuka Mizuta’s Osaka Kyoiku University thesis, chapter 2.

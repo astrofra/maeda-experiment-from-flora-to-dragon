@@ -1044,3 +1044,8 @@ drag from the calendar. A touch hold also passed in Chromium emulation.
 The solid fill was separately checked on nested contours, open gaps and a
 ring extending beyond the viewport. The restored calendar still matched
 18 reference frames in each browser. All five native CTest checks passed.
+
+Rebuilt the [Pages folder](../docs/) with `./publish-wasm.sh` from
+`877137c`. Both browsers verified all 32 resources loaded from a local
+server at the project URL path, followed by a central hold, a move into
+the paragraph, an incision across the frame and a refill.

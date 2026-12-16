@@ -1170,3 +1170,8 @@ Chrome trial confirmed immediate removal and return of the calendar petals
 and an unchanged overlay through 15 paused frames. The original calendar
 comparison, touch hold, two text masks, incision, held refill and wheel
 tests also passed.
+
+Ran `./publish-wasm.sh` from `2f49af1` to prepare [docs/](../docs/).
+The verified folder matched the distribution. Chrome and Firefox each
+loaded 32 resources with matching hashes at the local project URL and
+exercised the calendar, incision, refill, both text masks and Escape.

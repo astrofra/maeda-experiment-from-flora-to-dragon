@@ -8,78 +8,35 @@ const holdTime = 680;
 let press, holdTimer, flight;
 flower.draggable = false;
 
-// A refilled incision can wind back inside itself. Link the empty spans
-// between successive rows so only gaps connected to the outside stay open.
-function enclosedSpans() {
-  const outside = {neighbors: [], open: true};
-  const gaps = [];
-  let previous = [];
-  function row(crossings, y) {
-    const current = [];
-    for (let i = 0; i <= crossings.length; i += 2) {
-      const left = i === 0 ? -Infinity : Math.ceil(crossings[i - 1]);
-      const right = i === crossings.length ? Infinity : Math.ceil(crossings[i]);
-      if (left >= right) continue;
-      const border = i === 0 || i === crossings.length;
-      const region = border ? outside : {neighbors: [], left, right, y, open: false};
-      if (!border) gaps.push(region);
-      for (const prior of previous) {
-        if (prior.right <= left || prior.left >= right || prior.region === region) continue;
-        prior.region.neighbors.push(region);
-        region.neighbors.push(prior.region);
-      }
-      current.push({left, right, region});
-    }
-    previous = current;
-  }
-  function fill(span) {
-    const stack = [outside];
-    while (stack.length) {
-      for (const neighbor of stack.pop().neighbors) {
-        if (neighbor.open) continue;
-        neighbor.open = true;
-        stack.push(neighbor);
-      }
-    }
-    for (const gap of gaps) {
-      if (!gap.open) span(gap.y, gap.left, gap.right);
+// Sample the continuous polygon at pixel centers. The WASM studio has
+// already resolved any enclosed loops in the unrotated petal.
+const scanlines = [];
+export function rasterize(vertices, width, height, paintSpan) {
+  let top = height, bottom = 0;
+  for (let i = 0, j = vertices.length - 2; i < vertices.length; j = i, i += 2) {
+    const x = vertices[j], y = vertices[j + 1];
+    const endX = vertices[i], endY = vertices[i + 1];
+    const start = Math.max(0, Math.ceil(Math.min(y, endY) - .5));
+    const end = Math.min(height, Math.ceil(Math.max(y, endY) - .5));
+    if (start >= end) continue;
+    top = Math.min(top, start);
+    bottom = Math.max(bottom, end);
+    const slope = (endX - x) / (endY - y);
+    for (let row = start; row < end; row++) {
+      (scanlines[row] ??= []).push(x + (row + .5 - y) * slope);
     }
   }
-  return {row, fill};
-}
-
-function rasterize(vertices, width, height, solid, paintSpan) {
-  const crossings = [];
-  let top = Infinity, bottom = -Infinity;
-  for (let i = 1; i < vertices.length; i += 2) {
-    top = Math.min(top, vertices[i]);
-    bottom = Math.max(bottom, vertices[i]);
-  }
-  if (top >= height || bottom < 0) return;
-  function span(y, left, right) {
-    if (y < 0 || y >= height) return;
-    const from = Math.max(0, Math.ceil(left));
-    const to = Math.min(width, Math.ceil(right));
-    if (from < to) paintSpan(y * width + from, y * width + to);
-  }
-  // Resolve connectivity on the entire outline, including offscreen gaps.
-  const holes = solid ? enclosedSpans() : null;
-  const start = solid ? top - 1 : Math.max(0, top);
-  const end = solid ? bottom + 1 : Math.min(height, bottom);
-  for (let y = start; y < end; y++) {
-    crossings.length = 0;
-    for (let i = 0, j = vertices.length - 2; i < vertices.length; j = i, i += 2) {
-      const a = vertices[j + 1], b = vertices[i + 1];
-      if ((a <= y) === (b <= y)) continue;
-      crossings.push(vertices[j] + (y - a) * (vertices[i] - vertices[j]) / (b - a));
-    }
+  for (let y = top; y < bottom; y++) {
+    const crossings = scanlines[y];
+    if (!crossings?.length) continue;
     crossings.sort((a, b) => a - b);
-    if (holes) holes.row(crossings, y);
     for (let i = 1; i < crossings.length; i += 2) {
-      span(y, crossings[i - 1], crossings[i]);
+      const from = Math.max(0, Math.ceil(crossings[i - 1] - .5));
+      const to = Math.min(width, Math.ceil(crossings[i] - .5));
+      if (from < to) paintSpan(y * width + from, y * width + to);
     }
+    crossings.length = 0;
   }
-  if (holes) holes.fill(span);
 }
 
 // The studio works in calendar pixels. Convert both drawing and cuts
@@ -110,9 +67,16 @@ function line(vertices, width, height, pixels, color, behind = false, edges = nu
   for (let i = 2; i < vertices.length; i += 2) {
     const x = vertices[i - 2], y = vertices[i - 1];
     const dx = vertices[i] - x, dy = vertices[i + 1] - y;
-    const steps = Math.max(1, Math.abs(dx), Math.abs(dy));
-    for (let j = 0; j <= steps; j++) {
-      const px = Math.round(x + j * dx / steps), py = Math.round(y + j * dy / steps);
+    // Sample along the dominant axis, retaining subpixel positions
+    // until the very last step. Keep the original one-cell hard stroke.
+    const horizontal = Math.abs(dx) >= Math.abs(dy);
+    const start = horizontal ? x : y, delta = horizontal ? dx : dy;
+    const lo = Math.max(0, Math.floor(Math.min(start, start + delta)));
+    const hi = Math.min((horizontal ? width : height) - 1, Math.floor(Math.max(start, start + delta)));
+    for (let j = lo; j <= hi; j++) {
+      const t = delta ? Math.max(0, Math.min(1, (j + .5 - start) / delta)) : 0;
+      const px = horizontal ? j : Math.floor(x + dx * t);
+      const py = horizontal ? Math.floor(y + dy * t) : j;
       if (px < 0 || py < 0 || px >= width || py >= height) continue;
       const index = py * width + px;
       if (!behind || !pixels[index]) pixels[index] = color;
@@ -142,15 +106,16 @@ function draw(now) {
   const address = module._flora_dragon_frame(dt) / 4;
   const data = module.HEAP32;
   // Header followed by live petals, the pen and the studio's echoes.
-  const inherited = data[address] !== 0;
   const copies = data[address + 2], fill = data[address + 3];
   const strokeLength = data[address + 4], echoCount = data[address + 5];
-  let at = address + 6;
+  const solidCount = data[address + 6];
+  let at = address + 7;
+  const unit = center.scale / (256 * pixel);
   function vertices(count) {
-    const points = new Int32Array(2 * count);
+    const points = new Float64Array(2 * count);
     for (let i = 0; i < points.length; i += 2) {
-      points[i] = Math.floor((center.x + center.scale * data[at++]) / pixel);
-      points[i + 1] = Math.floor((center.y + center.scale * data[at++]) / pixel);
+      points[i] = center.x / pixel + unit * data[at++];
+      points[i + 1] = center.y / pixel + unit * data[at++];
     }
     return points;
   }
@@ -161,9 +126,10 @@ function draw(now) {
       const rgb = data[at++];
       const color = ((rgb & 255) << 16) | (rgb & 65280) | (rgb >>> 16);
       const points = vertices(data[at++]);
+      const boundary = !behind && solidCount ? vertices(solidCount) : points;
       if (interior) {
         const ink = (interior << 24) | color;
-        rasterize(points, width, height, inherited, (from, to) => {
+        rasterize(boundary, width, height, (from, to) => {
           pixels.fill(ink, from, to);
           // A nearer petal can hide an earlier outline in this frame.
           edges.fill(0, from, to);

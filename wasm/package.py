@@ -49,9 +49,12 @@ def adapted_html(dragon=False):
                         '<link rel="icon" href="data:,">\n</HEAD>')
     html = html.replace('</BODY>', '<script type="module" src="bootstrap.js"></script>\n</BODY>')
     if dragon:
-        html = html.replace('<h3>From a series', '<h3 id="flora-description">From a series')
+        html = html.replace('<h3>From a series', '<h3 id="flora-description" class="flora-trace-area">From a series')
+        html = html.replace('<h3><em>Restored for modern browsers.',
+                            '<h3 id="flora-restoration" class="flora-trace-area"><em>Restored for modern browsers.')
         html, count = re.subn(r'<h3>Instructions: [^<]+</h3>',
-                              '<h3 id="flora-instructions">Instructions: Press and hold the flower, '
+                              '<h3 id="flora-instructions" class="flora-trace-area">'
+                              'Instructions: Press and hold the flower, '
                               'then release. Move beyond the frame. Drag across a petal to make an '
                               'incision. Release to leave it open, or keep holding to close and fill '
                               'it. Scroll to vary the cut. Drag with the right mouse button to pull '
@@ -101,7 +104,7 @@ def main():
                             'to change the shape. Drag across a petal to cut it. Keep holding to\n'
                             'fill. Right-drag to unfold the ring, or right-click to open or seal it.\n'
                             'Scroll to explore generations. Shift-scroll changes the petal count.\n'
-                            'Petal outlines crossing the description and instructions reveal bits\n'
+                            'Petal outlines crossing the three paragraphs below the flower reveal bits\n'
                             'of the gesture and curve data. The buffer lives only in this page.\n'
                             'Space pauses recording. R clears the trace. Escape restores the calendar.\n')
         originals = [json.loads(line) for line in (ROOT / 'archive/manifest.jsonl').read_text().splitlines()

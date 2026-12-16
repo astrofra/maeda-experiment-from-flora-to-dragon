@@ -1,7 +1,7 @@
 // One row of the ring holds the 16 Float32s exported by sampleStudio.
 // WASM is little-endian. Keep the bytes intact, including signed zero.
 export const recordSize = 16 * 4;
-const block = 3;
+const block = 2;
 const interval = 1 / 12;
 const black = 0xff000000, white = 0xffffffff;
 
@@ -64,7 +64,7 @@ class TraceArea {
     const {width, height} = this.image;
     const before = this.covered;
     // The alpha of each CSS pixel is the permanent contact mask. Intersect
-    // on the viewport grid before mapping to the larger memory blocks.
+    // on the viewport grid before mapping to each paragraph's bit grid.
     if (this.covered < this.ink.length) {
       const endX = Math.min(width, innerWidth - left);
       const endY = Math.min(height, innerHeight - top);
@@ -109,8 +109,8 @@ class TraceArea {
   }
 }
 
-// Both paragraphs read successive rows of one history. Their individual
-// canvases keep the margin clear and preserve contact through reflow.
+// The paragraphs read successive rows of one history. Separate canvases
+// keep the margins clear and preserve contact through reflow.
 export class MemoryTrace {
   constructor(...paragraphs) {
     this.areas = paragraphs.map(paragraph => new TraceArea(paragraph));

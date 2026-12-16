@@ -50,14 +50,15 @@ fill with eight fractional bits per coordinate. The browser samples both
 on the final two-pixel grid. The stroke stays sharp and the geometry can
 move in smaller increments before a pixel changes.
 
-Only the visible outlines of live petals mark the description and
-instructions. The [renderer](../wasm/web/dragon.js) records the exact
+Only the visible outlines of live petals mark the description, instructions
+and italic restoration note. The [renderer](../wasm/web/dragon.js) records the exact
 pixels of each outline. A filled petal hides any earlier lines beneath it
 in the current frame. The pen and fading echoes are drawn afterward.
 
 Each paragraph has its own persistent [contact mask](../wasm/web/trace.js).
 Touched pixels remain opaque as the outline moves away. The spaces between
-the paragraphs, the Escape hint and the original-page link stay clear.
+the paragraphs and the copyright line stay clear. The trace can cover the
+“Original page” link. Hover over the link or focus it with Tab to read it again.
 HTML still sets the line breaks and remains readable to assistive technology.
 The position of the text has no influence on the flower's motion.
 
@@ -65,20 +66,21 @@ The position of the text has no influence on the flower's motion.
 
 Try holding the center, moving slowly toward the right edge, then bringing
 the flower back inside its square. The bits remain where the edges crossed
-the text. Sweep the corners of the page to reach the instructions. Repeated
-passes build up a black and white image across both paragraphs.
+the text. Sweep the corners of the page to reach the instructions and the
+italic note below them. Repeated passes build up a black and white image
+across all three paragraphs.
 
 [The WebAssembly adapter](../wasm/src/dragon.cpp) captures a 64-byte record
 from each live scene. The first eight Float32 values describe the pointer
 in studio coordinates, scale, opening, fill, incision word, copy count and
 preset pair. The other eight hold control point coordinates and an angle.
-The two paragraphs use successive rows of a single circular buffer with
-one record per three-pixel row. It fills on successive frames, then overwrites
+The three paragraphs use successive rows of a single circular buffer with
+one record per two-pixel row. It fills on successive frames, then overwrites
 the oldest record at most twelve times a second while the gesture or its
 transitions change. Rotation alone can expose more of the bitmap without
 erasing the last gesture.
 
-Each square of 3 × 3 CSS pixels displays one bit. Neighbouring columns
+Each square of 2 × 2 CSS pixels displays one bit. Neighbouring columns
 alternate bits from a gesture value and a geometry value. The top quarter
 reads the most significant byte of each float. Successive quarters read
 the remaining bytes in descending order. After 128 columns the row
@@ -109,8 +111,8 @@ npm --prefix wasm run test:dragon
 The validator extracts both ZIPs under a path containing spaces and accented
 characters, then compares their initial appearance through the description
 at a fixed date, animation frame and display scale. It checks rotation about
-the calendar, overflow, visible and hidden edges, both paragraph masks,
-binary pixels, ring wrap, idle retention,
+the calendar, overflow, visible and hidden edges, all three paragraph masks,
+access to the original page, binary pixels, ring wrap, idle retention,
 incisions outside the frame, held refill, wheel input, secondary gestures,
 scrolling, resizing and reset.
 Reference stills are in `wasm/build-dragon/validation/`.

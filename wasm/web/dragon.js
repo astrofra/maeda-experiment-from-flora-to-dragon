@@ -1,8 +1,7 @@
 import {MemoryTrace, recordSize} from './trace.js';
 
 const flower = document.querySelector('#canvas');
-const description = document.querySelector('#flora-description');
-const instructions = document.querySelector('#flora-instructions');
+const textAreas = document.querySelectorAll('.flora-trace-area');
 const pixel = 2;
 const holdTime = 680;
 let press, holdTimer, flight;
@@ -165,7 +164,7 @@ function activate() {
   document.body.append(overlay);
   document.documentElement.classList.add('flora-live');
   flight = {
-    overlay, context: overlay.getContext('2d'), trace: new MemoryTrace(description, instructions),
+    overlay, context: overlay.getContext('2d'), trace: new MemoryTrace(...textAreas),
     module: window.floraModule,
     last: performance.now(), paused: false,
   };
@@ -251,6 +250,11 @@ for (const name of ['dragstart', 'selectstart', 'contextmenu']) {
 }
 
 window.addEventListener('keydown', event => {
+  // Let the browser move focus past the flower before SDL consumes Tab.
+  if (event.key === 'Tab' && event.target === flower) {
+    event.stopPropagation();
+    return;
+  }
   if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
   if (event.key === 'Enter' && event.target === flower) activate();
   if (event.key === 'Escape') land();
@@ -263,7 +267,7 @@ window.addEventListener('keydown', event => {
     endPress();
     flight.module._flora_dragon_reset();
     flight.trace.reset();
-    flight.trace = new MemoryTrace(description, instructions);
+    flight.trace = new MemoryTrace(...textAreas);
     flight.paused = false;
   }
 }, true);

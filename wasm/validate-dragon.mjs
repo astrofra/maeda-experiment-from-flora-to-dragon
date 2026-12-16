@@ -49,7 +49,7 @@ async function readTrace(page, target = '#flora-trace') {
 }
 
 // Feed the page renderer one stationary frame. A small petal is entirely
-// behind a larger one whose two vertical sides cross both paragraphs.
+// behind a larger one whose two vertical sides cross all three paragraphs.
 async function verifyOutlines(page) {
   await page.evaluate(() => {
     const flower = document.querySelector('#canvas');
@@ -58,7 +58,7 @@ async function verifyOutlines(page) {
     const cx = rect.x + rect.width / 2, cy = rect.y + rect.height / 2;
     const square = (w, y, h) => [0x00ff00, 5,
       ...[-w,y, w,y, w,y+h, -w,y+h, -w,y].map(v => v * 256)];
-    const frame = [0, 0, 2, 255, 0, 0, 0, ...square(20, 230, 40), ...square(80, 190, 210)];
+    const frame = [0, 0, 2, 255, 0, 0, 0, ...square(20, 230, 40), ...square(80, 190, 340)];
     const heap = new Int32Array(frame.length + 16);
     heap.set(frame);
     const original = window.floraModule;
@@ -74,7 +74,11 @@ async function verifyOutlines(page) {
         .data[3] !== 255) throw new Error('The petal interior must still be filled');
       const left = Math.floor((cx - 80 * scale) / 2), right = Math.floor((cx + 80 * scale) / 2);
       const traces = document.querySelectorAll('.flora-trace');
-      if (traces.length !== 2) throw new Error('Expected two separate trace areas');
+      const expectedAreas = ['flora-description', 'flora-instructions', 'flora-restoration'];
+      if (traces.length !== expectedAreas.length ||
+          expectedAreas.some((id, i) => traces[i].parentElement.id !== id)) {
+        throw new Error('Expected traces only in the three body paragraphs');
+      }
       for (const canvas of traces) {
         const box = canvas.getBoundingClientRect();
         const {width, height} = canvas;
@@ -149,10 +153,11 @@ async function verifyRotation(page) {
 }
 
 // Drive the real trace with known Float32 bytes and isolated outline pixels.
-// An odd paragraph origin splits both a 2px petal and a 3px memory block.
+// An odd paragraph origin tests alignment of the two-pixel grids.
 async function verifyTrace(page) {
   await page.evaluate(async () => {
     const {MemoryTrace, recordSize} = await import('./trace.js');
+    const block = 2;
     const paragraph = document.querySelector('#flora-description');
     document.documentElement.classList.add('flora-live');
     paragraph.style.transform = 'translate(1px, 1px)';
@@ -174,6 +179,7 @@ async function verifyTrace(page) {
     values[0] = -1;
     contact();
     const box = area.canvas.getBoundingClientRect();
+    check(trace.rows === Math.ceil(area.canvas.height / block), 'Unexpected bit row count');
     check(Math.abs(box.x - left) < .1 && Math.abs(box.y - top) < .1 &&
       Math.abs(box.width - area.canvas.width) < .1, 'Trace is off the viewport grid');
     const first = read();
@@ -204,7 +210,7 @@ async function verifyTrace(page) {
       for (let field = 0; field < 2; field++) {
         let value = 0;
         for (let bit = 0; bit < 8; bit++) {
-          const i = row * 3 * area.canvas.width + (2 * bit + field) * 3;
+          const i = row * block * area.canvas.width + (2 * bit + field) * block;
           value = 2 * value + Number(full[i] === 0xff000000);
         }
         check(value === source.getUint8(field * 4 + byte), 'The recorded float byte changed');
@@ -219,12 +225,12 @@ async function verifyTrace(page) {
     contact();
     const wrapped = read();
     check(trace.head === 1 && wrapped[0] === 0xffffffff, 'Sign bit was not replaced on wrap');
-    check(wrapped.slice(3 * area.canvas.width).every((v, i) =>
-      v === full[3 * area.canvas.width + i]), 'Wrap changed another row');
+    check(wrapped.slice(block * area.canvas.width).every((v, i) =>
+      v === full[block * area.canvas.width + i]), 'Wrap changed another row');
     check(wrapped.every((v, i) => {
       const x = i % area.canvas.width, y = Math.floor(i / area.canvas.width);
-      return v === wrapped[(y - y % 3) * area.canvas.width + x - x % 3];
-    }), 'A memory cell must span exactly 3 by 3 CSS pixels');
+      return v === wrapped[(y - y % block) * area.canvas.width + x - x % block];
+    }), 'A memory cell must span exactly 2 by 2 CSS pixels');
     trace.reset();
     check(!trace.records.some(Boolean), 'Reset retained gesture data');
     paragraph.style.transform = '';
@@ -249,7 +255,7 @@ try {
     const type = {chromium, firefox, webkit}[engine];
     const browser = await type.launch(engine === 'chromium' ? {channel: 'chrome'} : {});
     try {
-      const context = await browser.newContext({viewport: {width: 1024, height: 900}, deviceScaleFactor: 1});
+      const context = await browser.newContext({viewport: {width: 1024, height: 1060}, deviceScaleFactor: 1});
       const errors = [];
       await context.route('**/*', route => {
         if (new URL(route.request().url()).origin === origin) return route.continue();
@@ -290,6 +296,11 @@ try {
       const instructionsBox = await instructions.boundingBox();
       const instructionText = await instructions.textContent();
       assert.match(instructionText, /incision.*holding.*fill.*Scroll/i);
+      const note = page.locator('#flora-restoration');
+      const noteBox = await note.boundingBox();
+      const noteText = await note.textContent();
+      const link = note.getByRole('link', {name: 'Original page'});
+      assert.equal(await link.getAttribute('href'), 'original-page.html');
       const flower = page.locator('#canvas');
       const frame = await flower.boundingBox();
       assert.equal(Math.round(frame.width), 480);
@@ -331,6 +342,8 @@ try {
       const overlay = page.locator('#flora-dragon');
       const trace = page.locator('#flora-trace');
       const lower = page.locator('#flora-instructions-trace');
+      const last = page.locator('#flora-restoration-trace');
+      const visibleTraces = page.locator('.flora-trace:visible');
       await page.mouse.move(cx, cy);
       await page.mouse.down();
       await overlay.waitFor();
@@ -338,12 +351,13 @@ try {
       await page.waitForTimeout(1200);
       assert.deepEqual(await paragraph.boundingBox(), box, 'No reflow during the takeover');
       assert.deepEqual(await instructions.boundingBox(), instructionsBox);
+      assert.deepEqual(await note.boundingBox(), noteBox);
       const small = await state();
       assert(small.hull.every(([x, y]) => Math.hypot(x, y) < 200));
       assert(Math.hypot(small.x, small.y) < 1, 'The ring stays on the calendar center');
       await page.waitForTimeout(400);
       assert.notDeepEqual((await state()).hull, small.hull, 'The ring keeps rotating');
-      assert(await trace.isHidden() && await lower.isHidden(), 'A small flower cannot alter the text');
+      assert.equal(await visibleTraces.count(), 0, 'A small flower cannot alter the text');
       await page.keyboard.press('Space');
       await page.mouse.move(box.x + 6, box.y + 10);
       await page.mouse.down();
@@ -356,7 +370,7 @@ try {
       assert(Math.abs(sample[0] * scale + cx - (box.x + box.width - 6)) < 1.1);
       assert(Math.abs(sample[1] * scale + cy - (box.y + 10)) < 1.1);
       assert(sample.every(Number.isFinite) && sample.slice(8).some(Boolean));
-      assert(await trace.isHidden() && await lower.isHidden(), 'The incision guide cannot leave a mark');
+      assert.equal(await visibleTraces.count(), 0, 'The incision guide cannot leave a mark');
       await page.mouse.up();
       await page.keyboard.press('Space');
       await page.mouse.move(960, cy);
@@ -418,21 +432,36 @@ try {
       assert.equal(await page.evaluate(() => window.floraModule._flora_state(1)), 1, 'No hidden SDL click');
       assert.equal(await page.evaluate(() => window.drags), 0);
       assert.equal(await page.evaluate(() => String(getSelection())), '');
-      await page.mouse.move(1010, 880);
+      await page.mouse.move(1010, 1040);
       await lower.waitFor();
+      await last.waitFor();
       assert((await readTrace(page, '#flora-instructions-trace')).includes(1), 'Edges reach the instructions');
+      assert((await readTrace(page, '#flora-restoration-trace')).includes(1), 'Edges reach the note');
       assert.equal(await instructions.textContent(), instructionText);
+      assert.equal(await note.textContent(), noteText);
+      await flower.focus();
+      await page.keyboard.press('Tab');
+      assert(await link.evaluate(a => a.matches(':focus-visible') && getComputedStyle(a).position === 'relative'),
+        'Tab must reveal the original-page link under the trace');
+      await page.keyboard.press('Shift+Tab');
+      assert(await flower.evaluate(node => node === document.activeElement));
+      await link.hover();
+      assert.equal(await link.evaluate(a => getComputedStyle(a).position), 'relative');
+      await link.click({trial: true});
       await page.setViewportSize({width: 640, height: 680});
       await page.evaluate(() => document.querySelector('#flora-description').scrollIntoView());
       await page.waitForFunction(() => document.querySelector('#flora-trace').width === 400);
       assert.equal((await flower.boundingBox()).width, 400);
       assert((await readTrace(page)).includes(1), 'The trace survives scrolling and resizing');
       assert((await readTrace(page, '#flora-instructions-trace')).includes(1), 'Instruction trace survives reflow');
+      assert((await readTrace(page, '#flora-restoration-trace')).includes(1), 'Note trace survives reflow');
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('#flora-dragon').count(), 0);
       assert.equal(await page.locator('.flora-trace').count(), 0);
       assert.equal(await instructions.textContent(), instructionText);
       assert.equal(await paragraph.textContent(), originalText);
+      assert.equal(await note.textContent(), noteText);
+      assert.equal(await link.getAttribute('href'), 'original-page.html');
       await flower.scrollIntoViewIfNeeded();
       const reset = await flower.boundingBox();
       await page.mouse.move(reset.x + 380, reset.y + 210);
@@ -445,7 +474,7 @@ try {
       await page.keyboard.press('r');
       assert.equal((await state()).word, 0);
       assert.equal((await state()).fill, 255);
-      assert(await trace.isHidden() && await lower.isHidden(), 'Reset must clear all contact');
+      assert.equal(await visibleTraces.count(), 0, 'Reset must clear all contact');
       await page.keyboard.press('Escape');
       await flower.focus();
       await page.keyboard.press('Enter');
@@ -453,7 +482,7 @@ try {
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('#flora-dragon').count(), 0);
       assert.deepEqual(errors, []);
-      console.log(`${engine}: scaled opening, anchored rotation, exact memory trace and wrap, outside cut, held refill, wheel, pull and reset`);
+      console.log(`${engine}: scaled opening, anchored rotation, 2px trace across three paragraphs, link, wrap, outside cut, held refill, wheel, pull and reset`);
 
       if (engine === 'chromium') {
         const mobile = await browser.newContext({viewport: {width: 390, height: 760},

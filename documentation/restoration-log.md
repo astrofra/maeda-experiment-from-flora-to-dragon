@@ -1175,3 +1175,21 @@ Ran `./publish-wasm.sh` from `2f49af1` to prepare [docs/](../docs/).
 The verified folder matched the distribution. Chrome and Firefox each
 loaded 32 resources with matching hashes at the local project URL and
 exercised the calendar, incision, refill, both text masks and Escape.
+
+## 2026-12-16 — Continue the trace into the restoration note
+
+The user asked for the final paragraph to join the memory trace and for
+the bit size to drop by one step. The three body paragraphs share one
+history with 2 × 2 CSS pixels per bit. The italic note, including the
+original-page link, can now be covered. The link becomes legible again on
+hover or keyboard focus. The separate copyright line remains untouched.
+
+The keyboard check exposed SDL consuming Tab on the canvas. The Dragon
+page now lets the browser move focus from the flower to the link and back.
+Rebuilt both ZIPs and ran `npm --prefix wasm run test:dragon` in Chrome
+and Firefox. The tests compared every contact pixel in the three masks,
+reconstructed Float32 bytes from the 2 × 2 cells, and checked buffer wrap,
+reflow, link focus, reset, rotation and incision. Chrome also passed touch
+entry. In a separate pointer sweep the note went from 10.2% to 98.3%
+coverage. The captures are `fine-trace-{partial,memory}.png` under
+`wasm/build-dragon/validation/`.

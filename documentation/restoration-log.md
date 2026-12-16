@@ -1198,3 +1198,14 @@ Rebuilt `docs/` from `db174d1` with `./publish-wasm.sh` and verified all
 44 manifest entries. Chrome and Firefox each loaded 32 matching resources
 from the local project URL. The 480-pixel calendar, incision, held refill,
 three traces, link and Escape all passed in the packaged site.
+
+## 2026-12-16 — Link “Original page” to Maeda Studio
+
+The user supplied the public Calendar #3 URL. Both WebAssembly packages
+now take it from the archived page's requested URL in the manifest. The
+server returned HTTP 200 with all four parameters intact. Each package
+still includes a byte-identical copy of the archived HTML.
+
+Rebuilt both ZIPs and ran `npm --prefix wasm run test:dragon` in Chrome
+and Firefox. Both browsers resolved the public URL on opening, while
+the trace covered the note, and after Escape.

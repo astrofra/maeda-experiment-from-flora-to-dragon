@@ -58,7 +58,8 @@ in the current frame. The pen and fading echoes are drawn afterward.
 Each paragraph has its own persistent [contact mask](../wasm/web/trace.js).
 Touched pixels remain opaque as the outline moves away. The spaces between
 the paragraphs and the copyright line stay clear. The trace can cover the
-“Original page” link. Hover over the link or focus it with Tab to read it again.
+“Original page” link to [Maeda Studio](https://maedastudio.com/1997/cal3/index.php?category=all&next=exists&prev=exists&this=flora_calendar).
+Hover over the link or focus it with Tab to read it again.
 HTML still sets the line breaks and remains readable to assistive technology.
 The position of the text has no influence on the flower's motion.
 

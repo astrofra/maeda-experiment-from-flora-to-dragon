@@ -2,6 +2,7 @@
 """Build the static site from archived HTML and originals, then ZIP its contents."""
 import argparse
 import hashlib
+from html import escape
 import json
 from pathlib import Path
 import re
@@ -14,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'dist/wasm'
 
 
-def adapted_html(dragon=False):
+def adapted_html(original_url, dragon=False):
     html = (ROOT / 'archive/pages/page.html').read_text(encoding='latin-1')
     html, count = re.subn(r'<APPLET\b.*?</APPLET>', '''<!-- Restored C++11/WebAssembly applet. Original HTML is in original-page.html. -->
            <canvas id="canvas" width="400" height="400" tabindex="0"
@@ -44,7 +45,7 @@ def adapted_html(dragon=False):
         note += 'Move to resize. Click or tap to change petals. Esc restores the calendar. '
     else:
         note += 'Move the pointer to change size; click or tap to change the petals. '
-    html = html.replace(old_note, note + '<a href="original-page.html">Original page</a>.')
+    html = html.replace(old_note, note + f'<a href="{escape(original_url)}">Original page</a>.')
     html = html.replace('</HEAD>', '<link rel="stylesheet" href="flora.css">\n'
                         '<link rel="icon" href="data:,">\n</HEAD>')
     html = html.replace('</BODY>', '<script type="module" src="bootstrap.js"></script>\n</BODY>')
@@ -84,7 +85,12 @@ def main():
     with tempfile.TemporaryDirectory(prefix='flora-package-', dir=OUTPUT) as scratch:
         site = Path(scratch) / site_name
         site.mkdir()
-        (site / 'index.html').write_bytes(adapted_html(dragon))
+        manifest = (ROOT / 'archive/manifest.jsonl').read_text().splitlines()
+        originals = [item for item in map(json.loads, manifest)
+                     if item['local_path'].startswith(('archive/pages/', 'archive/assets/'))]
+        original_url = next(item['requested_url'] for item in originals
+                            if item['local_path'] == 'archive/pages/page.html')
+        (site / 'index.html').write_bytes(adapted_html(original_url, dragon))
         shutil.copy2(ROOT / 'archive/pages/page.html', site / 'original-page.html')
         shutil.copytree(ROOT / 'archive/assets', site / 'assets')
         (site / 'page-assets').mkdir()
@@ -107,8 +113,6 @@ def main():
                             'Petal outlines crossing the three paragraphs below the flower reveal bits\n'
                             'of the gesture and curve data. The buffer lives only in this page.\n'
                             'Space pauses recording. R clears the trace. Escape restores the calendar.\n')
-        originals = [json.loads(line) for line in (ROOT / 'archive/manifest.jsonl').read_text().splitlines()
-                     if json.loads(line)['local_path'].startswith(('archive/pages/', 'archive/assets/'))]
         for item in originals:
             if hashlib.sha256((ROOT / item['local_path']).read_bytes()).hexdigest() != item['sha256']:
                 raise ValueError('Original hash mismatch: ' + item['local_path'])

@@ -12,6 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const scratch = await mkdtemp(path.join(tmpdir(), 'Flora Dragon été '));
 const captures = path.join(root, 'wasm/build-dragon/validation');
 const names = {original: 'flora-calendar', dragon: 'flora-dragon'};
+const originalURL = 'https://maedastudio.com/1997/cal3/index.php?category=all&next=exists&prev=exists&this=flora_calendar';
 const mime = {'.html': 'text/html; charset=iso-8859-1', '.js': 'text/javascript',
   '.wasm': 'application/wasm', '.css': 'text/css', '.gif': 'image/gif'};
 const server = createServer(async (request, response) => {
@@ -268,6 +269,7 @@ try {
 
       const still = async name => {
         await open(page, name, true);
+        assert.equal(await page.getByRole('link', {name: 'Original page'}).getAttribute('href'), originalURL);
         if (name === names.original) {
           await page.addStyleTag({content: 'table {zoom:1.2} #canvas {outline:1px solid #888}'});
         }
@@ -300,7 +302,6 @@ try {
       const noteBox = await note.boundingBox();
       const noteText = await note.textContent();
       const link = note.getByRole('link', {name: 'Original page'});
-      assert.equal(await link.getAttribute('href'), 'original-page.html');
       const flower = page.locator('#canvas');
       const frame = await flower.boundingBox();
       assert.equal(Math.round(frame.width), 480);
@@ -446,6 +447,7 @@ try {
       await page.keyboard.press('Shift+Tab');
       assert(await flower.evaluate(node => node === document.activeElement));
       await link.hover();
+      assert.equal(await link.getAttribute('href'), originalURL);
       assert.equal(await link.evaluate(a => getComputedStyle(a).position), 'relative');
       await link.click({trial: true});
       await page.setViewportSize({width: 640, height: 680});
@@ -461,7 +463,7 @@ try {
       assert.equal(await instructions.textContent(), instructionText);
       assert.equal(await paragraph.textContent(), originalText);
       assert.equal(await note.textContent(), noteText);
-      assert.equal(await link.getAttribute('href'), 'original-page.html');
+      assert.equal(await link.getAttribute('href'), originalURL);
       await flower.scrollIntoViewIfNeeded();
       const reset = await flower.boundingBox();
       await page.mouse.move(reset.x + 380, reset.y + 210);

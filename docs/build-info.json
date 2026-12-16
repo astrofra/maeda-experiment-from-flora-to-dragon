@@ -23,7 +23,7 @@
     "wasm/src/main.cpp"
   ],
   "assets": "22 unchanged external GIFs, loaded with vendored STB",
-  "source_base_commit": "877137c0fdd9c1e9cb65d00d45615c705672b596",
+  "source_base_commit": "6ed9d65170e2b2811603aa1693ecda4e8a54c4db",
   "sources_sha256": {
     "native-cpp-faithful/src/Ctm.cpp": "3c58cb3f0cbf1104bde811a3ed15081210a7518c27c652cec95ea55c1512bdfa",
     "native-cpp-faithful/src/Ctm.hpp": "f6181a7c173f82a5bd3295f2e20a169dd140ae155aa6c77cd0c8fa874dd23622",
@@ -50,16 +50,15 @@
     "native-sdl2/vendor/stb/stb_image.h": "594c2fe35d49488b4382dbfaec8f98366defca819d916ac95becf3e75f4200b3",
     "wasm/CMakeLists.txt": "5fb22be2a241bfa81b9743c7fb4f21f9d250a27dd037cd18864fbdb818780494",
     "wasm/build.sh": "433228dff65e7bd9dc8a40cff69d8ead29721b19c8e4dd74074d6712c53b91a4",
-    "wasm/package.py": "e12ae77fc63d88a6dce6d6ec135e1fa2d4a5d828b576bd7345be61de89fbe568",
-    "wasm/src/dragon.cpp": "23fd55677ed0fa6b5497629c6888e6f4eb6c849d335f363166742e7c577200ca",
+    "wasm/package.py": "a43e8dde55a1964e1a5d39660b5b69e83d01676d139705cf01aaa834735bca87",
+    "wasm/src/dragon.cpp": "3f81554cd471eff0586cf48add4d2baba040c545d6d1e872766e908f491398fe",
     "wasm/src/dragon.hpp": "1336b1b382383139154ce09cefa696727c7405759e73976b425b8c27fc0fdfaa",
     "wasm/src/main.cpp": "3cdec34f034649150c1d731d4126b83a22cd96cbb50c1af9a6fa035a316cb2e1",
     "wasm/web/bootstrap.js": "783544b0858316c20e8afbeab3cf648b1ad66447ce22e4ff288a9b039a1c19ea",
-    "wasm/web/dragon.css": "219c11b04d7667a2f58f89b0978d907c9daa2ad1ac760c0b744c50a5539f3f76",
-    "wasm/web/dragon.js": "b1e86cd81d48b550850c58eefced7fa60101765adecd8426f1a12462797eea42",
-    "wasm/web/flora-mincho-OFL.txt": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
-    "wasm/web/flora-mincho.woff": "50ae88ee073474e5808b2b68b7ff4a1cff6f3da09142b5892f0366e13b3b7244",
-    "wasm/web/flora.css": "2e42cf1578c068d91129e924973ce5eaf105a81536dd52b74a60fbf4c17e5be2"
+    "wasm/web/dragon.css": "ddb459d1751f52e0a507564b4d4927ee47e8b7e3180876db3d3b0ce500c1c45e",
+    "wasm/web/dragon.js": "2399fd2f827c902b2687e145c693973d7ff07ba19fb1b855a6640ccadc3db304",
+    "wasm/web/flora.css": "2e42cf1578c068d91129e924973ce5eaf105a81536dd52b74a60fbf4c17e5be2",
+    "wasm/web/trace.js": "97ba45ab0bb2de52f9c7109dba79f922552b44a6c291d28844ee94f479f99872"
   },
   "extrapolation": "flora-dragon"
 }

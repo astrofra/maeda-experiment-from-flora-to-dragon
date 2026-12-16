@@ -36,8 +36,6 @@ Hold or drag on the flower, or focus it and press Enter. Move anywhere
 to change the shape. Drag across a petal to cut it. Keep holding to
 fill. Right-drag to unfold the ring, or right-click to open or seal it.
 Scroll to explore generations. Shift-scroll changes the petal count.
-Escape restores the calendar and English text.
-
-Japanese excerpt: Banana Yoshimoto, ムーンライト・シャドウ (Moonlight Shadow).
-Quoted in Yuka Mizuta’s Osaka Kyoiku University thesis, chapter 2.
-Source: https://www.osaka-kyoiku.ac.jp/~kokugo/nonami/99soturon/mizuta/mizuta.html
+Petals crossing the description reveal bits of the live gesture and
+curve data. The rolling buffer lives only in this page. Space pauses
+recording. R clears the trace. Escape restores the calendar.

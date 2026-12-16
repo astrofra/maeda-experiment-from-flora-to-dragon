@@ -1091,3 +1091,10 @@ sweeping slowly right exposed 27% of the paragraph. Sweeping opposite
 corners brought coverage to 100%. The trace stayed byte-identical as the
 flower continued rotating after the pointer settled. Local captures are
 in `wasm/build-dragon/validation/trace-{calendar,partial,memory}.png`.
+
+Ran `./publish-wasm.sh` from `6ed9d65`. The [Pages folder](../docs/)
+matches the extracted site, including all 44 files in the manifest. Removed
+the retired font and its notice from the previous package. Chrome and
+Firefox loaded 32 matching resources each over local HTTP at the project
+path. Both exercised the enlarged calendar, trace, incision and refill.
+The checks on both final ZIPs passed again.

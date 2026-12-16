@@ -1003,3 +1003,17 @@ hold and reveal at a mobile viewport. The WebKit
 runner failed during launch on this host and Safari automation is disabled.
 The five native CTest checks passed. The [Flora Dragon notes](flora-dragon.md)
 record the source for the Japanese excerpt, build steps and stills.
+
+## 2026-12-16 — Publish Flora Dragon from docs/
+
+The user requested an executable script to populate the GitHub Pages folder
+with the complete WebAssembly page and approved publication on `extrapolation`.
+The [script](../publish-wasm.sh) runs the existing Dragon build and checks
+the package hashes before and after copying. It preserves unrelated files
+and adds `.nojekyll`. The branch previously served a short test page.
+
+Invoked the script from outside the repository, then repeated it from the
+project root. All 47 files matched across runs. Chrome and Firefox fetched
+32 resources under the project URL path on a local HTTP server. The downloaded
+bytes matched the manifest through the first Japanese text reveal. The ZIP
+tests also passed, including the Chromium touch simulation.

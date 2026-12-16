@@ -9,3 +9,5 @@ native-c17/vendor/stb/LICENSE -whitespace
 native-c17-aligned/vendor/stb/stb_image.h -whitespace
 native-c17-aligned/vendor/stb/LICENSE -whitespace
 wasm/licenses/*.txt -whitespace
+# GitHub Pages serves the package byte for byte, including archived HTML.
+docs/** -text -whitespace

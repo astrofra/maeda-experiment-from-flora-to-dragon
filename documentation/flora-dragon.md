@@ -55,3 +55,11 @@ characters, then compares their initial screenshots at a fixed date and
 animation frame. It checks the first overflow, binary masks and persistence
 across bites, scrolling and resizing, wheel input, steering and reset.
 Reference stills are in `wasm/build-dragon/validation/`.
+
+## GitHub Pages
+
+Run `./publish-wasm.sh` to rebuild Flora Dragon, verify the package, and
+copy the complete site into `docs/`. The script uses `rsync` and `shasum`.
+It checks the published files against the same SHA-256 manifest and adds
+`.nojekyll` for direct static serving. Commit and push the updated `docs/`
+on `extrapolation` to deploy the [project page](https://astrofra.github.io/maeda-experiment-from-flora-to-dragon/).

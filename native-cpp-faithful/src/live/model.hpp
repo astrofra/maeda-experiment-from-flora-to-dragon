@@ -26,6 +26,14 @@ struct Cubic {
 };
 typedef std::array<Cubic,fragmentCount> Contour;
 
+struct ProfilePetal {
+    std::array<Cubic,4> curves;
+    double seam;
+};
+
+ProfilePetal profilePetal(const cal2panel& reference, const std::array<double,8>& seed,
+                          double u, double growth);
+
 struct Pose {
     Point center;
     double angle, scale;

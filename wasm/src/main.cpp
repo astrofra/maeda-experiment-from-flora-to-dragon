@@ -1,5 +1,8 @@
 // Browser host for the unchanged native-cpp-faithful artwork classes.
 #include "cal2.hpp"
+#ifdef FLORA_DRAGON
+#include "dragon.hpp"
+#endif
 #include <SDL.h>
 #include <emscripten.h>
 #include <emscripten/html5.h>
@@ -100,6 +103,15 @@ bool visibilityChanged(int, const EmscriptenVisibilityChangeEvent* event, void* 
 // Small deterministic hooks exercise the shipped binary and SDL canvas.
 // --test disables automatic frames; it is used only by the browser validator.
 extern "C" {
+#ifdef FLORA_DRAGON
+EMSCRIPTEN_KEEPALIVE void flora_dragon_enter(int active) {
+    if (!application) return;
+    auto& panel = application->calendar();
+    if (active) dragon::capture(panel);
+    panel.npetals = active ? 1 : 14;
+    if (application->manual) application->draw();
+}
+#endif
 EMSCRIPTEN_KEEPALIVE int flora_test_step(double time, int x, int y, int releases, int month, int day) {
     if (!application || !application->manual) return 1;
     try {

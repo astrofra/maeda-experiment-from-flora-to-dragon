@@ -121,6 +121,13 @@ std::array<Cubic,2> Cubic::halves() const {
 }
 Point Pose::map(Point local) const { return center + rotate(local * scale, angle); }
 
+ProfilePetal profilePetal(const cal2panel& reference, const std::array<double,8>& seed,
+                          double u, double growth) {
+    const Petal start{seed[0],seed[1],seed[2],seed[3],seed[4],seed[5],seed[6],seed[7]};
+    const Petal petal = start.toward(preset(reference, 4).toward(preset(reference, 6), u), growth);
+    return {petal.curves(), petal.seam()};
+}
+
 Contour closeContour(const Contour& contour, double strength) {
     Contour closed = {};
     const Point start = contour.front().a;

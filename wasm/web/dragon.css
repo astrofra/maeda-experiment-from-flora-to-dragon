@@ -1,0 +1,43 @@
+@font-face {
+  font-family: "Flora Mincho";
+  src: url("flora-mincho.woff") format("woff");
+  font-display: swap;
+}
+
+#flora-dragon {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 1;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+.flora-bitten {
+  position: relative;
+}
+
+.flora-bitten > span {
+  display: block;
+  mask-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.flora-bitten > .flora-japanese {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-family: "Flora Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+  letter-spacing: .03em;
+  pointer-events: none;
+  line-break: strict;
+}
+
+.flora-japanese > cite {
+  display: block;
+  font-size: .82em;
+  font-style: normal;
+}
+
+.flora-bitten > [hidden] {
+  display: none;
+}

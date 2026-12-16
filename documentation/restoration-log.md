@@ -971,3 +971,35 @@ checks a fractional intermediate contour, and checks reverse scrolling across
 the cycle boundary. All five CTest checks pass. SDL input was also exercised
 through the extracted 1.2 bundle with a held cut, forward and reverse wheel
 commands, and a horizontal Shift-wheel event for the copy count.
+
+## 2026-12-16 — Flora leaves the applet
+
+The user asked for the restored web page to open with its existing visual
+appearance, then let the extrapolated dragon leave the black canvas and bite
+Japanese writing into the English description. The annotated
+`extrapolation-phase-2-complete` tag marks `9db0e4f`, the end of the native
+live experiment and the starting point for the browser work. The original
+suggestion of Tanizaki changed to an excerpt from Banana Yoshimoto's
+*Moonlight Shadow*, using the university thesis supplied by the user.
+
+The separate `--dragon` WebAssembly build starts the profile at the running
+calendar's current petal controls. After a hold, its thirteen closed
+silhouettes grow into the earlier dragon study at `u = 1.39`. The two last
+copies articulate its jaws. Fixed-point tessellation comes from the faithful
+C++ port, while the browser projects the polygons onto a transparent
+two-pixel grid across the page. The opening between the lips produces the
+common binary mask for both text layers. Each closed bite deposits the
+footprint of the open mouth, so the marks persist as the dragon continues
+probing the paragraph.
+
+Browser validation served extracted ZIPs from a path with spaces and accented
+characters. At a fixed date and frame, the new opening matched the restored
+page pixel for pixel in Chrome and Firefox. The tests exercised a short
+click, a long hold, drawing beyond the black square, cumulative complementary
+masks, the bundled Japanese font, the wheel, dragging, resize and reset.
+In a separate Chrome playback with a controlled clock, Japanese mask coverage
+reached 51%, 87% and 97% after 11, 27 and 43 seconds. Chrome also ran a touch
+hold and reveal at a mobile viewport. The WebKit
+runner failed during launch on this host and Safari automation is disabled.
+The five native CTest checks passed. The [Flora Dragon notes](flora-dragon.md)
+record the source for the Japanese excerpt, build steps and stills.

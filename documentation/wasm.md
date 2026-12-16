@@ -1,5 +1,8 @@
 # Flora WebAssembly package
 
+For the page-wide extrapolation with the dragon and Japanese text, see
+[Flora Dragon](flora-dragon.md).
+
 ## Architecture and preservation
 
 Since 2026-10-02, the browser adapter compiles the same recovered classes and

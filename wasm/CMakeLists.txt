@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 project(flora_wasm LANGUAGES CXX)
+option(FLORA_DRAGON "Build the page-wide Flora extrapolation" OFF)
 if(NOT EMSCRIPTEN)
     message(FATAL_ERROR "Configure through emcmake, or use ../build-wasm.sh")
 endif()
@@ -21,8 +22,14 @@ target_include_directories(flora SYSTEM PRIVATE "${resources}/vendor/stb")
 target_compile_definitions(flora PRIVATE SDL_MAIN_HANDLED)
 target_compile_options(flora PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off
     -sUSE_SDL=2 -fexceptions)
+set(runtime_methods "['FS']")
+if(FLORA_DRAGON)
+    target_sources(flora PRIVATE src/dragon.cpp "${faithful}/src/live/model.cpp")
+    target_compile_definitions(flora PRIVATE FLORA_DRAGON)
+    set(runtime_methods "['FS','HEAP32']")
+endif()
 target_link_options(flora PRIVATE
     -sUSE_SDL=2 -fexceptions -sMODULARIZE=1 -sEXPORT_ES6=1
     -sEXPORT_NAME=createFlora -sENVIRONMENT=web -sALLOW_MEMORY_GROWTH=1
-    -sFORCE_FILESYSTEM=1 "-sEXPORTED_RUNTIME_METHODS=['FS']")
+    -sFORCE_FILESYSTEM=1 "-sEXPORTED_RUNTIME_METHODS=${runtime_methods}")
 set_target_properties(flora PROPERTIES SUFFIX ".js")

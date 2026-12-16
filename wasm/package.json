@@ -2,6 +2,6 @@
   "name": "flora-wasm-validation",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node validate.mjs" },
+  "scripts": { "test": "node validate.mjs", "test:dragon": "node validate-dragon.mjs" },
   "devDependencies": { "playwright": "1.63.0" }
 }

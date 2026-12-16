@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build the static site from archived HTML and originals, then ZIP its contents."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -13,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'dist/wasm'
 
 
-def adapted_html():
+def adapted_html(dragon=False):
     html = (ROOT / 'archive/pages/page.html').read_text(encoding='latin-1')
     html, count = re.subn(r'<APPLET\b.*?</APPLET>', '''<!-- Restored C++11/WebAssembly applet. Original HTML is in original-page.html. -->
            <canvas id="canvas" width="400" height="400" tabindex="0"
@@ -44,42 +45,70 @@ def adapted_html():
     html = html.replace('</HEAD>', '<link rel="stylesheet" href="flora.css">\n'
                         '<link rel="icon" href="data:,">\n</HEAD>')
     html = html.replace('</BODY>', '<script type="module" src="bootstrap.js"></script>\n</BODY>')
+    if dragon:
+        html = html.replace('<h3>From a series', '<h3 id="flora-description">From a series')
+        html = html.replace('</HEAD>', '<link rel="stylesheet" href="dragon.css">\n</HEAD>')
+        html = html.replace('</BODY>', '<script type="module" src="dragon.js"></script>\n</BODY>')
+        html = html.replace('click or tap to change petals.">', 'click or tap to change petals. '
+                            'Hold or press Enter to let it escape. Press Escape to return.">')
     return html.encode('latin-1')
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('build', nargs='?', choices=['build', 'build-dragon'], default='build')
+    build_dir = ROOT / 'wasm' / parser.parse_args().build
+    dragon = build_dir.name == 'build-dragon'
+    site_name = 'flora-dragon' if dragon else 'flora-calendar'
+    web_files = ['bootstrap.js', 'flora.css']
+    if dragon:
+        web_files += ['dragon.js', 'dragon.css', 'flora-mincho.woff']
     OUTPUT.mkdir(parents=True, exist_ok=True)
     # Construct a complete package first. Failure leaves the previous one intact.
     with tempfile.TemporaryDirectory(prefix='flora-package-', dir=OUTPUT) as scratch:
-        site = Path(scratch) / 'flora-calendar'
+        site = Path(scratch) / site_name
         site.mkdir()
-        (site / 'index.html').write_bytes(adapted_html())
+        (site / 'index.html').write_bytes(adapted_html(dragon))
         shutil.copy2(ROOT / 'archive/pages/page.html', site / 'original-page.html')
         shutil.copytree(ROOT / 'archive/assets', site / 'assets')
         (site / 'page-assets').mkdir()
         for name in ('main.css', 'bannerw.gif'):
             shutil.copy2(ROOT / 'archive/pages/resources' / name, site / 'page-assets' / name)
         for name in ('flora.js', 'flora.wasm'):
-            shutil.copy2(ROOT / 'wasm/build' / name, site / name)
-        for name in ('bootstrap.js', 'flora.css'):
+            shutil.copy2(build_dir / name, site / name)
+        for name in web_files:
             shutil.copy2(ROOT / 'wasm/web' / name, site / name)
         shutil.copytree(ROOT / 'wasm/licenses', site / 'licenses')
         shutil.copy2(ROOT / 'native-sdl2/vendor/stb/LICENSE', site / 'licenses/STB.txt')
         shutil.copy2(ROOT / 'wasm/UPLOAD.txt', site / 'UPLOAD.txt')
+        if dragon:
+            shutil.copy2(ROOT / 'wasm/web/flora-mincho-OFL.txt', site / 'licenses/Flora-Mincho-OFL.txt')
+            with (site / 'UPLOAD.txt').open('a', encoding='utf-8') as notes:
+                notes.write('\nFlora Dragon edition\n\n'
+                            'Hold the flower for about a second, or focus it and press Enter.\n'
+                            'Drag to steer the dragon. Scroll the wheel over the black square to\n'
+                            'vary its shape. Escape restores the flower and English text.\n\n'
+                            'Japanese excerpt: Banana Yoshimoto, ムーンライト・シャドウ (Moonlight Shadow).\n'
+                            'Quoted in Yuka Mizuta’s Osaka Kyoiku University thesis, chapter 2.\n'
+                            'Source: https://www.osaka-kyoiku.ac.jp/~kokugo/nonami/99soturon/mizuta/mizuta.html\n')
         originals = [json.loads(line) for line in (ROOT / 'archive/manifest.jsonl').read_text().splitlines()
                      if json.loads(line)['local_path'].startswith(('archive/pages/', 'archive/assets/'))]
         for item in originals:
             if hashlib.sha256((ROOT / item['local_path']).read_bytes()).hexdigest() != item['sha256']:
                 raise ValueError('Original hash mismatch: ' + item['local_path'])
         (site / 'provenance.json').write_text(json.dumps(originals, indent=2) + '\n')
-        commands = json.loads((ROOT / 'wasm/build/compile_commands.json').read_text())
+        commands = json.loads((build_dir / 'compile_commands.json').read_text())
         compiled = sorted({Path(command['file']).resolve() for command in commands})
         source_files = set(compiled)
         for folder, pattern in [('native-cpp-faithful/src', '*.hpp'),
-                                ('native-sdl2/src', 'assets.hpp'), ('wasm/web', '*'),
+                                ('native-sdl2/src', 'assets.hpp'),
                                 ('native-sdl2/vendor/stb', '*'), ('wasm', 'CMakeLists.txt'),
                                 ('wasm', '*.sh'), ('wasm', '*.py')]:
             source_files.update(path for path in (ROOT / folder).glob(pattern) if path.is_file())
+        source_files.update(ROOT / 'wasm/web' / filename for filename in web_files)
+        if dragon:
+            source_files.update([ROOT / 'wasm/src/dragon.hpp', ROOT / 'native-cpp-faithful/src/live/model.hpp',
+                                 ROOT / 'wasm/web/flora-mincho-OFL.txt'])
         build = dict(emscripten=subprocess.check_output(['emcc', '--version'], text=True).splitlines()[0],
                      language='C++11', sdl='2.32.8', stb='2.30', logical_size=[400, 400],
                      artwork_source='native-cpp-faithful',
@@ -88,11 +117,13 @@ def main():
                      source_base_commit=subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip(),
                      sources_sha256={str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
                         for path in sorted(source_files)})
+        if dragon:
+            build['extrapolation'] = 'flora-dragon'
         (site / 'build-info.json').write_text(json.dumps(build, indent=2) + '\n')
         files = sorted(path for path in site.rglob('*') if path.is_file())
         (site / 'SHA256SUMS').write_text(''.join(
             f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(site).as_posix()}\n' for path in files))
-        archive = Path(scratch) / 'flora-calendar.zip'
+        archive = Path(scratch) / (site.name + '.zip')
         with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as out:
             for path in sorted(site.rglob('*')):
                 if path.is_file():
@@ -102,7 +133,7 @@ def main():
             shutil.rmtree(destination)
         shutil.move(str(site), destination)
         archive.replace(OUTPUT / archive.name)
-    print(f'Upload directory: {destination}\nZIP: {OUTPUT / "flora-calendar.zip"}')
+    print(f'Upload directory: {destination}\nZIP: {OUTPUT / archive.name}')
 
 
 if __name__ == '__main__':

@@ -23,7 +23,7 @@
     "wasm/src/main.cpp"
   ],
   "assets": "22 unchanged external GIFs, loaded with vendored STB",
-  "source_base_commit": "db174d1c1cb49a37ba4b8549f2602f557d7c508d",
+  "source_base_commit": "52144698cf09dbb2b17760c0261e101231f2be52",
   "sources_sha256": {
     "native-cpp-faithful/src/Ctm.cpp": "3c58cb3f0cbf1104bde811a3ed15081210a7518c27c652cec95ea55c1512bdfa",
     "native-cpp-faithful/src/Ctm.hpp": "f6181a7c173f82a5bd3295f2e20a169dd140ae155aa6c77cd0c8fa874dd23622",
@@ -50,7 +50,7 @@
     "native-sdl2/vendor/stb/stb_image.h": "594c2fe35d49488b4382dbfaec8f98366defca819d916ac95becf3e75f4200b3",
     "wasm/CMakeLists.txt": "5fb22be2a241bfa81b9743c7fb4f21f9d250a27dd037cd18864fbdb818780494",
     "wasm/build.sh": "433228dff65e7bd9dc8a40cff69d8ead29721b19c8e4dd74074d6712c53b91a4",
-    "wasm/package.py": "09ed460d1ac408b76321c5a138f62f05c34640ee88e3f2c59c9c638b4502a88c",
+    "wasm/package.py": "179fa9e63399222ac58838e9af8cb16b14d986b3e775e0bc38096119b0a671d2",
     "wasm/src/dragon.cpp": "d4fc99890f6b1f16fbcb138506a4708d7ec31afb9f25158140a4d7b5baeb688b",
     "wasm/src/dragon.hpp": "1336b1b382383139154ce09cefa696727c7405759e73976b425b8c27fc0fdfaa",
     "wasm/src/main.cpp": "fc6f623c2a68cc7d14b6eeaa321f7c5d628bf2fc6acf388b486a9bbaefccae14",

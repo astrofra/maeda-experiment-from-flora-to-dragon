@@ -1209,3 +1209,8 @@ still includes a byte-identical copy of the archived HTML.
 Rebuilt both ZIPs and ran `npm --prefix wasm run test:dragon` in Chrome
 and Firefox. Both browsers resolved the public URL on opening, while
 the trace covered the note, and after Escape.
+
+Rebuilt `docs/` from `5214469` with `./publish-wasm.sh`. Verified the
+package hashes and intercepted the outgoing navigation after contact.
+A mouse click in Chrome and Tab followed by Enter in Firefox both
+requested the exact Maeda Studio URL.

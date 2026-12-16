@@ -1098,3 +1098,31 @@ the retired font and its notice from the previous package. Chrome and
 Firefox loaded 32 matching resources each over local HTTP at the project
 path. Both exercised the enlarged calendar, trace, incision and refill.
 The checks on both final ZIPs passed again.
+
+## 2026-12-16 — Draw the trace with the petal outlines
+
+The user asked for the trace to continue into the instructions, with
+smaller pixels and contact limited to the border of the dragon. The
+instructions should explain the incision and the other studio gestures.
+Keep the coloured fill and the two-pixel drawing grid. Reduce each memory
+bit from four to three CSS pixels per side. Give the two paragraphs
+separate contact masks and a single history, leaving their margin and the
+return instructions clear.
+
+The [renderer](../wasm/web/dragon.js) now tracks the pixels drawn by the
+line routine. Each fill removes any hidden outlines from the current frame
+before its own line is drawn. The two canvases read successive rows of the
+[same gesture buffer](../wasm/web/trace.js). Wider rows continue into
+the next byte after the first 128 columns. The Dragon page explains how
+to enter, cut, refill, scroll and pull. The Escape reminder stays legible.
+
+Ran `./build-wasm.sh`, `./build-wasm.sh --dragon` and
+`npm --prefix wasm run test:dragon`. Chrome and Firefox passed the fixed
+frame comparison through the description. The new overlap fixture checks
+every pixel of both paragraphs against two visible edges and a completely
+hidden smaller petal. The colour layer kept its filled interior. The tests
+also checked three-pixel blocks, byte recovery, reset, reflow and a touch
+hold in Chromium. A live Chrome trial at 1024 × 1060 left traces on 67.9%
+of the description and 8.8% of the instructions before further sweeps took
+the coverage to 100% and 99.4%. These are observations of a gesture, not
+programmed thresholds. The user approved the GitHub Pages update.

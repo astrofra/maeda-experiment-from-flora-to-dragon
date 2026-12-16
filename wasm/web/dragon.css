@@ -2,7 +2,7 @@
    the 525px tables, at 120%, fit between the default body margins. */
 @media (min-width: 646px) {
   table { zoom: 1.2; }
-  #flora-trace { zoom: calc(1 / 1.2); }
+  .flora-trace { zoom: calc(1 / 1.2); }
 }
 
 #canvas { outline: 1px solid #888; }
@@ -27,11 +27,11 @@
   image-rendering: pixelated;
 }
 
-.flora-live #flora-description {
+.flora-live #flora-description, .flora-live #flora-instructions {
   position: relative;
 }
 
-#flora-trace {
+.flora-trace {
   position: absolute;
   inset: 0 auto auto 0;
   pointer-events: none;

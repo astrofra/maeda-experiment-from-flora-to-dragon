@@ -5,9 +5,9 @@ pixels wide, the archived tables appear at 120%. The 400 × 400 calendar
 then occupies a 480 × 480 square. The pen uses the inverse display scale
 so a cut always crosses the point under the pointer.
 
-A short click cycles the original petals. Hold the button for a moment,
-start a cut directly on the flower, or
-focus the canvas and press Enter to play across the page. A hold near the
+A short click cycles the original petals. Hold the button for a moment
+and release, start a cut directly on the flower, or focus the canvas and
+press Enter to play across the page. A hold near the
 center starts with a compact flower. Near the right edge the green petals
 begin to separate. Enter starts close to the `u = 1.39` dragon study.
 
@@ -27,7 +27,7 @@ begin to separate. Enter starts close to the `u = 1.39` dragon study.
 | R | Reset the studio and restore the English text. |
 | Escape | Return to the original calendar and English text. |
 
-## When a petal meets the paragraph
+## When a petal crosses the text
 
 The WebAssembly build runs the [Flora Live](flora-live.md) C++ studio. Its
 first frame inherits the running calendar's petal, size, color and rotation.
@@ -42,36 +42,41 @@ grid. The original Ctm tessellator subdivides the cubics. The browser uses
 the even-odd rule for intact petals. After an incision, it also fills enclosed
 loops by following gaps between scanlines, including beyond the viewport.
 
-Only a live petal can mark the description. At each frame
-[the trace](../wasm/web/trace.js) checks the occupied pixels before the
-pen and echoes are drawn. A touched pixel permanently becomes opaque.
-Every untouched pixel stays transparent above the original English text.
-The HTML still sets the line breaks and remains readable to assistive
-technology. The paragraph has no influence on the flower's motion.
+Only the visible outlines of live petals mark the description and
+instructions. The [renderer](../wasm/web/dragon.js) records the exact
+pixels of each outline. A filled petal hides any earlier lines beneath it
+in the current frame. The pen and fading echoes are drawn afterward.
+
+Each paragraph has its own persistent [contact mask](../wasm/web/trace.js).
+Touched pixels remain opaque as the outline moves away. The spaces between
+the paragraphs, the Escape hint and the original-page link stay clear.
+HTML still sets the line breaks and remains readable to assistive technology.
+The position of the text has no influence on the flower's motion.
 
 ## Reading the memory
 
 Try holding the center, moving slowly toward the right edge, then bringing
-the flower back inside its square. The bits remain where the petals crossed
-the text. Sweep the corners of the page to expose more. When every pixel
-has been touched, the paragraph is entirely black and white.
+the flower back inside its square. The bits remain where the edges crossed
+the text. Sweep the corners of the page to reach the instructions. Repeated
+passes build up a black and white image across both paragraphs.
 
 [The WebAssembly adapter](../wasm/src/dragon.cpp) captures a 64-byte record
 from each live scene. The first eight Float32 values describe the pointer
 in studio coordinates, scale, opening, fill, incision word, copy count and
 preset pair. The other eight hold control point coordinates and an angle.
-The browser copies these bytes into a circular buffer with one record per
-four-pixel row. It fills the rows on successive frames, then overwrites
+The two paragraphs use successive rows of a single circular buffer with
+one record per three-pixel row. It fills on successive frames, then overwrites
 the oldest record at most twelve times a second while the gesture or its
 transitions change. Rotation alone can expose more of the bitmap without
 erasing the last gesture.
 
-Each square of 4 × 4 CSS pixels displays one bit. Neighbouring columns
+Each square of 3 × 3 CSS pixels displays one bit. Neighbouring columns
 alternate bits from a gesture value and a geometry value. The top quarter
 reads the most significant byte of each float. Successive quarters read
-the remaining bytes in descending order. Stable exponents form vertical
+the remaining bytes in descending order. After 128 columns the row
+continues with the next byte of each float. Stable exponents form vertical
 strokes. Small changes in control points break them into dots. Only the
-part of a square actually touched by a petal becomes visible.
+part of a square touched by a visible outline appears.
 
 The samples stay in memory on this page. There is no random source,
 texture file, persistent storage or telemetry upload. R and Escape clear
@@ -94,9 +99,10 @@ npm --prefix wasm run test:dragon
 ```
 
 The validator extracts both ZIPs under a path containing spaces and accented
-characters, then compares their initial screenshots at a fixed date and
-animation frame at the same display scale. It checks rotation about the
-calendar, overflow, exact contact, binary pixels, ring wrap, idle retention,
+characters, then compares their initial appearance through the description
+at a fixed date, animation frame and display scale. It checks rotation about
+the calendar, overflow, visible and hidden edges, both paragraph masks,
+binary pixels, ring wrap, idle retention,
 incisions outside the frame, held refill, wheel input, secondary gestures,
 scrolling, resizing and reset.
 Reference stills are in `wasm/build-dragon/validation/`.

@@ -37,8 +37,8 @@ async function open(page, name, test = false) {
   await page.waitForFunction(() => document.querySelector('#canvas').dataset.state === 'ready');
 }
 
-async function readTrace(page) {
-  return page.locator('#flora-trace').evaluate(canvas => {
+async function readTrace(page, target = '#flora-trace') {
+  return page.locator(target).evaluate(canvas => {
     const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
     const pixels = new Uint32Array(data.buffer);
     if (!pixels.every(value => !value || value === 0xff000000 || value === 0xffffffff)) {
@@ -48,8 +48,54 @@ async function readTrace(page) {
   });
 }
 
-// Drive the real trace with known Float32 bytes and isolated petal pixels.
-// An odd paragraph origin splits both a 2px petal and a 4px memory block.
+// Feed the page renderer one stationary frame. A small petal is entirely
+// behind a larger one whose two vertical sides cross both paragraphs.
+async function verifyOutlines(page) {
+  await page.evaluate(() => {
+    const flower = document.querySelector('#canvas');
+    const rect = flower.getBoundingClientRect();
+    const scale = rect.width / flower.width;
+    const cx = rect.x + rect.width / 2, cy = rect.y + rect.height / 2;
+    const square = (w, y, h) => [0x00ff00, 5, -w,y, w,y, w,y+h, -w,y+h, -w,y];
+    const frame = [0, 0, 2, 255, 0, 0, ...square(20, 230, 40), ...square(80, 190, 210)];
+    const heap = new Int32Array(frame.length + 16);
+    heap.set(frame);
+    const original = window.floraModule;
+    window.floraModule = {
+      HEAP32: heap, _flora_dragon_enter() {}, _flora_dragon_frame: () => 0,
+      _flora_dragon_sample: () => frame.length * 4,
+    };
+    const key = key => flower.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true}));
+    try {
+      key('Enter');
+      const live = document.querySelector('#flora-dragon').getContext('2d');
+      if (live.getImageData(Math.floor(cx / 2), Math.floor((cy + 250 * scale) / 2), 1, 1)
+        .data[3] !== 255) throw new Error('The petal interior must still be filled');
+      const left = Math.floor((cx - 80 * scale) / 2), right = Math.floor((cx + 80 * scale) / 2);
+      const traces = document.querySelectorAll('.flora-trace');
+      if (traces.length !== 2) throw new Error('Expected two separate trace areas');
+      for (const canvas of traces) {
+        const box = canvas.getBoundingClientRect();
+        const {width, height} = canvas;
+        const rgba = canvas.getContext('2d').getImageData(0, 0, width, height).data;
+        for (let i = 0; i < width * height; i++) {
+          const x = Math.floor((Math.round(box.left) + i % width) / 2);
+          const y = Math.round(box.top) + Math.floor(i / width);
+          const expected = y < innerHeight && (x === left || x === right);
+          if (Boolean(rgba[i * 4 + 3]) !== expected) {
+            throw new Error(`Unexpected outline contact in ${canvas.id} at ${x * 2},${y}`);
+          }
+        }
+      }
+    } finally {
+      key('Escape');
+      window.floraModule = original;
+    }
+  });
+}
+
+// Drive the real trace with known Float32 bytes and isolated outline pixels.
+// An odd paragraph origin splits both a 2px petal and a 3px memory block.
 async function verifyTrace(page) {
   await page.evaluate(async () => {
     const {MemoryTrace, recordSize} = await import('./trace.js');
@@ -57,14 +103,15 @@ async function verifyTrace(page) {
     document.documentElement.classList.add('flora-live');
     paragraph.style.transform = 'translate(1px, 1px)';
     const trace = new MemoryTrace(paragraph);
+    const [area] = trace.areas;
     const rect = paragraph.getBoundingClientRect();
     const left = Math.round(rect.left), top = Math.round(rect.top);
     const stride = Math.ceil(innerWidth / 2);
     const pixels = new Uint32Array(stride * Math.ceil(innerHeight / 2));
     const values = new Float32Array(recordSize / 4);
     const bytes = new Uint8Array(values.buffer);
-    const read = () => new Uint32Array(trace.context.getImageData(0, 0,
-      trace.canvas.width, trace.canvas.height).data.buffer);
+    const read = () => new Uint32Array(area.context.getImageData(0, 0,
+      area.canvas.width, area.canvas.height).data.buffer);
     const check = (pass, reason) => { if (!pass) throw new Error(reason); };
     const contact = (dt = .1) => trace.contact(pixels, stride, 2, bytes, dt);
     const px = Math.floor(left / 2), py = Math.floor(top / 2);
@@ -72,13 +119,13 @@ async function verifyTrace(page) {
     pixels[px + 3 + (py + 4) * stride] = 0xff00ff00;
     values[0] = -1;
     contact();
-    const box = trace.canvas.getBoundingClientRect();
+    const box = area.canvas.getBoundingClientRect();
     check(Math.abs(box.x - left) < .1 && Math.abs(box.y - top) < .1 &&
-      Math.abs(box.width - trace.canvas.width) < .1, 'Trace is off the viewport grid');
+      Math.abs(box.width - area.canvas.width) < .1, 'Trace is off the viewport grid');
     const first = read();
     check(first.some(v => !v) && first.some(Boolean), 'Expected only partial contact');
     check(first.every((v, i) => {
-      const x = left + i % trace.canvas.width, y = top + Math.floor(i / trace.canvas.width);
+      const x = left + i % area.canvas.width, y = top + Math.floor(i / area.canvas.width);
       return Boolean(v) === Boolean(pixels[Math.floor(x / 2) + stride * Math.floor(y / 2)]);
     }), 'Footprint must match every petal pixel');
     check(first[0] === 0xff000000, 'Sign bit of -1 must be black');
@@ -103,7 +150,7 @@ async function verifyTrace(page) {
       for (let field = 0; field < 2; field++) {
         let value = 0;
         for (let bit = 0; bit < 8; bit++) {
-          const i = row * 4 * trace.canvas.width + (2 * bit + field) * 4;
+          const i = row * 3 * area.canvas.width + (2 * bit + field) * 3;
           value = 2 * value + Number(full[i] === 0xff000000);
         }
         check(value === source.getUint8(field * 4 + byte), 'The recorded float byte changed');
@@ -118,12 +165,12 @@ async function verifyTrace(page) {
     contact();
     const wrapped = read();
     check(trace.head === 1 && wrapped[0] === 0xffffffff, 'Sign bit was not replaced on wrap');
-    check(wrapped.slice(4 * trace.canvas.width).every((v, i) =>
-      v === full[4 * trace.canvas.width + i]), 'Wrap changed another row');
+    check(wrapped.slice(3 * area.canvas.width).every((v, i) =>
+      v === full[3 * area.canvas.width + i]), 'Wrap changed another row');
     check(wrapped.every((v, i) => {
-      const x = i % trace.canvas.width, y = Math.floor(i / trace.canvas.width);
-      return v === wrapped[(y - y % 4) * trace.canvas.width + x - x % 4];
-    }), 'A memory cell must span exactly 4 by 4 CSS pixels');
+      const x = i % area.canvas.width, y = Math.floor(i / area.canvas.width);
+      return v === wrapped[(y - y % 3) * area.canvas.width + x - x % 3];
+    }), 'A memory cell must span exactly 3 by 3 CSS pixels');
     trace.reset();
     check(!trace.records.some(Boolean), 'Reset retained gesture data');
     paragraph.style.transform = '';
@@ -168,18 +215,26 @@ try {
           1766000000000, 379, 201, 6, 12, 16)), 0);
         assert.equal(await page.evaluate(() => window.floraModule._flora_test_step(
           1766000002800, 379, 201, 0, 12, 16)), 0);
-        return page.screenshot({fullPage: true});
+        // The studio instructions below the description intentionally differ.
+        const bottom = await page.locator('#canvas').evaluate(canvas =>
+          canvas.closest('h3').nextElementSibling.getBoundingClientRect().bottom);
+        return page.screenshot({clip: {x: 0, y: 0, width: 1024, height: Math.floor(bottom)}});
       };
       const original = await still(names.original);
       const before = await still(names.dragon);
       assert.deepEqual(before, original, `${engine}: idle screenshot must match the restoration`);
       await page.screenshot({path: path.join(captures, `${engine}-opening.png`)});
+      await verifyOutlines(page);
 
       await open(page, names.dragon);
       await verifyTrace(page);
       const paragraph = page.locator('#flora-description');
       const box = await paragraph.boundingBox();
       const originalText = await paragraph.textContent();
+      const instructions = page.locator('#flora-instructions');
+      const instructionsBox = await instructions.boundingBox();
+      const instructionText = await instructions.textContent();
+      assert.match(instructionText, /incision.*holding.*fill.*Scroll/i);
       const flower = page.locator('#canvas');
       const frame = await flower.boundingBox();
       assert.equal(Math.round(frame.width), 480);
@@ -218,18 +273,20 @@ try {
       const state = () => page.evaluate(() => window.studioFrame());
       const overlay = page.locator('#flora-dragon');
       const trace = page.locator('#flora-trace');
+      const lower = page.locator('#flora-instructions-trace');
       await page.mouse.move(cx, cy);
       await page.mouse.down();
       await overlay.waitFor();
       await page.mouse.up();
       await page.waitForTimeout(1200);
       assert.deepEqual(await paragraph.boundingBox(), box, 'No reflow during the takeover');
+      assert.deepEqual(await instructions.boundingBox(), instructionsBox);
       const small = await state();
       assert(small.hull.every(([x, y]) => Math.hypot(x, y) < 200));
       assert(Math.hypot(small.x, small.y) < 1, 'The ring stays on the calendar center');
       await page.waitForTimeout(400);
       assert.notDeepEqual((await state()).hull, small.hull, 'The ring keeps rotating');
-      assert(await trace.isHidden(), 'A small flower cannot alter the text');
+      assert(await trace.isHidden() && await lower.isHidden(), 'A small flower cannot alter the text');
       await page.keyboard.press('Space');
       await page.mouse.move(box.x + 6, box.y + 10);
       await page.mouse.down();
@@ -242,7 +299,7 @@ try {
       assert(Math.abs(sample[0] * scale + cx - (box.x + box.width - 6)) < 1.1);
       assert(Math.abs(sample[1] * scale + cy - (box.y + 10)) < 1.1);
       assert(sample.every(Number.isFinite) && sample.slice(8).some(Boolean));
-      assert(await trace.isHidden(), 'Only petal pixels count, never the incision guide');
+      assert(await trace.isHidden() && await lower.isHidden(), 'The incision guide cannot leave a mark');
       await page.mouse.up();
       await page.keyboard.press('Space');
       await page.mouse.move(960, cy);
@@ -304,13 +361,20 @@ try {
       assert.equal(await page.evaluate(() => window.floraModule._flora_state(1)), 1, 'No hidden SDL click');
       assert.equal(await page.evaluate(() => window.drags), 0);
       assert.equal(await page.evaluate(() => String(getSelection())), '');
+      await page.mouse.move(1010, 880);
+      await lower.waitFor();
+      assert((await readTrace(page, '#flora-instructions-trace')).includes(1), 'Edges reach the instructions');
+      assert.equal(await instructions.textContent(), instructionText);
       await page.setViewportSize({width: 640, height: 680});
       await page.evaluate(() => document.querySelector('#flora-description').scrollIntoView());
       await page.waitForFunction(() => document.querySelector('#flora-trace').width === 400);
       assert.equal((await flower.boundingBox()).width, 400);
       assert((await readTrace(page)).includes(1), 'The trace survives scrolling and resizing');
+      assert((await readTrace(page, '#flora-instructions-trace')).includes(1), 'Instruction trace survives reflow');
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('#flora-dragon').count(), 0);
+      assert.equal(await page.locator('.flora-trace').count(), 0);
+      assert.equal(await instructions.textContent(), instructionText);
       assert.equal(await paragraph.textContent(), originalText);
       await flower.scrollIntoViewIfNeeded();
       const reset = await flower.boundingBox();
@@ -324,7 +388,7 @@ try {
       await page.keyboard.press('r');
       assert.equal((await state()).word, 0);
       assert.equal((await state()).fill, 255);
-      assert(await trace.isHidden(), 'Reset must clear all contact');
+      assert(await trace.isHidden() && await lower.isHidden(), 'Reset must clear all contact');
       await page.keyboard.press('Escape');
       await flower.focus();
       await page.keyboard.press('Enter');

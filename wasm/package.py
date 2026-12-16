@@ -39,14 +39,26 @@ def adapted_html(dragon=False):
                 'you may need to kick your browser a few times to get it to work.')
     if old_note not in html:
         raise ValueError('Original Java browser note changed')
-    html = html.replace(old_note, 'Restored for modern browsers. Move the pointer to change size; '
-                        'click or tap to change the petals. '
-                        '<a href="original-page.html">Original page</a>.')
+    note = 'Restored for modern browsers. '
+    if dragon:
+        note += 'Move to resize. Click or tap to change petals. Esc restores the calendar. '
+    else:
+        note += 'Move the pointer to change size; click or tap to change the petals. '
+    html = html.replace(old_note, note + '<a href="original-page.html">Original page</a>.')
     html = html.replace('</HEAD>', '<link rel="stylesheet" href="flora.css">\n'
                         '<link rel="icon" href="data:,">\n</HEAD>')
     html = html.replace('</BODY>', '<script type="module" src="bootstrap.js"></script>\n</BODY>')
     if dragon:
         html = html.replace('<h3>From a series', '<h3 id="flora-description">From a series')
+        html, count = re.subn(r'<h3>Instructions: [^<]+</h3>',
+                              '<h3 id="flora-instructions">Instructions: Press and hold the flower, '
+                              'then release. Move beyond the frame. Drag across a petal to make an '
+                              'incision. Release to leave it open, or keep holding to close and fill '
+                              'it. Scroll to vary the cut. Drag with the right mouse button to pull '
+                              'the petals apart.</h3>',
+                              html)
+        if count != 1:
+            raise ValueError('Expected one calendar instruction paragraph')
         html = html.replace('</HEAD>', '<link rel="stylesheet" href="dragon.css">\n</HEAD>')
         html = html.replace('</BODY>', '<script type="module" src="dragon.js"></script>\n</BODY>')
         html = html.replace('click or tap to change petals.">', 'click or tap to change petals. '
@@ -89,9 +101,9 @@ def main():
                             'to change the shape. Drag across a petal to cut it. Keep holding to\n'
                             'fill. Right-drag to unfold the ring, or right-click to open or seal it.\n'
                             'Scroll to explore generations. Shift-scroll changes the petal count.\n'
-                            'Petals crossing the description reveal bits of the live gesture and\n'
-                            'curve data. The rolling buffer lives only in this page. Space pauses\n'
-                            'recording. R clears the trace. Escape restores the calendar.\n')
+                            'Petal outlines crossing the description and instructions reveal bits\n'
+                            'of the gesture and curve data. The buffer lives only in this page.\n'
+                            'Space pauses recording. R clears the trace. Escape restores the calendar.\n')
         originals = [json.loads(line) for line in (ROOT / 'archive/manifest.jsonl').read_text().splitlines()
                      if json.loads(line)['local_path'].startswith(('archive/pages/', 'archive/assets/'))]
         for item in originals:

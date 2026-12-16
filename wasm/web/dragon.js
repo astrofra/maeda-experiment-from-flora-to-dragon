@@ -2,6 +2,7 @@ import {MemoryTrace, recordSize} from './trace.js';
 
 const flower = document.querySelector('#canvas');
 const description = document.querySelector('#flora-description');
+const instructions = document.querySelector('#flora-instructions');
 const pixel = 2;
 const holdTime = 680;
 let press, holdTimer, flight;
@@ -105,7 +106,7 @@ function fieldPosition(x, y, center) {
           axis(y - center.y, center.y + scrollY, page.scrollHeight)];
 }
 
-function line(vertices, width, height, pixels, color, behind = false) {
+function line(vertices, width, height, pixels, color, behind = false, edges = null) {
   for (let i = 2; i < vertices.length; i += 2) {
     const x = vertices[i - 2], y = vertices[i - 1];
     const dx = vertices[i] - x, dy = vertices[i + 1] - y;
@@ -115,6 +116,7 @@ function line(vertices, width, height, pixels, color, behind = false) {
       if (px < 0 || py < 0 || px >= width || py >= height) continue;
       const index = py * width + px;
       if (!behind || !pixels[index]) pixels[index] = color;
+      if (edges) edges[index] = 1;
     }
   }
 }
@@ -134,6 +136,7 @@ function draw(now) {
     overlay.style.height = `${height * pixel}px`;
     scene.image = context.createImageData(width, height);
     scene.pixels = new Uint32Array(scene.image.data.buffer);
+    scene.edges = new Uint8Array(width * height);
   }
 
   const address = module._flora_dragon_frame(dt) / 4;
@@ -152,7 +155,7 @@ function draw(now) {
     return points;
   }
 
-  const pixels = scene.pixels;
+  const {pixels, edges} = scene;
   function petals(count, opacity, interior, behind = false) {
     for (let i = 0; i < count; i++) {
       const rgb = data[at++];
@@ -160,17 +163,22 @@ function draw(now) {
       const points = vertices(data[at++]);
       if (interior) {
         const ink = (interior << 24) | color;
-        rasterize(points, width, height, inherited, (from, to) => pixels.fill(ink, from, to));
+        rasterize(points, width, height, inherited, (from, to) => {
+          pixels.fill(ink, from, to);
+          // A nearer petal can hide an earlier outline in this frame.
+          edges.fill(0, from, to);
+        });
       }
-      line(points, width, height, pixels, (opacity << 24) | color, behind);
+      line(points, width, height, pixels, (opacity << 24) | color, behind, behind ? null : edges);
     }
   }
 
   pixels.fill(0);
+  edges.fill(0);
   petals(copies, 255, fill);
-  // Only the live petals leave a trace, never the incision guide or echoes.
+  // Only visible live outlines count, before the incision guide and echoes.
   const bytes = new Uint8Array(data.buffer, module._flora_dragon_sample(), recordSize);
-  trace.contact(pixels, width, pixel, bytes, dt);
+  trace.contact(edges, width, pixel, bytes, dt);
   if (strokeLength > 1) line(vertices(strokeLength), width, height, pixels, 0xce598cff);
   else at += 2 * strokeLength;
 
@@ -191,7 +199,8 @@ function activate() {
   document.body.append(overlay);
   document.documentElement.classList.add('flora-live');
   flight = {
-    overlay, context: overlay.getContext('2d'), trace: new MemoryTrace(description), module: window.floraModule,
+    overlay, context: overlay.getContext('2d'), trace: new MemoryTrace(description, instructions),
+    module: window.floraModule,
     last: performance.now(), paused: false,
   };
   const center = pivot();
@@ -288,7 +297,7 @@ window.addEventListener('keydown', event => {
     endPress();
     flight.module._flora_dragon_reset();
     flight.trace.reset();
-    flight.trace = new MemoryTrace(description);
+    flight.trace = new MemoryTrace(description, instructions);
     flight.paused = false;
   }
 }, true);

@@ -63,7 +63,7 @@ def main():
     site_name = 'flora-dragon' if dragon else 'flora-calendar'
     web_files = ['bootstrap.js', 'flora.css']
     if dragon:
-        web_files += ['dragon.js', 'dragon.css', 'flora-mincho.woff']
+        web_files += ['dragon.js', 'dragon.css', 'trace.js']
     OUTPUT.mkdir(parents=True, exist_ok=True)
     # Construct a complete package first. Failure leaves the previous one intact.
     with tempfile.TemporaryDirectory(prefix='flora-package-', dir=OUTPUT) as scratch:
@@ -83,17 +83,15 @@ def main():
         shutil.copy2(ROOT / 'native-sdl2/vendor/stb/LICENSE', site / 'licenses/STB.txt')
         shutil.copy2(ROOT / 'wasm/UPLOAD.txt', site / 'UPLOAD.txt')
         if dragon:
-            shutil.copy2(ROOT / 'wasm/web/flora-mincho-OFL.txt', site / 'licenses/Flora-Mincho-OFL.txt')
             with (site / 'UPLOAD.txt').open('a', encoding='utf-8') as notes:
                 notes.write('\nFlora Dragon edition\n\n'
                             'Hold or drag on the flower, or focus it and press Enter. Move anywhere\n'
                             'to change the shape. Drag across a petal to cut it. Keep holding to\n'
                             'fill. Right-drag to unfold the ring, or right-click to open or seal it.\n'
                             'Scroll to explore generations. Shift-scroll changes the petal count.\n'
-                            'Escape restores the calendar and English text.\n\n'
-                            'Japanese excerpt: Banana Yoshimoto, ムーンライト・シャドウ (Moonlight Shadow).\n'
-                            'Quoted in Yuka Mizuta’s Osaka Kyoiku University thesis, chapter 2.\n'
-                            'Source: https://www.osaka-kyoiku.ac.jp/~kokugo/nonami/99soturon/mizuta/mizuta.html\n')
+                            'Petals crossing the description reveal bits of the live gesture and\n'
+                            'curve data. The rolling buffer lives only in this page. Space pauses\n'
+                            'recording. R clears the trace. Escape restores the calendar.\n')
         originals = [json.loads(line) for line in (ROOT / 'archive/manifest.jsonl').read_text().splitlines()
                      if json.loads(line)['local_path'].startswith(('archive/pages/', 'archive/assets/'))]
         for item in originals:
@@ -110,8 +108,7 @@ def main():
             source_files.update(path for path in (ROOT / folder).glob(pattern) if path.is_file())
         source_files.update(ROOT / 'wasm/web' / filename for filename in web_files)
         if dragon:
-            source_files.update([ROOT / 'wasm/src/dragon.hpp', ROOT / 'native-cpp-faithful/src/live/model.hpp',
-                                 ROOT / 'wasm/web/flora-mincho-OFL.txt'])
+            source_files.update([ROOT / 'wasm/src/dragon.hpp', ROOT / 'native-cpp-faithful/src/live/model.hpp'])
         build = dict(emscripten=subprocess.check_output(['emcc', '--version'], text=True).splitlines()[0],
                      language='C++11', sdl='2.32.8', stb='2.30', logical_size=[400, 400],
                      artwork_source='native-cpp-faithful',

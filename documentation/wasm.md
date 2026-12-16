@@ -1,6 +1,6 @@
 # Flora WebAssembly package
 
-For the page-wide extrapolation with the dragon and Japanese text, see
+For the page-wide extrapolation with the dragon and its one-bit memory trace, see
 [Flora Dragon](flora-dragon.md).
 
 ## Architecture and preservation

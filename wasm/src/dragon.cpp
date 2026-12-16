@@ -1,6 +1,7 @@
 #include "dragon.hpp"
 #include "live/model.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <emscripten.h>
 #include <memory>
@@ -13,9 +14,31 @@ std::unique_ptr<live::Studio> studio;
 double wheelRemainder = 0;
 Ctm polygon;
 std::vector<int> frame;
+Point input;
+std::array<float, 16> sample;
+
+Point position(double x, double y) {
+    input = Point(x, y);
+    return center + input;
+}
+
+// Keep a single explicit record for the bitmap. Sample the live cubics
+// before Ctm rounds their control points to integer screen coordinates.
+void sampleStudio(const live::Scene& scene) {
+    const auto& pose = scene.poses.front();
+    const Point a = pose.map(scene.contour[0].b) - center;
+    const Point b = pose.map(scene.contour[4].c) - center;
+    const Point c = pose.map(scene.contour[8].b) - center;
+    // The first half changes with the gesture and its transitions. The
+    // second half captures the rotating geometry at the same instant.
+    sample = {{float(input.x), float(input.y), float(pose.scale), float(studio->handoff()),
+               float(scene.fill), float(scene.instructions), float(studio->count()), float(studio->pair()),
+               float(a.x), float(a.y), float(b.x), float(b.y), float(c.x), float(c.y),
+               float(pose.angle), float(scene.contour[12].c.y)}};
+}
 
 // Give Ctm positive coordinates for its original +0.5 rounding. The points
-// crossing into JavaScript are signed CSS pixels around the applet center.
+// crossing into JavaScript are signed calendar pixels around the applet center.
 const int offset = 4096;
 void writePetals(const live::Scene& scene) {
     for (const auto& pose : scene.poses) {
@@ -39,27 +62,32 @@ void writePetals(const live::Scene& scene) {
 
 void dragon::enter(const cal2panel& panel, double x, double y) {
     studio.reset(new live::Studio(panel));
-    studio->enterFromCalendar(center + Point(x, y));
+    studio->enterFromCalendar(position(x, y));
     wheelRemainder = 0;
 }
 
 void dragon::leave() {
     studio.reset();
+    sample.fill(0);
+    input = {};
 }
 
 extern "C" {
+EMSCRIPTEN_KEEPALIVE const float* flora_dragon_sample() { return sample.data(); }
 EMSCRIPTEN_KEEPALIVE void flora_dragon_press(double x, double y, int secondary) {
-    studio->press(center + Point(x, y), secondary);
+    studio->press(position(x, y), secondary);
 }
 EMSCRIPTEN_KEEPALIVE void flora_dragon_move(double x, double y) {
-    studio->move(center + Point(x, y));
+    studio->move(position(x, y));
 }
 EMSCRIPTEN_KEEPALIVE void flora_dragon_release(double x, double y, int secondary) {
-    studio->release(center + Point(x, y), secondary);
+    studio->release(position(x, y), secondary);
 }
 EMSCRIPTEN_KEEPALIVE void flora_dragon_cancel() { studio->cancel(); }
 EMSCRIPTEN_KEEPALIVE void flora_dragon_reset() {
     studio->reset();
+    sample.fill(0);
+    input = {};
     wheelRemainder = 0;
 }
 EMSCRIPTEN_KEEPALIVE void flora_dragon_wheel(double amount, int shift) {
@@ -79,6 +107,7 @@ EMSCRIPTEN_KEEPALIVE const int* flora_dragon_frame(double dt) {
     if (!studio) return nullptr;
     studio->advance(dt);
     const auto scene = studio->scene();
+    sampleStudio(scene);
     const auto& stroke = studio->stroke();
     const auto& echoes = studio->echoes();
     frame = {scene.instructions, studio->pair(), studio->count(), int(std::round(scene.fill * 255)),

@@ -1,8 +1,11 @@
-@font-face {
-  font-family: "Flora Mincho";
-  src: url("flora-mincho.woff") format("woff");
-  font-display: swap;
+/* Keep the 400 × 400 SDL bitmap. Enlarge the entire archived layout when
+   the 525px tables, at 120%, fit between the default body margins. */
+@media (min-width: 646px) {
+  table { zoom: 1.2; }
+  #flora-trace { zoom: calc(1 / 1.2); }
 }
+
+#canvas { outline: 1px solid #888; }
 
 #canvas, #flora-dragon, .flora-live, .flora-live * {
   -webkit-user-drag: none;
@@ -24,32 +27,13 @@
   image-rendering: pixelated;
 }
 
-.flora-bitten {
+.flora-live #flora-description {
   position: relative;
 }
 
-.flora-bitten > span {
-  display: block;
-  mask-repeat: no-repeat;
-  image-rendering: pixelated;
-}
-
-.flora-bitten > .flora-japanese {
+#flora-trace {
   position: absolute;
-  inset: 0;
-  overflow: hidden;
-  font-family: "Flora Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
-  letter-spacing: .03em;
+  inset: 0 auto auto 0;
   pointer-events: none;
-  line-break: strict;
-}
-
-.flora-japanese > cite {
-  display: block;
-  font-size: .82em;
-  font-style: normal;
-}
-
-.flora-bitten > [hidden] {
-  display: none;
+  image-rendering: pixelated;
 }

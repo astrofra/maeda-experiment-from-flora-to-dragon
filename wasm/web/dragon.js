@@ -1,9 +1,9 @@
+import {MemoryTrace, recordSize} from './trace.js';
+
 const flower = document.querySelector('#canvas');
 const description = document.querySelector('#flora-description');
 const pixel = 2;
 const holdTime = 680;
-const quote = '等はいつも小さな鈴をパス入れにつけて、肌身離さず持ち歩いていた。';
-const credit = '吉本ばなな『ムーンライト・シャドウ』';
 let press, holdTimer, flight;
 flower.draggable = false;
 
@@ -81,97 +81,15 @@ function rasterize(vertices, width, height, solid, paintSpan) {
   if (holes) holes.fill(span);
 }
 
-class TextMask {
-  constructor() {
-    this.image = document.createElement('canvas');
-    this.context = this.image.getContext('2d');
-    this.width = 0;
-    this.height = 0;
-    this.cells = new Uint8Array();
-    this.covered = 0;
-    this.originalText = description.firstChild;
-    this.english = document.createElement('span');
-    this.japanese = document.createElement('span');
-    this.japanese.lang = 'ja';
-    this.japanese.className = 'flora-japanese';
-    const cite = document.createElement('cite');
-    cite.textContent = credit;
-    this.japanese.append(quote, cite);
-    this.japanese.hidden = true;
-    description.prepend(this.english);
-    this.english.append(this.originalText);
-    description.append(this.japanese);
-    description.classList.add('flora-bitten');
-  }
-
-  resize(rect) {
-    const width = Math.ceil(rect.width / pixel), height = Math.ceil(rect.height / pixel);
-    if (width === this.width && height === this.height) return;
-    const cells = new Uint8Array(width * height);
-    if (this.covered) {
-      for (let y = 0; y < height; y++) {
-        const row = Math.floor(y / height * this.height) * this.width;
-        for (let x = 0; x < width; x++) {
-          cells[y * width + x] = this.cells[row + Math.floor(x / width * this.width)];
-        }
-      }
-    }
-    this.cells = cells;
-    this.covered = cells.reduce((sum, bit) => sum + bit, 0);
-    this.width = this.image.width = width;
-    this.height = this.image.height = height;
-    if (this.covered) this.paint();
-  }
-
-  contact(pixels, width, height) {
-    const rect = description.getBoundingClientRect();
-    this.resize(rect);
-    if (this.covered === this.cells.length) return;
-    const left = Math.round(rect.left / pixel), top = Math.round(rect.top / pixel);
-    const previous = this.covered;
-    const endX = Math.min(this.width, width - left);
-    const endY = Math.min(this.height, height - top);
-    // Only the live petals have been drawn at this point. Neither the cut
-    // guide nor a fading afterimage can write into the paragraph.
-    for (let y = Math.max(0, -top); y < endY; y++) {
-      const row = (y + top) * width + left;
-      for (let x = Math.max(0, -left); x < endX; x++) {
-        const index = y * this.width + x;
-        if (this.cells[index] || !pixels[row + x]) continue;
-        this.cells[index] = 1;
-        ++this.covered;
-      }
-    }
-    if (this.covered !== previous) {
-      this.paint();
-      this.japanese.hidden = false;
-    }
-  }
-
-  paint() {
-    const image = this.context.createImageData(this.width, this.height);
-    const size = `${this.width * pixel}px ${this.height * pixel}px`;
-    for (const [layer, bit] of [[this.japanese, 1], [this.english, 0]]) {
-      for (let i = 0; i < this.cells.length; i++) image.data[4 * i + 3] = this.cells[i] === bit ? 255 : 0;
-      this.context.putImageData(image, 0, 0);
-      layer.style.maskImage = `url("${this.image.toDataURL()}")`;
-      layer.style.maskSize = size;
-    }
-  }
-
-  reset() {
-    this.english.replaceWith(this.originalText);
-    this.japanese.remove();
-    description.classList.remove('flora-bitten');
-  }
-}
-
-// Coordinates in the WASM frame are relative to the center of the calendar.
-// Only the field for free movement is normalized to the whole page. A cut
-// always uses the same physical coordinates as the displayed polygon.
+// The studio works in calendar pixels. Convert both drawing and cuts
+// around the same center, even when the displayed calendar is enlarged.
 function pivot() {
   const box = flower.getBoundingClientRect();
-  return {x: box.left + box.width / 2, y: box.top + box.height / 2};
+  return {x: box.left + box.width / 2, y: box.top + box.height / 2, scale: box.width / flower.width};
+}
+
+function penPosition(x, y, center) {
+  return [(x - center.x) / center.scale, (y - center.y) / center.scale];
 }
 
 function fieldPosition(x, y, center) {
@@ -179,7 +97,8 @@ function fieldPosition(x, y, center) {
   // extreme settings at the actual edges of the page.
   function axis(value, origin, extent) {
     const radius = Math.max(1, value < 0 ? origin : extent - origin);
-    return 480 * value / radius * (480 + radius) / (480 + Math.abs(value));
+    const half = 480 * center.scale;
+    return 480 * value / radius * (half + radius) / (half + Math.abs(value));
   }
   const page = document.scrollingElement;
   return [axis(x - center.x, center.x + scrollX, page.scrollWidth),
@@ -202,7 +121,7 @@ function line(vertices, width, height, pixels, color, behind = false) {
 
 function draw(now) {
   const scene = flight;
-  const {overlay, context, module, mask} = scene;
+  const {overlay, context, module, trace} = scene;
   const dt = scene.paused ? 0 : Math.min(.05, Math.max(0, (now - scene.last) / 1000));
   scene.last = now;
   const center = pivot();
@@ -227,8 +146,8 @@ function draw(now) {
   function vertices(count) {
     const points = new Int32Array(2 * count);
     for (let i = 0; i < points.length; i += 2) {
-      points[i] = Math.floor((center.x + data[at++]) / pixel);
-      points[i + 1] = Math.floor((center.y + data[at++]) / pixel);
+      points[i] = Math.floor((center.x + center.scale * data[at++]) / pixel);
+      points[i + 1] = Math.floor((center.y + center.scale * data[at++]) / pixel);
     }
     return points;
   }
@@ -249,7 +168,9 @@ function draw(now) {
 
   pixels.fill(0);
   petals(copies, 255, fill);
-  mask.contact(pixels, width, height);
+  // Only the live petals leave a trace, never the incision guide or echoes.
+  const bytes = new Uint8Array(data.buffer, module._flora_dragon_sample(), recordSize);
+  trace.contact(pixels, width, pixel, bytes, dt);
   if (strokeLength > 1) line(vertices(strokeLength), width, height, pixels, 0xce598cff);
   else at += 2 * strokeLength;
 
@@ -270,7 +191,7 @@ function activate() {
   document.body.append(overlay);
   document.documentElement.classList.add('flora-live');
   flight = {
-    overlay, context: overlay.getContext('2d'), mask: new TextMask(), module: window.floraModule,
+    overlay, context: overlay.getContext('2d'), trace: new MemoryTrace(description), module: window.floraModule,
     last: performance.now(), paused: false,
   };
   const center = pivot();
@@ -288,7 +209,7 @@ function endPress(event) {
   if (flight && gesture.started) {
     if (event?.type === 'pointerup') {
       const center = pivot();
-      flight.module._flora_dragon_release(event.clientX - center.x, event.clientY - center.y, gesture.secondary);
+      flight.module._flora_dragon_release(...penPosition(event.clientX, event.clientY, center), gesture.secondary);
     } else flight.module._flora_dragon_cancel();
   }
   if (flower.hasPointerCapture(gesture.id)) flower.releasePointerCapture(gesture.id);
@@ -300,7 +221,7 @@ function land() {
   cancelAnimationFrame(flight.animation);
   flight.module._flora_dragon_enter(0, 0, 0);
   flight.overlay.remove();
-  flight.mask.reset();
+  flight.trace.reset();
   document.documentElement.classList.remove('flora-live');
   flight = undefined;
 }
@@ -308,7 +229,7 @@ function land() {
 function beginGesture() {
   activate();
   const center = pivot();
-  flight.module._flora_dragon_press(press.x - center.x, press.y - center.y, press.secondary);
+  flight.module._flora_dragon_press(...penPosition(press.x, press.y, center), press.secondary);
   press.started = true;
 }
 
@@ -337,7 +258,7 @@ window.addEventListener('pointermove', event => {
     beginGesture();
   }
   const center = pivot();
-  if (press) flight.module._flora_dragon_move(event.clientX - center.x, event.clientY - center.y);
+  if (press) flight.module._flora_dragon_move(...penPosition(event.clientX, event.clientY, center));
   else flight.module._flora_dragon_move(...fieldPosition(event.clientX, event.clientY, center));
 }, true);
 
@@ -366,8 +287,8 @@ window.addEventListener('keydown', event => {
   if (event.key.toLowerCase() === 'r') {
     endPress();
     flight.module._flora_dragon_reset();
-    flight.mask.reset();
-    flight.mask = new TextMask();
+    flight.trace.reset();
+    flight.trace = new MemoryTrace(description);
     flight.paused = false;
   }
 }, true);

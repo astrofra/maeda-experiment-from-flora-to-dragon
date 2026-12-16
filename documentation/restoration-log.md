@@ -1049,3 +1049,45 @@ Rebuilt the [Pages folder](../docs/) with `./publish-wasm.sh` from
 `877137c`. Both browsers verified all 32 resources loaded from a local
 server at the project URL path, followed by a central hold, a move into
 the paragraph, an incision across the frame and a refill.
+
+## 2026-12-16 — Trace the instrument's memory
+
+The user asked for a pixel-accurate trace in place of the Japanese passage,
+with large black and white pixels made from the interaction itself. The
+supplied PSD composite already contains two colours. ImageMagick exported
+it locally without a pixel difference and doubled it with nearest-neighbour
+sampling to a 340 × 1176 one-bit PNG. The reference stays outside the site.
+
+Separate the two scales. The precise footprint of the live petals determines
+where the page changes. Inside that footprint larger blocks show bits of
+floating-point values from the current performance. The source is a bounded
+record of the instrument's state. No random generator or image supplies ink.
+
+The user clarified that every bit should come directly from the performance.
+The [WASM adapter](../wasm/src/dragon.cpp) exports 16 Float32 values per
+frame. The [browser](../wasm/web/trace.js) interleaves bits of the gesture
+and control points. An early version overwrote the gesture during idle
+rotation in under two seconds. Once the buffer fills, the final version
+writes only when the gesture or its transitions change. Each sample
+replaces a single row. The former Japanese excerpt and font are retired.
+
+The user also supplied two desktop captures. The square in the first
+occupies about 960 image pixels across versus 800 in the second. The logo
+and type scale together. The Dragon edition therefore enlarges the two
+archived tables to 120% when they fit. This yields a 480 CSS pixel square
+over the same 400-pixel SDL drawing. The live pen and renderer use inverse
+scales about the same pivot. The faithful calendar package remains at 100%.
+
+Ran `./build-wasm.sh`, `./build-wasm.sh --dragon` and
+`npm --prefix wasm run test:dragon`. Chrome and Firefox matched the
+restoration at equivalent scale. The [validator](../wasm/validate-dragon.mjs)
+checks pen coordinates, exact contact at an odd origin, recovery of the
+recorded bytes from four-pixel blocks, full opacity, pause, circular wrap
+and idle retention. The existing incision, refill, scroll, resize and reset
+checks also passed, including a simulated touch hold in Chromium.
+
+In a separate Chrome session at 1024 × 1000, holding the center and
+sweeping slowly right exposed 27% of the paragraph. Sweeping opposite
+corners brought coverage to 100%. The trace stayed byte-identical as the
+flower continued rotating after the pointer settled. Local captures are
+in `wasm/build-dragon/validation/trace-{calendar,partial,memory}.png`.

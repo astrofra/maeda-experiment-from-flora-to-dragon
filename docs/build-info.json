@@ -23,7 +23,7 @@
     "wasm/src/main.cpp"
   ],
   "assets": "21 original GIFs and slash-the-dragon.gif loaded with vendored STB",
-  "source_base_commit": "53349e1f0bdedf41eaf969341a4615ddd7b8df8f",
+  "source_base_commit": "0767eaf307059c398b98aaed16d1b9c2aaf71761",
   "sources_sha256": {
     "audio/CREDITS.txt": "ec1cd60407c45fc15cc13a6099c19f344929b6528e7a4f3ca000050ae4d95134",
     "native-cpp-faithful/src/Ctm.cpp": "3c58cb3f0cbf1104bde811a3ed15081210a7518c27c652cec95ea55c1512bdfa",
@@ -49,7 +49,7 @@
     "native-sdl2/vendor/stb/LICENSE": "bebfe904b14301657e4e5d655c811d51fd31b97c455b9cc2d8600d6bac6cff63",
     "native-sdl2/vendor/stb/README.md": "2353ef450078d73bc12be01ed8d37aa1483a2d31100854b35f8befcbfdcbdd00",
     "native-sdl2/vendor/stb/stb_image.h": "594c2fe35d49488b4382dbfaec8f98366defca819d916ac95becf3e75f4200b3",
-    "tools/prepare-incisions.py": "56d3fc2479e5ead5f3480ea54955810651f3567caa2ec597a83e8d5b99c61e52",
+    "tools/prepare-incisions.py": "f9e3a02a4b2f170ea5eaa86934326d94ab5c5d86cd39acce0906a9ecce1d275b",
     "tools/prepare-wordmark.py": "55d11ee06d997753c8a33c685de6b2672427368d61c8559e88051644ba7c9091",
     "wasm/CMakeLists.txt": "5fb22be2a241bfa81b9743c7fb4f21f9d250a27dd037cd18864fbdb818780494",
     "wasm/build.sh": "433228dff65e7bd9dc8a40cff69d8ead29721b19c8e4dd74074d6712c53b91a4",

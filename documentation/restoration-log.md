@@ -1407,3 +1407,11 @@ onward its PCM matches the previous version byte for byte. Both other
 WAV files are unchanged. Repeating the conversion produced identical
 SHA-256 hashes. The local listening comparisons use the same gain
 before and after, first in isolation and then with a fixed 70/20/10 mix.
+
+## 2026-12-18 — Package the longer blade sound
+
+Ran `./publish-wasm.sh` from `0767eaf`. Only the unsheathing WAV and
+the two build records changed in the site. Both SHA-256 manifests and
+the Chrome and Firefox Dragon tests passed. macOS WebKit decoded the
+177,488-frame sample and scheduled it with the other two blades on the
+same clock before and after audio suspension.

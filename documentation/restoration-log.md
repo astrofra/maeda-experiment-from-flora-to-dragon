@@ -1242,3 +1242,21 @@ manifest checks passed. Chrome and Firefox exercised a sustained cut,
 release, a preset change, all three trace areas and Escape in the packaged
 Dragon, then opened the separate calendar and changed its flower.
 The `docs/original/` tree is identical to the pre-change tag.
+
+## 2026-12-18 — Restore the calendar morph on a short Dragon click
+
+The calendar already animates a mouse release. After the page took over,
+the studio switched pairs instantly and left an echo. The web studio now
+morphs both endpoints over the calendar's `gdur` of 2000 ms. It uses the
+cubic timing of `efloat` and `eint`, preserves the signed angular path and
+keeps the continuous coordinates used by the Dragon. Rapid clicks sample
+the current parameters before selecting the next pair. The incision and
+wheel history, fill, rotation and pointer field stay live during the morph.
+
+Chrome and Firefox verified the brightest petal's RGB and a Bézier control
+at five instants, interruption without a jump and a click on a cut petal.
+The rotation checks still measured maximum changes of 31 and 74 cells.
+Chrome also passed the emulated touch tests. A separate Chrome mouse
+sequence captured the transition from green to blue in
+`wasm/build-dragon/validation/morph-*.png`. The native studio passed
+`--verify` and retains its previous controls.

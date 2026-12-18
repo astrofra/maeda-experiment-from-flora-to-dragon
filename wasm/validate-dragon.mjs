@@ -100,6 +100,45 @@ async function verifyOutlines(page) {
   });
 }
 
+// At u = 1 the first two pairs expose the calendar's green and blue
+// presets. Inspect the live controls independently of the rotating poses.
+async function verifyClickMorph(page) {
+  const {samples, interrupted, resumed, final} = await page.evaluate(() => {
+    const m = window.floraModule;
+    m._flora_dragon_enter(1, 960 * (1 + 1.12) / (2.32 + 1.12) - 480, 0);
+    const frame = dt => {
+      const at = m._flora_dragon_frame(dt) / 4;
+      const data = m.HEAP32;
+      let offset = at + 7;
+      for (let i = 1; i < data[at + 2]; i++) offset += 2 + 2 * data[offset + 1];
+      const sample = new Float32Array(data.buffer, m._flora_dragon_sample(), 16);
+      return {color: data[offset], control: sample[15], angle: sample[14]};
+    };
+    try {
+      frame(1); // Finish the handoff from the calendar.
+      m._flora_dragon_next_pair();
+      const samples = [frame(0), frame(.5), frame(.5), frame(.5), frame(.5)];
+      m._flora_dragon_next_pair();
+      const interrupted = frame(.5);
+      m._flora_dragon_next_pair();
+      return {samples, interrupted, resumed: frame(0), final: frame(2)};
+    } finally { m._flora_dragon_enter(0, 0, 0); }
+  });
+  samples.forEach(({color, control}, i) => {
+    const remaining = (1 - i / 4) ** 3;
+    const green = Math.trunc(255 * remaining);
+    assert.equal(color, (green << 8) | (255 - green), 'RGB must follow the calendar easing');
+    // Control c of the first quarter of the fourth mirrored cubic. The
+    // arm rotates through the full signed angle before subdivision.
+    const mix = (a, b) => b + (a - b) * remaining;
+    const y = 15 / 16 * mix(288, 305) - 3 / 8 * mix(260.864, 72.2772) * Math.sin(mix(.855933, -3.84251));
+    assert(Math.abs(control - y) < .001, 'Morph the petal parameters before constructing the curves');
+  });
+  assert.notEqual(samples[0].angle, samples[4].angle, 'Rotation continues during a morph');
+  assert.deepEqual(resumed, interrupted, 'A repeated click starts from the visible petal and color');
+  assert.equal(final.color, 0xffffff, 'The last requested preset wins');
+}
+
 // A narrow loop on this particular cut used to alternate between solid
 // and hollow as it rotated. Measure each copy before clipping or overlap.
 async function verifyRotation(page) {
@@ -290,6 +329,7 @@ try {
       assert.deepEqual(before, original, `${engine}: idle screenshot must match the restoration`);
       await page.screenshot({path: path.join(captures, `${engine}-opening.png`)});
       await verifyOutlines(page);
+      await verifyClickMorph(page);
       await verifyRotation(page);
 
       await open(page, names.dragon);
@@ -437,11 +477,15 @@ try {
       const pulled = await state();
       assert.equal(pulled.pair, 0);
       assert(Math.hypot(pulled.x, pulled.y) < 1, 'Pulling the ring keeps its pivot');
+      await page.keyboard.press('Space');
+      const beforeClick = await state();
       await page.mouse.move(cx, cy);
       await page.mouse.down();
       await page.mouse.move(cx + 2, cy + 1);
       await page.mouse.up();
       assert.equal((await state()).pair, 1);
+      assert.deepEqual((await state()).hull, beforeClick.hull, 'The click starts from the incised contour');
+      await page.keyboard.press('Space');
       assert.equal((await state()).word, cut.word, 'Click jitter cannot create an incision');
       assert.equal((await state()).fill, 255);
       await page.mouse.down();
@@ -506,7 +550,7 @@ try {
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('#flora-dragon').count(), 0);
       assert.deepEqual(errors, []);
-      console.log(`${engine}: scaled opening, anchored rotation, 2px trace across three paragraphs, link, wrap, outside cut, release to fill, wheel, pull and reset`);
+      console.log(`${engine}: scaled opening, click morph, anchored rotation, 2px trace across three paragraphs, link, wrap, outside cut, release to fill, wheel, pull and reset`);
 
       if (engine === 'chromium') {
         const mobile = await browser.newContext({viewport: {width: 390, height: 760},

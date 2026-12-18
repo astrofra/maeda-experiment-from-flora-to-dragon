@@ -23,30 +23,6 @@ Point rotate(Point p, double angle) {
 }
 Point bounded(Point p) { return {clamp(p.x, 0, side), clamp(p.y, 0, side)}; }
 
-struct Petal {
-    double lo, armA, armB, angle, x, y, hi, tip;
-    Petal toward(const Petal& b, double u) const {
-        return {mix(lo,b.lo,u), mix(armA,b.armA,u), mix(armB,b.armB,u), mix(angle,b.angle,u),
-                mix(x,b.x,u), mix(y,b.y,u), mix(hi,b.hi,u), mix(tip,b.tip,u)};
-    }
-    std::array<Cubic,4> curves() const {
-        const Point a(x - armA * std::cos(angle), y - armA * std::sin(angle));
-        const Point b(x + armB * std::cos(angle), y + armB * std::sin(angle));
-        return {{{{0,0},{lo,0},a,{x,y}}, {{x,y},b,{hi,tip},{0,tip}},
-                 {{0,tip},{-hi,tip},{-b.x,b.y},{-x,y}}, {{-x,y},{-a.x,a.y},{-lo,0},{0,0}}}};
-    }
-    double seam() const {
-        if (x <= 0 || lo <= 0) return 0;
-        const double a = x - armA * std::cos(angle), ay = y - armA * std::sin(angle);
-        if (a + 2 * std::sqrt(lo * x / 3) >= 0) return 0;
-        const double root = std::sqrt(std::max(0.0, 9 * a * a - 12 * lo * x));
-        const double w0 = (-3 * a - root) / (2 * x), w1 = (-3 * a + root) / (2 * x);
-        const double t0 = w0 / (1 + w0), t1 = w1 / (1 + w1);
-        return std::abs((3 * (1 - t1) * ay + t1 * y) * t1 * t1 -
-                        (3 * (1 - t0) * ay + t0 * y) * t0 * t0);
-    }
-};
-
 Petal preset(const cal2panel& source, int i) {
     return {source.as[i],source.bs[i],source.cs[i],source.ds[i],double(source.es[i]),
             double(source.fs[i]),source.gs[i],double(source.hs[i])};
@@ -110,6 +86,29 @@ void require(bool ok, const char* message) {
 }
 }
 
+Petal Petal::toward(const Petal& b, double u) const {
+    return {mix(lo,b.lo,u), mix(armA,b.armA,u), mix(armB,b.armB,u), mix(angle,b.angle,u),
+            mix(x,b.x,u), mix(y,b.y,u), mix(hi,b.hi,u), mix(tip,b.tip,u)};
+}
+
+std::array<Cubic,4> Petal::curves() const {
+    const Point a(x - armA * std::cos(angle), y - armA * std::sin(angle));
+    const Point b(x + armB * std::cos(angle), y + armB * std::sin(angle));
+    return {{{{0,0},{lo,0},a,{x,y}}, {{x,y},b,{hi,tip},{0,tip}},
+             {{0,tip},{-hi,tip},{-b.x,b.y},{-x,y}}, {{-x,y},{-a.x,a.y},{-lo,0},{0,0}}}};
+}
+
+double Petal::seam() const {
+    if (x <= 0 || lo <= 0) return 0;
+    const double a = x - armA * std::cos(angle), ay = y - armA * std::sin(angle);
+    if (a + 2 * std::sqrt(lo * x / 3) >= 0) return 0;
+    const double root = std::sqrt(std::max(0.0, 9 * a * a - 12 * lo * x));
+    const double w0 = (-3 * a - root) / (2 * x), w1 = (-3 * a + root) / (2 * x);
+    const double t0 = w0 / (1 + w0), t1 = w1 / (1 + w1);
+    return std::abs((3 * (1 - t1) * ay + t1 * y) * t1 * t1 -
+                    (3 * (1 - t0) * ay + t0 * y) * t0 * t0);
+}
+
 double Point::length() const { return std::hypot(x,y); }
 Point Cubic::at(double u) const {
     const double t = 1 - u;
@@ -143,6 +142,7 @@ void Studio::reset() {
     field = targetField = cursor = {side * -lower / (upper - lower), side * .5};
     seconds = spin = 0;
     initialScale = 0;
+    morphStart = -1;
     relay = .76;
     opening = 0;
     closed = sealTarget = 1;
@@ -157,9 +157,9 @@ void Studio::enterFromCalendar(Point position) {
     reset();
     orbit = true;
     const auto& p = reference;
-    initialPetal = {{p.a->val(), p.b->val(), p.c->val(), p.d->val(), double(p.e->val()),
-                     double(p.f->val()), p.g->val(), double(p.h->val())}};
-    initialColor = {p.colr->val(), p.colg->val(), p.colb->val()};
+    initial.petal = {p.a->val(), p.b->val(), p.c->val(), p.d->val(), double(p.e->val()),
+                     double(p.f->val()), p.g->val(), double(p.h->val())};
+    initial.color = {p.colr->val(), p.colg->val(), p.colb->val()};
     initialScale = std::min(.6, .1 + std::hypot(p.mx - 200., p.my - 200.) / 400.);
     spin = (host::currentTimeMillis() % 10000) * (2 * host::PI / 10000);
     field = targetField = bounded(position);
@@ -217,8 +217,31 @@ void Studio::remember() {
     ghosts.push_back({scene(), seconds});
 }
 
+Studio::Preset Studio::currentPreset(int endpoint) const {
+    const int index = pairs[pairIndex][endpoint];
+    const Preset to = {preset(reference, index), reference.cols[index]};
+    const double elapsed = (seconds - morphStart) * 1000;
+    if (morphStart < 0 || elapsed >= reference.gdur) return to;
+    const Preset& from = morphFrom[endpoint];
+    if (elapsed == 0) return from;
+
+    // Calendar efloat/eint easing. Keep the full angular excursion and
+    // truncate the difference before adding the destination RGB channel.
+    const double t = 1 - elapsed / reference.gdur;
+    const double remaining = t * t * t;
+    auto channel = [remaining](int a, int b) { return b + int((a - b) * remaining); };
+    return {from.petal.toward(to.petal, 1 - remaining),
+            {channel(from.color.r, to.color.r), channel(from.color.g, to.color.g),
+             channel(from.color.b, to.color.b)}};
+}
+
 void Studio::nextPair() {
-    remember();
+    if (orbit) {
+        // Retarget both ends of the pointer range, even halfway through
+        // another click. Motion and cuts keep using the live geometry.
+        morphFrom = {{currentPreset(0), currentPreset(1)}};
+        morphStart = seconds;
+    } else remember();
     pairIndex = (pairIndex + 1) % static_cast<int>(pairs.size());
 }
 
@@ -295,20 +318,17 @@ void Studio::cancel() {
 }
 
 Scene Studio::scene() const {
-    const auto& indices = pairs.at(pairIndex);
-    const Petal a = preset(reference, indices[0]), b = preset(reference, indices[1]);
+    const Preset a = currentPreset(0), b = currentPreset(1);
     const double u = mix(lower, upper, field.x / side);
     const double drive = 2 * field.y / side - 1;
-    Petal petal = excursion(a.toward(b,u), a.toward(b,.5), u, drive);
-    host::Color base = blend(reference.cols[indices[0]], reference.cols[indices[1]], clamp(u,0,1));
+    Petal petal = excursion(a.petal.toward(b.petal,u), a.petal.toward(b.petal,.5), u, drive);
+    host::Color base = blend(a.color, b.color, clamp(u,0,1));
     const double radialDistance = (field - Point(side*.5,side*.5)).length();
     double scale = .31 + .92 * clamp(radialDistance / (side*.61), 0, 1);
     const double growth = initialScale > 0 ? smooth(std::min(1., seconds / .95)) : 1;
     if (growth < 1) {
-        const auto& s = initialPetal;
-        const Petal start{s[0],s[1],s[2],s[3],s[4],s[5],s[6],s[7]};
-        petal = start.toward(petal, growth);
-        base = blend(initialColor, base, growth);
+        petal = initial.petal.toward(petal, growth);
+        base = blend(initial.color, base, growth);
         scale = mix(initialScale, scale, growth);
     }
     const double closure = smooth(clamp(closed / .78, 0, 1));

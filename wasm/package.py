@@ -55,7 +55,7 @@ def adapted_html(original_url, dragon=False):
                             '<h3 id="flora-restoration" class="flora-trace-area"><em>Restored for modern browsers.')
         html, count = re.subn(r'<h3>Instructions: [^<]+</h3>',
                               '<h3 id="flora-instructions" class="flora-trace-area">'
-                              'Instructions: Click to change shape and color. Hold to see the outlines. '
+                              'Instructions: Click to morph the flower. Hold to see the outlines. '
                               'Drag across a petal to make an incision. Release to fill it again. '
                               'Move beyond the frame. Scroll to vary the cut. Right-drag to pull '
                               'the petals apart. Right-click to toggle outlines.</h3>',

@@ -26,6 +26,13 @@ struct Cubic {
 };
 typedef std::array<Cubic,fragmentCount> Contour;
 
+struct Petal {
+    double lo, armA, armB, angle, x, y, hi, tip;
+    Petal toward(const Petal& b, double u) const;
+    std::array<Cubic,4> curves() const;
+    double seam() const;
+};
+
 struct Pose {
     Point center;
     double angle, scale;
@@ -54,8 +61,13 @@ class Studio {
     // The calendar starts with its current flower and rotates the whole
     // arrangement around the clock, even when the copies form a chain.
     bool orbit = false;
-    std::array<double,8> initialPetal = {};
-    host::Color initialColor;
+    struct Preset {
+        Petal petal;
+        host::Color color;
+    };
+    Preset initial = {};
+    std::array<Preset,2> morphFrom = {};
+    double morphStart = -1;
     double initialScale = 0;
     Point field, targetField, cursor, start, previous;
     double seconds = 0, spin = 0, refillAt = 0;
@@ -70,6 +82,7 @@ class Studio {
     std::deque<Point> incision;
 
     void remember();
+    Preset currentPreset(int endpoint) const;
     void startLineage(std::uint16_t seed);
     int firstCrossing(Point from, Point to) const;
 public:

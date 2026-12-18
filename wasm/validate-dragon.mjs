@@ -327,6 +327,58 @@ async function verifyClickMorph(page) {
   assert.equal(final.color, 0xffffff, 'The last requested preset wins');
 }
 
+// Sweep the last line of a 1440px page at 60 and 360 CSS px/s. Track the
+// origin and three controls of the first petal in its rotating coordinates.
+async function verifyHorizontalMotion(page) {
+  const {sweeps, vertical} = await page.evaluate(() => {
+    const m = window.floraModule;
+    function enter(x, y) {
+      m._flora_dragon_enter(1, x, y);
+      m._flora_dragon_page_radius(439.22);
+      m._flora_dragon_frame(1);
+    }
+    function frame(dt) {
+      const at = m._flora_dragon_frame(dt) / 4;
+      const p = new Float32Array(m.HEAP32.buffer, m._flora_dragon_sample(), 16);
+      const c = Math.cos(p[14]), s = Math.sin(p[14]);
+      const start = [m.HEAP32[at + 9] / 256, m.HEAP32[at + 10] / 256];
+      return [start, [p[8], p[9]], [p[10], p[11]], [p[12], p[13]]]
+        .map(([x, y]) => [x * c + y * s, y * c - x * s]);
+    }
+    const distance = (a, b) => 1.2 * Math.max(...a.map(([x, y], i) =>
+      Math.hypot(x - b[i][0], y - b[i][1])));
+    const field = dx => {
+      const radius = dx < 0 ? 398 : 1440 - 398;
+      return 480 * dx / radius * (576 + radius) / (576 + Math.abs(dx));
+    };
+    try {
+      const sweeps = [1, 6].map(step => {
+        enter(field(-220), 480);
+        let previous = frame(0), peak = 0;
+        for (let i = 1; i <= Math.ceil(440 / step) + 90; i++) {
+          m._flora_dragon_move(field(Math.min(-220 + i * step, 220)), 480);
+          const current = frame(1 / 60);
+          peak = Math.max(peak, distance(current, previous));
+          previous = current;
+        }
+        enter(field(220), 480);
+        return {peak, drift: distance(previous, frame(0))};
+      });
+      // Vertical movement still has only the original 65 ms response.
+      enter(0, 0);
+      m._flora_dragon_move(0, 480);
+      const moved = frame(.065);
+      enter(0, 480 * (1 - Math.exp(-1)));
+      return {sweeps, vertical: distance(moved, frame(0))};
+    } finally { m._flora_dragon_enter(0, 0, 0); }
+  });
+  assert(vertical < .01, 'Horizontal inertia delayed the vertical gesture');
+  for (const [i, {peak, drift}] of sweeps.entries()) {
+    assert(Math.abs(peak - [10.19, 15.12][i]) < .1, `Unexpected horizontal response of ${peak}px`);
+    assert(drift < .02, 'The settled shape must match direct entry at the same position');
+  }
+}
+
 // A narrow loop on this particular cut used to alternate between solid
 // and hollow as it rotated. Measure each copy before clipping or overlap.
 async function verifyRotation(page) {
@@ -521,6 +573,7 @@ try {
       assert.deepEqual(before, original, `${engine}: only the wordmark may differ in the opening frame`);
       await verifyOutlines(page);
       await verifyClickMorph(page);
+      await verifyHorizontalMotion(page);
       await verifyRotation(page);
 
       await open(page, names.dragon);

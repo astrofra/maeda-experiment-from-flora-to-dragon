@@ -1415,3 +1415,33 @@ the two build records changed in the site. Both SHA-256 manifests and
 the Chrome and Firefox Dragon tests passed. macOS WebKit decoded the
 177,488-frame sample and scheduled it with the other two blades on the
 same clock before and after audio suspension.
+
+## 2026-12-18 — Ease horizontal changes in Flora Dragon
+
+The user chose option 4 of the local comparison. At the bottom of the
+page, one pixel of horizontal input could move a contour point by 78 px
+while the displayed scale changed by less than 0.1%. The petal tangent
+and the distance between copies changed together. Slowing only the
+pointer delayed the passage through that region.
+
+The calendar handoff now weights horizontal deformation over 150 ms.
+The model evaluates recent X positions at the current Y and blends the
+four cubics, scale and spacing before subdivision. This keeps rotation,
+cuts, closure and click morphs live. Calibration still measures settled
+shapes. The original calendar and the standalone studio keep their controls.
+
+I replayed 440 CSS pixels at 60 and 360 px/s at 60 Hz with the pointer
+at the foot of the last paragraph. Across eight pairs, the largest
+frame-to-frame displacement among 1,664 contour points after removing
+rotation fell from 102 to 24 px and from 222 to 33 px respectively.
+All 19,272 sampled frames across three heights, the two sweeps and a
+single jump matched the prototype at the recorded precision. The browser
+regression checks four points on the first petal, final convergence and
+the original 65 ms vertical response.
+
+All five native tests and the Chrome, emulated phone and Firefox Dragon
+checks passed. Playwright WebKit failed at launch on this Mac, so a
+system WKWebView ran the same motion probe. Its median time per WASM
+frame during a continuous sweep was 0.154 ms, down from 0.773 ms in
+the prototype. Those measurements exclude page drawing and come from
+the Mac. A physical iPhone remains untested.

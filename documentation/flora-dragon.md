@@ -44,6 +44,21 @@ of animation time to fill. Cancelling a touch, losing pointer capture
 or switching windows also ends the temporary outline.
 The native macOS studio keeps its original hold-to-fill controls.
 
+## Horizontal motion
+
+Near the bottom of the page, a small sideways movement can bend the
+petal and separate its copies in the same frame. The Dragon now eases
+these changes over time. Pause the pointer and the flower settles on
+the same shape and size as before.
+
+The [model](../native-cpp-faithful/src/live/model.cpp) keeps the 65 ms
+pointer response on both axes. It gives the geometry produced by recent
+horizontal positions an exponential weight with a 150 ms time constant.
+Each position uses the current height, morph and opening. The model
+averages the four cubic curves at their displayed scale and the spacing
+between copies, then applies the current incision and rotation once.
+The pen follows the actual pointer and cuts the visible contour.
+
 ## Reaching the bottom of the text
 
 A finger has no hover phase. Each touch segment first tests the current

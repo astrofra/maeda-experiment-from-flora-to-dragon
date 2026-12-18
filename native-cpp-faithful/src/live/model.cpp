@@ -47,11 +47,13 @@ Petal excursion(Petal shape, const Petal& midpoint, double u, double drive) {
     return shape;
 }
 
-Contour read(const Petal& petal, std::uint16_t instructions) {
+typedef std::array<Cubic,4> Curves;
+
+Contour read(const Curves& curves, std::uint16_t instructions) {
     Contour result = {};
     std::size_t index = 0;
     Point pen;
-    for (const Cubic& cubic : petal.curves()) {
+    for (const Cubic& cubic : curves) {
         for (const Cubic& half : cubic.halves()) {
             for (Cubic piece : half.halves()) {
                 if (instructions & (1u << index)) piece = {piece.d,piece.c,piece.b,piece.a};
@@ -64,7 +66,8 @@ Contour read(const Petal& petal, std::uint16_t instructions) {
     return result;
 }
 
-void interpolateContour(Contour& from, const Contour& to, double weight) {
+template<std::size_t N>
+void interpolateContour(std::array<Cubic,N>& from, const std::array<Cubic,N>& to, double weight) {
     for (std::size_t i = 0; i < from.size(); ++i) {
         Cubic& a = from[i];
         const Cubic& b = to[i];
@@ -139,6 +142,7 @@ Contour closeContour(const Contour& contour, double strength) {
 }
 
 void Studio::reset() {
+    horizontal.clear();
     field = targetField = cursor = {side * -lower / (upper - lower), side * .5};
     seconds = spin = 0;
     initialScale = 0;
@@ -168,10 +172,30 @@ void Studio::enterFromCalendar(Point position) {
     relay = 1.55;
 }
 
+void Studio::advanceField(double dt) {
+    const double before = field.x;
+    field = interpolate(field, targetField, -std::expm1(-dt / .065));
+    if (horizontal.empty()) {
+        if (field.x == before) return;
+        horizontal.push_back({before, 1.});
+    }
+    // Exponential weighting in animation time, including the shape at rest
+    // before the first movement. Pause and repeated hit tests add no samples.
+    const double decay = std::exp(-dt / .150);
+    for (auto& sample : horizontal) sample.weight *= decay;
+    if (std::abs(field.x - horizontal.back().x) < 1e-5) {
+        horizontal.back().weight += 1 - decay;
+        horizontal.back().x = field.x;
+    } else horizontal.push_back({field.x, 1 - decay});
+    while (horizontal.size() > 1 && (horizontal.front().weight < 1e-6 || horizontal.size() > 512))
+        horizontal.pop_front();
+    if (horizontal.size() == 1) horizontal.clear();
+}
+
 void Studio::advance(double dt) {
     const double untilRefill = refillAt - seconds;
     seconds += dt;
-    if (orbit) field = interpolate(field, targetField, -std::expm1(-dt / .065));
+    if (orbit && dt > 0) advanceField(dt);
     spin = std::fmod(spin + dt * (0.36 + 0.18 * std::abs(opening)), 2 * host::PI);
     auto approachSeal = [this](double elapsed) {
         const double travel = refill == Refill::OnRelease && sealTarget == 1
@@ -335,35 +359,58 @@ void Studio::cancel() {
 
 Scene Studio::layout(Point field, double generation, double closed, double growth, bool settled) const {
     const Preset a = currentPreset(0, settled), b = currentPreset(1, settled);
-    const double u = mix(lower, upper, field.x / side);
+    const Petal midpoint = a.petal.toward(b.petal, .5);
     const double drive = 2 * field.y / side - 1;
-    Petal petal = excursion(a.petal.toward(b.petal,u), a.petal.toward(b.petal,.5), u, drive);
-    host::Color base = blend(a.color, b.color, clamp(u,0,1));
-    const double radialDistance = (field - Point(side*.5,side*.5)).length();
-    double scale = .31 + .92 * clamp(radialDistance / (side*.61), 0, 1);
-    if (growth < 1) {
-        petal = initial.petal.toward(petal, growth);
-        base = blend(initial.color, base, growth);
-        scale = mix(initialScale, scale, growth);
-    }
     const double closure = smooth(clamp(closed / .78, 0, 1));
+    const double pull = std::abs(opening) * growth;
+    const double pullAtSeam = 23 * pull + 16 * std::max(0.0, relay - .76);
+    struct Shape { Curves curves; double scale, step; };
+    auto shapeAt = [&](double x) {
+        const double u = mix(lower, upper, x / side);
+        Petal petal = excursion(a.petal.toward(b.petal,u), midpoint, u, drive);
+        const double distance = Point(x - side*.5, field.y - side*.5).length();
+        double scale = .31 + .92 * clamp(distance / (side*.61), 0, 1);
+        if (growth < 1) {
+            petal = initial.petal.toward(petal, growth);
+            scale = mix(initialScale, scale, growth);
+        }
+        const double split = std::min(105.0, petal.seam() * .42);
+        const double step = std::min(42.0, (split + pullAtSeam) * scale * relay * .53) * growth;
+        const double zoom = settled ? 1 : pageZoom(x, drive, closure, growth);
+        return Shape{petal.curves(), scale * zoom, step * zoom};
+    };
+    Shape shape = shapeAt(field.x);
+    if (!settled && !horizontal.empty()) {
+        // Blend after the nonlinear excursion, seam and zoom. Subdivision,
+        // incision and closure are linear, so apply them once to the four
+        // averaged curves. Weight local points by their displayed scale.
+        double total = horizontal.back().weight;
+        for (auto it = horizontal.rbegin() + 1; it != horizontal.rend(); ++it) {
+            const Shape prior = shapeAt(it->x);
+            total += it->weight;
+            const double w = it->weight / total;
+            shape.scale = mix(shape.scale, prior.scale, w);
+            shape.step = mix(shape.step, prior.step, w);
+            interpolateContour(shape.curves, prior.curves, w * prior.scale / shape.scale);
+        }
+    }
+
+    const double u = mix(lower, upper, field.x / side);
+    host::Color base = blend(a.color, b.color, clamp(u,0,1));
+    if (growth < 1) base = blend(initial.color, base, growth);
     Scene out;
     out.instructions = instructions();
     out.sealed = closure;
     out.fill = smooth(clamp((closed - .78) / (1 - .78), 0, 1));
     const int first = static_cast<int>(generation) % lineageLength;
-    auto contour = read(petal, lineage[first]);
+    auto contour = read(shape.curves, lineage[first]);
     const double fraction = generation - std::floor(generation);
     if (fraction > 0) {
         const int next = (first + 1) % lineageLength;
-        interpolateContour(contour, read(petal, lineage[next]), fraction);
+        interpolateContour(contour, read(shape.curves, lineage[next]), fraction);
     }
     out.contour = closeContour(contour, closure);
     out.poses.reserve(copies);
-    const double pull = std::abs(opening) * growth;
-    const double split = std::min(105.0, petal.seam() * .42);
-    const double pullAtSeam = 23 * pull + 16 * std::max(0.0, relay - .76);
-    const double step = std::min(42.0, (split + pullAtSeam) * scale * relay * .53) * growth;
     const double rotation = orbit ? spin : 0;
     Point origin, center;
     for (int i = 1; i <= copies; i++) {
@@ -372,9 +419,9 @@ Scene Studio::layout(Point field, double generation, double closed, double growt
         const Point radial(-std::sin(angle), std::cos(angle));
         const Point strand(opening >= 0 ? .42 : -.42, .16 * (i % 2 ? -1 : 1));
         const auto shade = blend(host::Color::black, base, .12 + .88 * i / copies);
-        out.poses.push_back({origin, rotation + mix(angle,aim,pull), scale, shade});
+        out.poses.push_back({origin, rotation + mix(angle,aim,pull), shape.scale, shade});
         center = center + origin * (1.0 / copies);
-        origin = origin + interpolate(radial,strand,pull) * step;
+        origin = origin + interpolate(radial,strand,pull) * shape.step;
     }
     for (Pose& pose : out.poses) {
         const Point offset = pose.center - center;
@@ -448,25 +495,21 @@ void Studio::calibrate(double duration) {
     profileDuration = duration;
 }
 
-Scene Studio::scene() const {
-    const double growth = initialScale > 0 ? smooth(std::min(1., seconds / .95)) : 1;
-    Scene out = layout(field, generation, closed, growth, false);
-    if (pageRadius <= 0 || field.y <= side * .5) return out;
-    const double x = field.x / side * (profile.size() - 1);
+double Studio::pageZoom(double position, double drive, double closure, double growth) const {
+    if (pageRadius <= 0 || drive <= 0) return 1;
+    const double x = position / side * (profile.size() - 1);
     const std::size_t i = std::min(std::size_t(x), profile.size() - 2);
     auto sample = [&](const Profile& p) {
-        auto at = [&](Reach r) { return mix(r.open, r.sealed, out.sealed); };
+        auto at = [&](Reach r) { return mix(r.open, r.sealed, closure); };
         return mix(at(p[i]), at(p[i+1]), x - i);
     };
     const double gain = mix(sample(previousProfile), sample(profile), profileProgress());
-    const double down = 2 * field.y / side - 1;
-    const double zoom = 1 + (gain - 1) * down * down * growth;
-    const Point pivot(side*.5, side*.5);
-    for (auto& pose : out.poses) {
-        pose.center = pivot + (pose.center - pivot) * zoom;
-        pose.scale *= zoom;
-    }
-    return out;
+    return 1 + (gain - 1) * drive * drive * growth;
+}
+
+Scene Studio::scene() const {
+    const double growth = initialScale > 0 ? smooth(std::min(1., seconds / .95)) : 1;
+    return layout(field, generation, closed, growth, false);
 }
 
 int Studio::firstCrossing(Point from, Point to) const {

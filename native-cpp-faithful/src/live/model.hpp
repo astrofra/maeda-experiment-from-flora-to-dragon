@@ -81,6 +81,12 @@ class Studio {
     std::deque<Echo> ghosts;
     std::deque<Point> incision;
 
+    // Keep only horizontal positions. All of them use the current height,
+    // morph, cut and rotation when the calendar builds the next frame.
+    struct HorizontalSample { double x, weight; };
+    std::deque<HorizontalSample> horizontal;
+    void advanceField(double dt);
+
     // At the foot of the page, each horizontal setting has its own reach.
     // Store both ends of a cut so closing it needs no further measurements.
     struct Reach { double open, sealed; };
@@ -89,6 +95,7 @@ class Studio {
     double pageRadius = 0, profileStart = 0, profileDuration = 0;
     void calibrate(double duration);
     double profileProgress() const;
+    double pageZoom(double x, double drive, double closure, double growth) const;
     Scene layout(Point field, double generation, double closed, double growth, bool settled) const;
     void remember();
     Preset currentPreset(int endpoint, bool settled = false) const;

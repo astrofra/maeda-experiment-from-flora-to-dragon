@@ -3,7 +3,7 @@
 const files = ['unsheathe.wav', 'samurai.wav', 'katana.wav'];
 const minSpeed = 240; // Logical calendar pixels per second.
 const volume = .65;
-let output, activation, voice, ticket = 0;
+let output, voice, pending, ticket = 0;
 
 async function loadSounds() {
   if (!window.AudioContext) return null;
@@ -20,11 +20,32 @@ const sounds = loadSounds().catch(error => {
   return null;
 });
 
-export function enableSound() {
+export function enableSound(touch = false) {
   if (!window.AudioContext) return;
+  // iOS normally treats Web Audio as ambient sound, muted by the Ring/Silent
+  // switch. Request media playback before opening the device on a touch.
+  if (touch) {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== 'playback')
+        navigator.audioSession.type = 'playback';
+    } catch { /* Optional API. */ }
+  }
   try {
-    output ??= new AudioContext({latencyHint: 'interactive'});
-    if (output.state !== 'running') activation = output.resume().catch(() => {});
+    const opening = !output || output.state === 'closed';
+    if (opening) {
+      output = new AudioContext({latencyHint: 'interactive'});
+      output.onstatechange = playPending;
+    }
+    const suspended = output.state !== 'running';
+    if (suspended) output.resume().then(playPending).catch(() => {});
+    // Start a silent frame synchronously inside the trusted touch event.
+    // A later pointermove is not an activation gesture in Safari.
+    if (touch && (opening || suspended)) {
+      const unlock = output.createBufferSource();
+      unlock.buffer = output.createBuffer(1, 1, output.sampleRate);
+      unlock.connect(output.destination);
+      unlock.start();
+    }
   } catch {
     // Audio output can be disabled. Drawing must still work.
   }
@@ -32,11 +53,17 @@ export function enableSound() {
 
 export function stopSound() {
   ++ticket;
+  pending = null;
   if (!voice) return;
   const now = output.currentTime;
   voice.bus.gain.setTargetAtTime(0, now, .005);
   for (const source of voice.sources) source.stop(now + .03);
   voice = null;
+}
+
+export function suspendSound() {
+  stopSound();
+  if (output && output.state !== 'closed') output.suspend().catch(() => {});
 }
 
 // Two random divisions of the available gain. Reserve 5% for each blade.
@@ -48,11 +75,18 @@ function mix() {
 export async function playIncision(speed) {
   if (!output || speed < minSpeed) return;
   const request = ++ticket;
-  const deadline = performance.now() + 100;
-  const [buffers] = await Promise.all([sounds, activation]);
-  // Never replay an old cut when the browser finally allows sound.
-  if (!buffers || request !== ticket || performance.now() > deadline || output.state !== 'running') return;
+  const deadline = performance.now() + (output.state === 'running' ? 100 : 350);
+  const buffers = await sounds;
+  if (!buffers || request !== ticket) return;
+  pending = {buffers, deadline};
+  playPending();
+}
 
+function playPending() {
+  if (!pending || output.state !== 'running') return;
+  const {buffers, deadline} = pending;
+  pending = null;
+  if (performance.now() > deadline) return;
   stopSound();
   const bus = output.createGain();
   bus.gain.value = volume;

@@ -81,8 +81,17 @@ class Studio {
     std::deque<Echo> ghosts;
     std::deque<Point> incision;
 
+    // At the foot of the page, each horizontal setting has its own reach.
+    // Store both ends of a cut so closing it needs no further measurements.
+    struct Reach { double open, sealed; };
+    typedef std::array<Reach, 257> Profile;
+    Profile profile = {}, previousProfile = {};
+    double pageRadius = 0, profileStart = 0, profileDuration = 0;
+    void calibrate(double duration);
+    double profileProgress() const;
+    Scene layout(Point field, double generation, double closed, double growth, bool settled) const;
     void remember();
-    Preset currentPreset(int endpoint) const;
+    Preset currentPreset(int endpoint, bool settled = false) const;
     void startLineage(std::uint16_t seed);
     int firstCrossing(Point from, Point to) const;
 public:
@@ -91,6 +100,8 @@ public:
     void enterFromCalendar(Point position);
     void reset();
     void advance(double dt);
+    void setPageRadius(double radius);
+    void steer(Point p);
     // True only on the segment that makes the first incision of a stroke.
     bool move(Point p);
     void press(Point p, bool secondary);

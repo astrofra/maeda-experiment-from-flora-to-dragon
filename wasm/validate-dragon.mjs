@@ -64,11 +64,16 @@ function observeIncisions() {
   const edges = new WeakMap();
   const connect = AudioNode.prototype.connect, start = AudioBufferSourceNode.prototype.start;
   window.hits = [];
+  window.primes = 0;
   AudioNode.prototype.connect = function(target, ...args) {
     edges.set(this, target);
     return connect.call(this, target, ...args);
   };
   AudioBufferSourceNode.prototype.start = function(when, ...args) {
+    if (this.buffer.length === 1 && this.buffer.getChannelData(0)[0] === 0) {
+      ++window.primes;
+      return start.call(this, when, ...args);
+    }
     const gain = edges.get(this);
     window.hits.push({when, gain: gain.gain.value, state: this.context.state,
       rate: this.buffer.sampleRate, frames: this.buffer.length});
@@ -82,6 +87,61 @@ function assertMix(hits) {
   assert(hits.every(hit => hit.rate === 32000 && hit.state === 'running' &&
     hit.when === hits[0].when && hit.gain > 0), 'All three blades start together');
   assert(Math.abs(hits.reduce((sum, hit) => sum + hit.gain, 0) - 1) < 1e-6);
+}
+
+// Phones have no hover. Use only a vertical stroke, then let each settled
+// shape turn once. Its lowest point changes, but its radius must stay fixed.
+async function verifyPhoneReach(page, session) {
+  await open(page, names.dragon);
+  const box = await page.locator('#canvas').boundingBox();
+  const note = await page.locator('#flora-restoration').boundingBox();
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  const bottom = note.y + note.height;
+  const target = (bottom - y) * 400 / box.width;
+  const gesture = (type, at) => session.send('Input.dispatchTouchEvent', {
+    type, touchPoints: type === 'touchEnd' ? [] : [{x, y: at}],
+  });
+  await gesture('touchStart', y);
+  await page.locator('#flora-dragon').waitFor();
+  await page.evaluate(() => window.floraModule._flora_dragon_frame(1));
+  await gesture('touchMove', bottom);
+  await gesture('touchEnd');
+  await page.waitForFunction(() => window.hits.length >= 3);
+  assertMix(await page.evaluate(() => window.hits));
+  assert(await page.evaluate(() => window.primes > 0 && navigator.audioSession.type === 'playback'));
+  const turns = await page.evaluate(() => {
+    const m = window.floraModule;
+    function extent(dt) {
+      const start = m._flora_dragon_frame(dt) / 4, d = m.HEAP32;
+      let at = start + 7, radius = 0, bottom = 0;
+      for (let n = 0; n < d[start + 2]; ++n) {
+        at++; // color
+        const length = d[at++];
+        for (let j = 0; j < length; ++j) {
+          const x = d[at++] / 256, y = d[at++] / 256;
+          radius = Math.max(radius, Math.hypot(x, y));
+          bottom = Math.max(bottom, y);
+        }
+        at += 2 * d[start + 6];
+      }
+      return {radius, bottom};
+    }
+    return Array.from({length: 8}, (_, i) => {
+      if (i) m._flora_dragon_next_pair();
+      const {radius} = extent(2.1);
+      let drift = 0, lowest = 0;
+      for (let step = 0; step < 64; ++step) {
+        const frame = extent(.25);
+        drift = Math.max(drift, Math.abs(frame.radius - radius));
+        lowest = Math.max(lowest, frame.bottom);
+      }
+      return {radius, drift, lowest};
+    });
+  });
+  for (const {radius, drift, lowest} of turns) {
+    assert(lowest >= target - 1, `Vertical stroke reaches only ${lowest} of ${target}`);
+    assert(drift < .02, `Rotation changed the radius of ${radius} by ${drift}`);
+  }
 }
 
 async function verifyIncisionSounds(page) {
@@ -161,7 +221,7 @@ async function verifyOutlines(page) {
     heap.set(frame);
     const original = window.floraModule;
     window.floraModule = {
-      HEAP32: heap, _flora_dragon_enter() {}, _flora_dragon_frame: () => 0,
+      HEAP32: heap, _flora_dragon_enter() {}, _flora_dragon_page_radius() {}, _flora_dragon_frame: () => 0,
       _flora_dragon_sample: () => frame.length * 4,
     };
     const key = key => flower.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true}));
@@ -655,10 +715,13 @@ try {
       console.log(`${engine}: scaled opening, click morph, anchored rotation, 2px trace across three paragraphs, link, wrap, outside cut, synchronized audio, release to fill, wheel, pull and reset`);
 
       if (engine === 'chromium') {
-        const mobile = await browser.newContext({viewport: {width: 390, height: 760},
-          isMobile: true, hasTouch: true, deviceScaleFactor: 2});
+        const mobile = await browser.newContext({viewport: {width: 375, height: 812},
+          isMobile: true, hasTouch: true, deviceScaleFactor: 3});
         const touch = await mobile.newPage();
         await touch.addInitScript(observeIncisions);
+        await touch.addInitScript(() => {
+          if (!navigator.audioSession) Object.defineProperty(navigator, 'audioSession', {value: {type: 'auto'}});
+        });
         await open(touch, names.dragon);
         const box = await touch.locator('#canvas').boundingBox();
         const session = await mobile.newCDPSession(touch);
@@ -699,8 +762,9 @@ try {
         assertMix(await touch.evaluate(() => window.hits));
         await touch.locator('#flora-trace').waitFor();
         await touch.screenshot({path: path.join(captures, 'chromium-touch.png')});
+        await verifyPhoneReach(touch, session);
         await mobile.close();
-        console.log('chromium: touch tap, hold, incision, release, cancellation and trace');
+        console.log('chromium: touch tap, audio, incision, release, cancellation, trace and vertical reach on eight shapes');
       }
     } finally { await browser.close(); }
   }

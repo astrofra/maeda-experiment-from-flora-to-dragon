@@ -27,6 +27,7 @@ begin to separate. Enter starts close to the `u = 1.39` dragon study.
 | Click or tap in the studio | Morph to the next pair of presets. Click again to continue from the current shape and color. |
 | Hold still | Preview the outlines without changing the preset or cutting a petal. |
 | Drag across a petal | Reverse the first fragment the stroke crosses. The outline stays open for as long as you hold. |
+| Drag down with one finger | Grow the dragon toward the last paragraph while drawing the cut. Lift to keep that size and refill. |
 | Release | Close and fill the altered petals. The cut and the selected generation survive. |
 | Right-drag | Pull the ring into a chain horizontally and adjust spacing vertically. |
 | Right-click | Switch between persistent outlines and filled petals. A new incision fills on release. |
@@ -42,6 +43,26 @@ a quick stroke. Release starts closure immediately. It takes at most 180 ms
 of animation time to fill. Cancelling a touch, losing pointer capture
 or switching windows also ends the temporary outline.
 The native macOS studio keeps its original hold-to-fill controls.
+
+## Reaching the bottom of the text
+
+A finger has no hover phase. Each touch segment first tests the current
+contour at the actual pen coordinates. The same point then steers the
+next frame. On a desktop, moving the mouse without pressing still steers
+the dragon. The lower limit of this control is the bottom of the last
+paragraph, even on a phone with empty space below the page.
+
+The studio measures the radius of the open and closed contours at 257
+horizontal positions along that lower limit. It does this on entry,
+explicit changes to the shape, cuts, generations, copies or arrangement,
+and changes in page dimensions. It interpolates those measurements
+during a morph. The extra magnification grows quadratically with downward
+movement. Shapes that already reach farther keep their lateral range.
+
+The measurement is independent of the rotation angle. A tip reaches the
+last line as it turns through the bottom of its orbit. The size stays
+steady while the dragon turns. Drawing, hit testing and the bitmap trace
+use the same enlarged petals around the calendar center.
 
 ## The sound of a cut
 
@@ -59,6 +80,13 @@ Another cut fades out the previous mix.
 The [three recordings](../audio/CREDITS.txt) have matching attack levels
 and 2 ms of lead-in. Only the 8-bit, 32 kHz mono WAV edits ship with the
 Dragon. Drawing still works when the browser cannot play audio.
+
+On iOS, tap the flower once before the first slash if Safari needs a
+playback gesture. The page requests the media playback session where
+available and starts one silent frame during touch activation. This
+addresses WebKit's [silent switch behaviour](https://bugs.webkit.org/show_bug.cgi?id=251532)
+and [gesture restrictions after a drag](https://bugs.webkit.org/show_bug.cgi?id=212117).
+Returning from another app reactivates audio on the next gesture.
 
 ## The click transition
 

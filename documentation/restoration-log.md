@@ -1334,3 +1334,36 @@ manifests passed. The 50-file Dragon package matches `docs/` and the
 The browser suite passed again. At double display density Chrome and
 Firefox loaded 22 GIFs per edition and reproduced the expected signature
 on entry, in the studio and after Escape.
+
+## 2026-12-18 — Vertical touch control and Safari audio
+
+The user reported silent incisions in iPhone 13 mini Safari and a dragon
+that stayed in the calendar. They requested a nonlinear reach calibrated
+on shape changes, with no adjustment for each frame of rotation. The
+previous release was already published under astrofra at `cfbe3bf`.
+
+In a 375 × 812 emulated touch viewport the old stroke stayed at a radius
+of 102 calendar pixels. The last paragraph ended 421 pixels from the pivot.
+The pen updated the incision alone and the field depended on hover.
+The new touch path tests each cut before steering the field. Its lower
+limit follows the last paragraph. The [studio](../native-cpp-faithful/src/live/model.cpp)
+caches open and closed radii for the destination shape, including copy
+offsets. A coarse 33-sample profile missed narrow seams. I used 257
+samples and included each neighbour when estimating the required gain.
+The time-based handoff, morph, fill and angular motion remain independent.
+
+The [sound player](../wasm/web/incision.js) requests the playback audio
+session and primes the device from touch events. A first cut can wait up
+to 350 ms for activation. Hiding the page clears pending cuts and suspends
+the output. A simulated touchend-only unlock produced a single synchronized
+mix and discarded an expired cut. The macOS WKWebView probe reported
+playback mode and three synchronized buffers before and after suspension.
+It used programmatic playback permission. Hardware output, the silent
+switch and Safari activation on a physical iPhone remain unverified.
+
+The native Flora Live verification and `npm --prefix wasm run test:dragon`
+passed. Chrome emulated a 375 × 812 touch screen at 3× density. Each
+of the eight forms reached the last paragraph during a turn after a
+vertical stroke. The radius varied by less than 0.01 calendar pixel
+at fixed input in the rotation measurements. Existing Chrome and
+Firefox interaction, sound and rendering checks passed.

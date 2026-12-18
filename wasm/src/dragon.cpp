@@ -74,6 +74,11 @@ void dragon::leave() {
 
 extern "C" {
 EMSCRIPTEN_KEEPALIVE const float* flora_dragon_sample() { return sample.data(); }
+EMSCRIPTEN_KEEPALIVE void flora_dragon_page_radius(double radius) { studio->setPageRadius(radius); }
+EMSCRIPTEN_KEEPALIVE void flora_dragon_steer(double x, double y) {
+    // Keep the sample and incision guide at the unmodified pen position.
+    studio->steer(center + Point(x, y));
+}
 EMSCRIPTEN_KEEPALIVE void flora_dragon_next_pair() { studio->nextPair(); }
 EMSCRIPTEN_KEEPALIVE void flora_dragon_press(double x, double y, int secondary) {
     studio->press(position(x, y), secondary);

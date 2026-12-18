@@ -151,6 +151,7 @@ void Studio::reset() {
     startLineage(0);
     ghosts.clear();
     cancel();
+    calibrate(0);
 }
 
 void Studio::enterFromCalendar(Point position) {
@@ -217,11 +218,11 @@ void Studio::remember() {
     ghosts.push_back({scene(), seconds});
 }
 
-Studio::Preset Studio::currentPreset(int endpoint) const {
+Studio::Preset Studio::currentPreset(int endpoint, bool settled) const {
     const int index = pairs[pairIndex][endpoint];
     const Preset to = {preset(reference, index), reference.cols[index]};
     const double elapsed = (seconds - morphStart) * 1000;
-    if (morphStart < 0 || elapsed >= reference.gdur) return to;
+    if (settled || morphStart < 0 || elapsed >= reference.gdur) return to;
     const Preset& from = morphFrom[endpoint];
     if (elapsed == 0) return from;
 
@@ -243,15 +244,25 @@ void Studio::nextPair() {
         morphStart = seconds;
     } else remember();
     pairIndex = (pairIndex + 1) % static_cast<int>(pairs.size());
+    calibrate(reference.gdur / 1000.);
 }
 
 void Studio::seal() { sealTarget = sealTarget < .5 ? 1 : 0; }
-void Studio::changeCopies(int steps) { copies = std::max(3, std::min(57, copies + steps)); }
+void Studio::changeCopies(int steps) {
+    const int next = std::max(3, std::min(57, copies + steps));
+    if (next == copies) return;
+    copies = next;
+    calibrate(releaseDuration);
+}
 
 void Studio::scrub(double steps) {
-    if (lineageLength > 1)
+    if (lineageLength > 1 && steps != 0) {
         targetGeneration = generation + clamp(targetGeneration - generation + steps, -4, 4);
+        calibrate(releaseDuration);
+    }
 }
+
+void Studio::steer(Point p) { targetField = bounded(p); }
 
 void Studio::press(Point p, bool secondary) {
     if (cutting || pulling) return;
@@ -289,6 +300,7 @@ bool Studio::move(Point p) {
                     remember();
                     // The next cut branches from the nearest inherited construction.
                     startLineage(std::uint16_t(instructions() ^ (1u << hit)));
+                    calibrate(releaseDuration);
                     sealTarget = 0;
                     if (refill == Refill::OnHold) refillAt = seconds + refillDelay;
                     crossed = true;
@@ -314,21 +326,21 @@ bool Studio::release(Point p, bool secondary) {
 
 void Studio::cancel() {
     // Both release and lost pointer capture finish the temporary outline.
+    if (pulling && travelled) calibrate(releaseDuration);
     if (cutting && refill == Refill::OnRelease) sealTarget = 1;
     cutting = pulling = crossed = false;
     refillAt = 0;
     incision.clear();
 }
 
-Scene Studio::scene() const {
-    const Preset a = currentPreset(0), b = currentPreset(1);
+Scene Studio::layout(Point field, double generation, double closed, double growth, bool settled) const {
+    const Preset a = currentPreset(0, settled), b = currentPreset(1, settled);
     const double u = mix(lower, upper, field.x / side);
     const double drive = 2 * field.y / side - 1;
     Petal petal = excursion(a.petal.toward(b.petal,u), a.petal.toward(b.petal,.5), u, drive);
     host::Color base = blend(a.color, b.color, clamp(u,0,1));
     const double radialDistance = (field - Point(side*.5,side*.5)).length();
     double scale = .31 + .92 * clamp(radialDistance / (side*.61), 0, 1);
-    const double growth = initialScale > 0 ? smooth(std::min(1., seconds / .95)) : 1;
     if (growth < 1) {
         petal = initial.petal.toward(petal, growth);
         base = blend(initial.color, base, growth);
@@ -367,6 +379,92 @@ Scene Studio::scene() const {
     for (Pose& pose : out.poses) {
         const Point offset = pose.center - center;
         pose.center = Point(side*.5,side*.5) + (orbit ? rotate(offset, spin) : offset);
+    }
+    return out;
+}
+
+namespace {
+// A rigid rotation leaves the distance to the calendar center unchanged.
+// Measure in local coordinates so the phase of the spin cannot affect zoom.
+double radiusOf(const Scene& scene, const Contour& contour) {
+    std::array<Point, fragmentCount * 8 + 1> samples;
+    int n = 0;
+    for (const auto& curve : contour)
+        for (int j = 0; j < 8; ++j) samples[n++] = curve.at(j / 8.);
+    samples[n] = contour.back().d;
+    double squared = 0;
+    for (const auto& pose : scene.poses) {
+        const Point offset = rotate(pose.center - Point(side*.5,side*.5), -pose.angle);
+        for (Point p : samples) {
+            const Point q = offset + p * pose.scale;
+            squared = std::max(squared, q.x*q.x + q.y*q.y);
+        }
+    }
+    return std::sqrt(squared);
+}
+}
+
+void Studio::setPageRadius(double radius) {
+    if (radius == pageRadius) return;
+    pageRadius = radius;
+    calibrate(0);
+}
+
+double Studio::profileProgress() const {
+    if (profileDuration <= 0) return 1;
+    const double t = 1 - clamp((seconds - profileStart) / profileDuration, 0, 1);
+    return 1 - t*t*t;
+}
+
+void Studio::calibrate(double duration) {
+    if (pageRadius <= 0) return;
+    const double progress = profileProgress();
+    const double target = std::fmod(std::fmod(targetGeneration, lineageLength) + lineageLength, lineageLength);
+    auto gain = [this](double radius) {
+        // Leave the large lateral extrapolations alone. The extra few pixels
+        // let the moving edge cross the last row even between display frames.
+        return clamp((pageRadius + 4) / std::max(1., radius), 1., 6.);
+    };
+    for (std::size_t i = 0; i < profile.size(); ++i) {
+        auto& from = previousProfile[i];
+        from = {mix(from.open, profile[i].open, progress), mix(from.sealed, profile[i].sealed, progress)};
+        const Point bottom(double(i) * side / (profile.size() - 1), side);
+        const Scene view = layout(bottom, target, 0, 1, true);
+        const double open = gain(radiusOf(view, view.contour));
+        const double sealed = lineageLength == 1 && !lineage[0] ? open
+            : gain(radiusOf(view, closeContour(view.contour, 1)));
+        profile[i] = {open, sealed};
+    }
+    // At a seam the ring can suddenly contract between two samples. Give
+    // each interval the reach of its shorter neighbour on both sides.
+    Reach left = profile.front();
+    for (std::size_t i = 0; i < profile.size(); ++i) {
+        const Reach here = profile[i], right = profile[std::min(i + 1, profile.size() - 1)];
+        profile[i] = {std::max({left.open, here.open, right.open}),
+                      std::max({left.sealed, here.sealed, right.sealed})};
+        left = here;
+    }
+    profileStart = seconds;
+    profileDuration = duration;
+}
+
+Scene Studio::scene() const {
+    const double growth = initialScale > 0 ? smooth(std::min(1., seconds / .95)) : 1;
+    Scene out = layout(field, generation, closed, growth, false);
+    if (pageRadius <= 0 || field.y <= side * .5) return out;
+    const double x = field.x / side * (profile.size() - 1);
+    const std::size_t i = std::min(std::size_t(x), profile.size() - 2);
+    auto sample = [&](const Profile& p) {
+        auto at = [&](Reach r) { return mix(r.open, r.sealed, out.sealed); };
+        return mix(at(p[i]), at(p[i+1]), x - i);
+    };
+    const double gain = mix(sample(previousProfile), sample(profile), profileProgress());
+    const double down = 2 * field.y / side - 1;
+    const double zoom = 1 + (gain - 1) * down * down * growth;
+    const Point pivot(side*.5, side*.5);
+    for (auto& pose : out.poses) {
+        pose.center = pivot + (pose.center - pivot) * zoom;
+        pose.scale *= zoom;
     }
     return out;
 }

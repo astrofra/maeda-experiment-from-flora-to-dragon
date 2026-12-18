@@ -1260,3 +1260,8 @@ Chrome also passed the emulated touch tests. A separate Chrome mouse
 sequence captured the transition from green to blue in
 `wasm/build-dragon/validation/morph-*.png`. The native studio passed
 `--verify` and retains its previous controls.
+
+Rebuilt the Pages package with `./publish-wasm.sh` from `ce3ce92`.
+The generated site matches `docs/`. Both manifest checks and the complete
+Dragon browser suite passed on the rebuilt package. The separate original
+calendar is unchanged from `flora-dragon-release-to-fill`.

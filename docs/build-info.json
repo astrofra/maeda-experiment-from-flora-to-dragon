@@ -23,7 +23,7 @@
     "wasm/src/main.cpp"
   ],
   "assets": "22 unchanged external GIFs, loaded with vendored STB",
-  "source_base_commit": "527183c76a25ddf4167060c89c44aba78bd7f4cb",
+  "source_base_commit": "ce3ce92a5af1d443b4a059ac307d07ac372d7b44",
   "sources_sha256": {
     "native-cpp-faithful/src/Ctm.cpp": "3c58cb3f0cbf1104bde811a3ed15081210a7518c27c652cec95ea55c1512bdfa",
     "native-cpp-faithful/src/Ctm.hpp": "f6181a7c173f82a5bd3295f2e20a169dd140ae155aa6c77cd0c8fa874dd23622",
@@ -40,8 +40,8 @@
     "native-cpp-faithful/src/host.cpp": "81a9020314e84a19f186953d750088b9688bd4c7e5c37e51feda84216dfa7156",
     "native-cpp-faithful/src/host.hpp": "e2c963b7885b3631193bf0f8289144fc6d9f63454e16936921588bca97b5f87f",
     "native-cpp-faithful/src/java_semantics.hpp": "1a6f1d3f7db7c8d7ad7d4c163357352cedc242ff9bbd6ac0a634ed1b25307cde",
-    "native-cpp-faithful/src/live/model.cpp": "7b84c36b9c22f719226125f9ff3d1585a67e60c1f2e3da460ebd1b31bcc92512",
-    "native-cpp-faithful/src/live/model.hpp": "1d0e26a135b45e33bba1e444397ddb4baca6e666ec103114d7d8124abed29d38",
+    "native-cpp-faithful/src/live/model.cpp": "0c1c323238b8f87ae74982a16324f104b3d33e58bba710eb4e9091c41a395baa",
+    "native-cpp-faithful/src/live/model.hpp": "65bda839c7f8214ca5cbeea03f8383e890b8908458d3005ef5edfead00c65fe6",
     "native-sdl2/src/assets.cpp": "9013b4f2757518f65bb6a7e54cd76252287222cfd87e12c5d076ad4e2288d9db",
     "native-sdl2/src/assets.hpp": "c39bc475bb1f6696bbfc23f35d0f51d7c84623d6489a9aabf734dca8d7a62418",
     "native-sdl2/src/stb_image.cpp": "23a92a4945e9d271a87fcb86b6e89fec870714b84fff30958d15de67d0ba69f8",
@@ -50,7 +50,7 @@
     "native-sdl2/vendor/stb/stb_image.h": "594c2fe35d49488b4382dbfaec8f98366defca819d916ac95becf3e75f4200b3",
     "wasm/CMakeLists.txt": "5fb22be2a241bfa81b9743c7fb4f21f9d250a27dd037cd18864fbdb818780494",
     "wasm/build.sh": "433228dff65e7bd9dc8a40cff69d8ead29721b19c8e4dd74074d6712c53b91a4",
-    "wasm/package.py": "fa83a821e93de9c2b4baa39ccc08b3a4e527f2d8dad736c10bcb4ff290c12c01",
+    "wasm/package.py": "ae02404c4e692f8e4f669405c5de3c243b9300ab98b37c5568b2bc0f52d3343f",
     "wasm/src/dragon.cpp": "aec5810206425fa4e9c886f59c1deaf2e9415fd0cf4fa904833056775c639c70",
     "wasm/src/dragon.hpp": "1336b1b382383139154ce09cefa696727c7405759e73976b425b8c27fc0fdfaa",
     "wasm/src/main.cpp": "fc6f623c2a68cc7d14b6eeaa321f7c5d628bf2fc6acf388b486a9bbaefccae14",

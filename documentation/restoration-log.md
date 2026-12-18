@@ -1325,3 +1325,12 @@ petals. The archived images, native programs and separate calendar keep
 the original. The Chrome and Firefox tests in `npm --prefix wasm run test:dragon`
 matched both wordmarks to their source pixels and the rest of the opening
 frame to the restoration. Interaction, sound and emulated touch checks passed.
+
+## 2026-12-18 — Package the new Dragon signature
+
+Rebuilt both ZIPs and ran `./publish-wasm.sh` from `6b4588c`. Both
+manifests passed. The 50-file Dragon package matches `docs/` and the
+41-file original site is unchanged from `flora-dragon-incision-sounds`.
+The browser suite passed again. At double display density Chrome and
+Firefox loaded 22 GIFs per edition and reproduced the expected signature
+on entry, in the studio and after Escape.

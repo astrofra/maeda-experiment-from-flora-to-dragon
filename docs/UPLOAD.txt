@@ -32,6 +32,9 @@ SHA256SUMS records package integrity; build-info.json identifies the build.
 
 Flora Dragon edition
 
+The lower-left wordmark uses SlashTheDragon in TikTok Sans.
+Keep assets/ims/slash-the-dragon.gif with the other GIFs.
+
 Hold or drag on the flower, or focus it and press Enter. Move anywhere
 to change the shape. Drag across a petal to cut it. Release to
 fill. Right-drag to unfold the ring, or right-click to open or seal it.

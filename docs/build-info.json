@@ -22,8 +22,8 @@
     "wasm/src/dragon.cpp",
     "wasm/src/main.cpp"
   ],
-  "assets": "22 unchanged external GIFs, loaded with vendored STB",
-  "source_base_commit": "26009f887b3fb7a1413df6735659b73b351f7c93",
+  "assets": "21 original GIFs and slash-the-dragon.gif loaded with vendored STB",
+  "source_base_commit": "6b4588c403bb01b0838aed0699051001e75bdf16",
   "sources_sha256": {
     "audio/CREDITS.txt": "ec1cd60407c45fc15cc13a6099c19f344929b6528e7a4f3ca000050ae4d95134",
     "native-cpp-faithful/src/Ctm.cpp": "3c58cb3f0cbf1104bde811a3ed15081210a7518c27c652cec95ea55c1512bdfa",
@@ -50,18 +50,20 @@
     "native-sdl2/vendor/stb/README.md": "2353ef450078d73bc12be01ed8d37aa1483a2d31100854b35f8befcbfdcbdd00",
     "native-sdl2/vendor/stb/stb_image.h": "594c2fe35d49488b4382dbfaec8f98366defca819d916ac95becf3e75f4200b3",
     "tools/prepare-incisions.py": "56d3fc2479e5ead5f3480ea54955810651f3567caa2ec597a83e8d5b99c61e52",
+    "tools/prepare-wordmark.py": "55d11ee06d997753c8a33c685de6b2672427368d61c8559e88051644ba7c9091",
     "wasm/CMakeLists.txt": "5fb22be2a241bfa81b9743c7fb4f21f9d250a27dd037cd18864fbdb818780494",
     "wasm/build.sh": "433228dff65e7bd9dc8a40cff69d8ead29721b19c8e4dd74074d6712c53b91a4",
-    "wasm/package.py": "a8a1e31e1ece871298e470661bf508c63f67bc9670272dbf95d612fe95b55589",
+    "wasm/package.py": "1025bf1274f3f9a35f50fb0b37c00ba0194ba109fceabf1601ea3333ca8d053f",
     "wasm/src/dragon.cpp": "34c59ce67248ce2a753e1ae8788e371a8516cbaeb16da7fd7f74e1fd8100427b",
     "wasm/src/dragon.hpp": "1336b1b382383139154ce09cefa696727c7405759e73976b425b8c27fc0fdfaa",
     "wasm/src/main.cpp": "fc6f623c2a68cc7d14b6eeaa321f7c5d628bf2fc6acf388b486a9bbaefccae14",
     "wasm/src/silhouette.hpp": "cf3c9a006c3cda7108bd06e87a40608b5bca0334a86d11e498c32d5b9bf25d2f",
-    "wasm/web/bootstrap.js": "783544b0858316c20e8afbeab3cf648b1ad66447ce22e4ff288a9b039a1c19ea",
+    "wasm/web/bootstrap.js": "ac500bb7a212f6b0ae82790ba79578562901673265a89d0517d7493ef8f6ed09",
     "wasm/web/dragon.css": "45a71d5074b8b752b7f0c2551b7f6bdcb09274dd7990ba20cc9e0f2e99bfe718",
     "wasm/web/dragon.js": "47d83835ef3893726329c4acec18f80c2331308413779302abb15eb6098ea640",
     "wasm/web/flora.css": "2e42cf1578c068d91129e924973ce5eaf105a81536dd52b74a60fbf4c17e5be2",
     "wasm/web/incision.js": "cf7ef3a019decbc4d8ca1e793be457b1e19d41b8ed5abcdcf2247cbb3b5d2eb2",
+    "wasm/web/slash-the-dragon.gif": "e8d7f43f67f08abbaea6658f9957d692a17f9a9f3691a060a5af28e9037572ed",
     "wasm/web/trace.js": "7d3f193f43a56d15ca19c0a2bdb7a4aa29e03042f2acfc0ce8933a6ade328ce0"
   },
   "extrapolation": "flora-dragon"

@@ -9,7 +9,7 @@ function fail(error) {
   console.error(error);
 }
 
-// Keep the original GIFs as independent HTTP resources. MEMFS merely gives
+// Keep the GIFs as independent HTTP resources. MEMFS merely gives
 // stb_image the same file interface as the native port once downloads finish.
 async function start() {
   if (location.protocol === 'file:') {
@@ -19,9 +19,11 @@ async function start() {
     ...Array.from({length: 10}, (_, i) => `r${i}.gif`),
     ...Array.from({length: 10}, (_, i) => `b${i}.gif`)];
   const files = await Promise.all(names.map(async name => {
-    const url = new URL(`assets/ims/${name}`, base);
+    // Keep the calendar's internal path and drawing order for both editions.
+    const file = name === 'shiseido.gif' ? (canvas.dataset.wordmark || name) : name;
+    const url = new URL(`assets/ims/${file}`, base);
     const response = await fetch(url);
-    if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
+    if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
     return [name, new Uint8Array(await response.arrayBuffer())];
   }));
   const {default: createFlora} = await import('./flora.js');

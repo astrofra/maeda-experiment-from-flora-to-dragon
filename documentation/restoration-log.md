@@ -1236,3 +1236,9 @@ wheel, secondary gestures, three masks and reset. The largest area deltas
 over 90 rotating frames remained 31 cells after a cut and 74 for the intact
 flower. Emulated Chrome touch covered taps, incision, release and touch
 cancellation. Rebuilt the macOS studio and ran its `--verify` checks.
+
+Rebuilt the Pages site with `./publish-wasm.sh` from `527183c`. Both
+manifest checks passed. Chrome and Firefox exercised a sustained cut,
+release, a preset change, all three trace areas and Escape in the packaged
+Dragon, then opened the separate calendar and changed its flower.
+The `docs/original/` tree is identical to the pre-change tag.

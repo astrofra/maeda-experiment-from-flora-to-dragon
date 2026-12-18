@@ -1,0 +1,13 @@
+/* Restoration additions; the archived site stylesheet is left unchanged. */
+#canvas {
+  width: 400px;
+  height: 400px;
+  vertical-align: bottom;
+  background: #000;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+#canvas:focus-visible { outline: 1px solid #888; }
+#flora-status { display: block; max-width: 400px; }
+#flora-status[hidden] { display: none; }
+.original-spacer { display: inline-block; width: 125px; height: 1px; vertical-align: top; }

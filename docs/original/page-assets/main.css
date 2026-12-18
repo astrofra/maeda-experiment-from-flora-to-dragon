@@ -1,0 +1,42 @@
+td   { font-family: verdana, geneva, arial, helvetica; font-size: 11px; color: #222222F; text-decoration: none; font-weight: normal; line-height:normal;}
+h6 {  font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 11px; font-style: bold; font-weight: normal}
+h5 {  font-family: Verdana, Arial, Helvetica, sans-serif; font-size: x-small; padding:0px;font-style: bold; font-weight: normal; letter-spacing: .2em  	}
+h4 {  font-family: Georgia, Arial, Helvetica, sans-serif; font-size: small; padding:0px;text-transform: uppercase; font-style: bold; font-weight: normal}
+h3 {  font-family: Georgia, Arial, Helvetica, sans-serif; font-size: small; font-style: plain; line-height:140%;font-weight: normal}
+h2 {  font-family: Verdana, Arial, Helvetica, sans-serif; font-size: x-small; padding:10px;text-transform: uppercase; font-style: bold; font-weight: normal; 
+letter-spacing: .1em;line-height:120%;
+	font-weight: normal}
+h1 {  font-family: Verdana, Arial, Helvetica, sans-serif; font-size: small; padding:10px;background:#FFFDCC;font-style: plain; font-weight: normal;
+		border-top:1px dashed #666;		
+		border-bottom:1px dashed #666;		
+		border-left:1px dashed #666;
+		border-right:1px dashed #666;		
+}
+.inputnav {  font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 11px; font-weight: normal; color: #333333}
+
+	A 			{ color: #ff0000; text-decoration: none; }
+	A:link		{ color: #ff0000; text-decoration: none; }
+	A:visited	{ color: #914444; text-decoration: none; }
+	A:active	{ color: #914444; }
+	A:hover		{ color: #ff0000; }
+
+	blogbody {
+		font-family:georgia, arial, sans-serif;
+		color:#222222;
+		font-size:small;
+		font-weight:normal;
+  		background:#FFFDBB;
+  		line-height:140%;		
+  		border-left:1px dashed #666;			
+  		border-right:1px dashed #666;
+  		border-bottom:1px dashed #666;	  			    		
+  		padding:10px;
+		}
+	.menu {
+  		margin-top:5px;
+  		margin-bottom:10px;		
+		font-family: verdana, arial, sans-serif;
+		text-transform: uppercase;
+		font-size:x-small;
+		}	
+		

@@ -1,0 +1,31 @@
+John Maeda - Calendar #3 "Flora": browser restoration
+
+Upload ALL the files and directories in this package to any static HTTP/HTTPS
+hosting directory. Open index.html. Subdirectories are supported; there is no
+PHP, server-side application, CDN, external runtime or build step on the host.
+
+Keep assets/ims/*.gif, page-assets/, flora.js, flora.wasm and bootstrap.js
+together. They are loaded from this package. The original navigation links
+still lead to maedastudio.com when clicked. The live artwork needs no requests
+to that website. The original GIF bytes are decoded by vendored stb_image.
+
+Serve .wasm as application/wasm and .js as text/javascript (the usual defaults).
+No special cross-origin isolation headers are needed. Do not open index.html
+with file://; use HTTP/HTTPS. To preview locally with Python 3:
+
+  python3 -m http.server 8000 --bind 127.0.0.1
+
+Then visit http://localhost:8000/ . Move the pointer to change the flower's
+size. Release a mouse button, or tap, to change petals. The displayed date is
+the browser's local date. Java and browser plugins are not needed.
+
+The page preserves the original tables, title, description, instructions,
+copyright, banner and stylesheet. The applet is replaced with a 400x400 canvas;
+the obsolete Java browser advice is replaced by this port's instructions.
+The unavailable /white.gif layout spacers are reproduced with CSS.
+original-page.html is an unchanged archival copy, not the launch page.
+
+Original artwork, images, bytecode and reconstructed logic: John Maeda.
+Original page copyright: Copyright 2005, John Maeda.
+Library notices are in licenses/. Provenance is in provenance.json.
+SHA256SUMS records package integrity; build-info.json identifies the build.

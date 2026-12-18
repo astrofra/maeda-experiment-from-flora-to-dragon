@@ -1301,3 +1301,11 @@ Playwright WebKit crashed at startup. A separate macOS WKWebView with
 playback enabled decoded all three edits, skipped a slow event and
 scheduled the three buffers together for a fast one. This check covers
 the player only. Real iOS touch and autoplay remain untested.
+
+## 2026-12-18 — Package the incision sounds for Pages
+
+Ran `./publish-wasm.sh` from `26009f8`. All 49 Dragon files and 41
+original calendar files passed their SHA-256 checks. The original tree
+matches `ce71aed`. Serving `docs/` locally reproduced the fast and slow
+cuts, release, click morph, trace and reset in Chrome and Firefox.
+Emulated touch played a single mix and restored the fill on release.

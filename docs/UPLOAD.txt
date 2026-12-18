@@ -35,6 +35,8 @@ Flora Dragon edition
 Hold or drag on the flower, or focus it and press Enter. Move anywhere
 to change the shape. Drag across a petal to cut it. Release to
 fill. Right-drag to unfold the ring, or right-click to open or seal it.
+Fast incisions play a mix of the three WAV files in assets/audio/.
+Keep the sound credits in licenses/SOUNDS.txt with the site.
 Scroll to explore generations. Shift-scroll changes the petal count.
 Petal outlines crossing the three paragraphs below the flower reveal bits
 of the gesture and curve data. The buffer lives only in this page.

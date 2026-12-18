@@ -1,5 +1,5 @@
 import {MemoryTrace, recordSize} from './trace.js';
-import {enableSound, playIncision, stopSound} from './incision.js';
+import {enableSound, playIncision, stopSound, suspendSound} from './incision.js';
 
 const flower = document.querySelector('#canvas');
 const textAreas = document.querySelectorAll('.flora-trace-area');
@@ -51,6 +51,11 @@ function penPosition(x, y, center) {
   return [(x - center.x) / center.scale, (y - center.y) / center.scale];
 }
 
+function pageRadius(center) {
+  const bottom = textAreas[textAreas.length - 1].getBoundingClientRect().bottom;
+  return (bottom - center.y) / center.scale;
+}
+
 function fieldPosition(x, y, center) {
   // Keep the seam within reach of the frame on wide displays, with the
   // extreme settings at the actual edges of the page.
@@ -60,8 +65,11 @@ function fieldPosition(x, y, center) {
     return 480 * value / radius * (half + radius) / (half + Math.abs(value));
   }
   const page = document.scrollingElement;
+  // On a phone the layout viewport can extend far below the last paragraph.
+  const dy = y - center.y;
+  const depth = flight.radius * center.scale;
   return [axis(x - center.x, center.x + scrollX, page.scrollWidth),
-          axis(y - center.y, center.y + scrollY, page.scrollHeight)];
+          dy > 0 ? axis(Math.min(dy, depth), 0, depth) : axis(dy, center.y + scrollY, page.scrollHeight)];
 }
 
 function line(vertices, width, height, pixels, color, behind = false, edges = null) {
@@ -171,9 +179,17 @@ function activate() {
     last: performance.now(), paused: false,
   };
   const center = pivot();
+  flight.radius = pageRadius(center);
   // Keyboard entry starts at the green seam, near u = 1.39.
   const start = press ? fieldPosition(press.x, press.y, center) : [220, 0];
   flight.module._flora_dragon_enter(1, ...start);
+  flight.module._flora_dragon_page_radius(flight.radius);
+  flight.resize = new ResizeObserver(() => {
+    if (!flight) return;
+    flight.radius = pageRadius(pivot());
+    flight.module._flora_dragon_page_radius(flight.radius);
+  });
+  for (const element of [flower, ...textAreas]) flight.resize.observe(element);
   draw(flight.last);
 }
 
@@ -182,6 +198,11 @@ function strokeSegment(gesture, event, center, releasing) {
   const point = penPosition(moved ? event.clientX : gesture.x, moved ? event.clientY : gesture.y, center);
   const cut = releasing ? flight.module._flora_dragon_release(...point, gesture.secondary)
                         : flight.module._flora_dragon_move(...point);
+  // Touch has no hover phase. After testing the real stroke against the
+  // displayed contour, let the same finger steer the next frame as well.
+  if (gesture.dragged && !gesture.secondary && event.pointerType === 'touch') {
+    flight.module._flora_dragon_steer(...fieldPosition(event.clientX, event.clientY, center));
+  }
   if (cut) {
     const last = gesture.last;
     const distance = Math.hypot(event.clientX - last.clientX, event.clientY - last.clientY) / center.scale;
@@ -198,7 +219,7 @@ function endPress(event) {
   const gesture = press;
   const released = event?.type === 'pointerup';
   if (released && !gesture.secondary) {
-    if (event.pointerType === 'touch') enableSound();
+    if (event.pointerType === 'touch') enableSound(true);
     // Some devices send the last motion only with pointerup.
     trackDrag(event);
     if (!gesture.started && event.timeStamp - gesture.time >= holdTime) beginGesture();
@@ -219,6 +240,7 @@ function land() {
   stopSound();
   if (!flight) return;
   cancelAnimationFrame(flight.animation);
+  flight.resize.disconnect();
   flight.module._flora_dragon_enter(0, 0, 0);
   flight.overlay.remove();
   flight.trace.reset();
@@ -240,9 +262,19 @@ function trackDrag(event) {
   if (!press.started) beginGesture();
 }
 
+// Some Safari versions only unlock Web Audio from a native touch event.
+// The pointer handlers still own all drawing and hit detection.
+for (const name of ['touchstart', 'touchend']) {
+  window.addEventListener(name, event => {
+    if (flower.dataset.state === 'ready' && (flight || event.target === flower) &&
+        !event.target.closest?.('a, #flora-audio')) enableSound(true);
+  }, {capture: true, passive: true});
+}
+
 window.addEventListener('pointerdown', event => {
   if (press || !event.isPrimary || (event.button !== 0 && event.button !== 2)) return;
-  if (flower.dataset.state !== 'ready' || (!flight && event.target !== flower) || event.target.closest('a')) return;
+  if (flower.dataset.state !== 'ready' || (!flight && event.target !== flower) ||
+      event.target.closest('a, #flora-audio')) return;
   const secondary = event.button === 2 || event.ctrlKey;
   press = {id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp,
     secondary, started: false, dragged: false, last: event};
@@ -252,13 +284,14 @@ window.addEventListener('pointerdown', event => {
   if (flight || secondary) event.preventDefault();
   if (secondary) beginGesture();
   else {
-    enableSound();
+    enableSound(event.pointerType === 'touch');
     holdTimer = setTimeout(beginGesture, holdTime);
   }
 }, true);
 
 window.addEventListener('pointermove', event => {
   if (!event.isPrimary || (!flight && !press)) return;
+  if (!press && event.target.id === 'flora-audio') return;
   if (press && press.id !== event.pointerId) return;
   if (press && !press.secondary) {
     trackDrag(event);
@@ -276,7 +309,7 @@ window.addEventListener('blur', () => endPress());
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     endPress();
-    stopSound();
+    suspendSound();
   }
 });
 for (const name of ['dragstart', 'selectstart', 'contextmenu']) {
@@ -286,6 +319,7 @@ for (const name of ['dragstart', 'selectstart', 'contextmenu']) {
 }
 
 window.addEventListener('keydown', event => {
+  if (event.target.id === 'flora-audio' && event.key !== 'Escape') return;
   // Let the browser move focus past the flower before SDL consumes Tab.
   if (event.key === 'Tab' && event.target === flower) {
     event.stopPropagation();

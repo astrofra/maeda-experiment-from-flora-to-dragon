@@ -1385,3 +1385,10 @@ from suspended to running, one silent frame each and synchronized triples
 on both sides of suspension. A vertical drag in the phone viewport reached
 all three trace areas. These checks complement the historical Code Police
 result. They do not establish hardware playback on iPhone for Flora.
+
+## 2026-12-18 — Package one-finger control and audio retry
+
+Ran `./publish-wasm.sh` from `53349e1` and tested the extracted ZIPs.
+The SHA-256 manifests, Chrome, emulated phone including suspended audio,
+and Firefox checks passed. The staged site matches the Dragon build.
+The original calendar tree is unchanged from `cfbe3bf`.

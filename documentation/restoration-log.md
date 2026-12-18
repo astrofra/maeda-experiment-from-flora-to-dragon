@@ -1445,3 +1445,10 @@ system WKWebView ran the same motion probe. Its median time per WASM
 frame during a continuous sweep was 0.154 ms, down from 0.773 ms in
 the prototype. Those measurements exclude page drawing and come from
 the Mac. A physical iPhone remains untested.
+
+## 2026-12-18 — Package horizontal inertia for GitHub Pages
+
+Ran `./publish-wasm.sh` from `ccdc9d3`. The resulting module matches
+the WASM binary tested in both browsers. The site in `docs/` matches
+the distribution byte for byte. Both SHA-256 manifests pass and
+`docs/original/` is unchanged from `6390e45`.

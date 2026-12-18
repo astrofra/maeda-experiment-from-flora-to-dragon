@@ -23,7 +23,7 @@
     "wasm/src/main.cpp"
   ],
   "assets": "21 original GIFs and slash-the-dragon.gif loaded with vendored STB",
-  "source_base_commit": "0767eaf307059c398b98aaed16d1b9c2aaf71761",
+  "source_base_commit": "ccdc9d3d527153472ce0c9a4e3ab9f566720fe29",
   "sources_sha256": {
     "audio/CREDITS.txt": "ec1cd60407c45fc15cc13a6099c19f344929b6528e7a4f3ca000050ae4d95134",
     "native-cpp-faithful/src/Ctm.cpp": "3c58cb3f0cbf1104bde811a3ed15081210a7518c27c652cec95ea55c1512bdfa",
@@ -41,8 +41,8 @@
     "native-cpp-faithful/src/host.cpp": "81a9020314e84a19f186953d750088b9688bd4c7e5c37e51feda84216dfa7156",
     "native-cpp-faithful/src/host.hpp": "e2c963b7885b3631193bf0f8289144fc6d9f63454e16936921588bca97b5f87f",
     "native-cpp-faithful/src/java_semantics.hpp": "1a6f1d3f7db7c8d7ad7d4c163357352cedc242ff9bbd6ac0a634ed1b25307cde",
-    "native-cpp-faithful/src/live/model.cpp": "392d7b0764dec576ebe6fa821958aab9aa921a5e7fde4fe4d5e49b8a76e53bdb",
-    "native-cpp-faithful/src/live/model.hpp": "e5a4a90039485ee1765abb990f100f3ad906345d3f8ebf56e94ebe908da2be87",
+    "native-cpp-faithful/src/live/model.cpp": "8b29d76a4cee142ddf72121b22e86e23b429abb8926308417bd6c14a6b37a4c4",
+    "native-cpp-faithful/src/live/model.hpp": "3eef3d232fa6a52531b4f13fbe92dd61e4ca9083b686ab31839f68e6a10a2410",
     "native-sdl2/src/assets.cpp": "9013b4f2757518f65bb6a7e54cd76252287222cfd87e12c5d076ad4e2288d9db",
     "native-sdl2/src/assets.hpp": "c39bc475bb1f6696bbfc23f35d0f51d7c84623d6489a9aabf734dca8d7a62418",
     "native-sdl2/src/stb_image.cpp": "23a92a4945e9d271a87fcb86b6e89fec870714b84fff30958d15de67d0ba69f8",

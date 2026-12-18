@@ -1,4 +1,5 @@
 import {MemoryTrace, recordSize} from './trace.js';
+import {enableSound, playIncision, stopSound} from './incision.js';
 
 const flower = document.querySelector('#canvas');
 const textAreas = document.querySelectorAll('.flora-trace-area');
@@ -176,11 +177,28 @@ function activate() {
   draw(flight.last);
 }
 
+function strokeSegment(gesture, event, center, releasing) {
+  const moved = gesture.dragged || gesture.secondary;
+  const point = penPosition(moved ? event.clientX : gesture.x, moved ? event.clientY : gesture.y, center);
+  const cut = releasing ? flight.module._flora_dragon_release(...point, gesture.secondary)
+                        : flight.module._flora_dragon_move(...point);
+  if (cut) {
+    const last = gesture.last;
+    const distance = Math.hypot(event.clientX - last.clientX, event.clientY - last.clientY) / center.scale;
+    // A stationary hold before the first segment is not part of its speed.
+    const elapsed = event.timeStamp - last.timeStamp;
+    const ms = last.type === 'pointerdown' && elapsed >= holdTime ? 50 : Math.max(4, elapsed);
+    playIncision(distance * 1000 / ms);
+  }
+  gesture.last = event;
+}
+
 function endPress(event) {
   if (!press || (event && press.id !== event.pointerId)) return;
   const gesture = press;
   const released = event?.type === 'pointerup';
   if (released && !gesture.secondary) {
+    if (event.pointerType === 'touch') enableSound();
     // Some devices send the last motion only with pointerup.
     trackDrag(event);
     if (!gesture.started && event.timeStamp - gesture.time >= holdTime) beginGesture();
@@ -188,11 +206,8 @@ function endPress(event) {
   press = undefined;
   clearTimeout(holdTimer);
   if (flight && gesture.started) {
-    if (released) {
-      const moved = gesture.dragged || gesture.secondary;
-      const point = penPosition(moved ? event.clientX : gesture.x, moved ? event.clientY : gesture.y, pivot());
-      flight.module._flora_dragon_release(...point, gesture.secondary);
-    } else flight.module._flora_dragon_cancel();
+    if (released) strokeSegment(gesture, event, pivot(), true);
+    else flight.module._flora_dragon_cancel();
   } else if (flight && released) {
     flight.module._flora_dragon_next_pair();
   }
@@ -201,6 +216,7 @@ function endPress(event) {
 
 function land() {
   endPress();
+  stopSound();
   if (!flight) return;
   cancelAnimationFrame(flight.animation);
   flight.module._flora_dragon_enter(0, 0, 0);
@@ -229,13 +245,16 @@ window.addEventListener('pointerdown', event => {
   if (flower.dataset.state !== 'ready' || (!flight && event.target !== flower) || event.target.closest('a')) return;
   const secondary = event.button === 2 || event.ctrlKey;
   press = {id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp,
-    secondary, started: false, dragged: false};
+    secondary, started: false, dragged: false, last: event};
   flower.setPointerCapture(event.pointerId);
   // The calendar still receives short clicks. A drag starts at the press
   // point immediately, while a stationary hold previews the incision.
   if (flight || secondary) event.preventDefault();
   if (secondary) beginGesture();
-  else holdTimer = setTimeout(beginGesture, holdTime);
+  else {
+    enableSound();
+    holdTimer = setTimeout(beginGesture, holdTime);
+  }
 }, true);
 
 window.addEventListener('pointermove', event => {
@@ -246,7 +265,7 @@ window.addEventListener('pointermove', event => {
     if (!press.dragged) return;
   }
   const center = pivot();
-  if (press) flight.module._flora_dragon_move(...penPosition(event.clientX, event.clientY, center));
+  if (press) strokeSegment(press, event, center, false);
   else flight.module._flora_dragon_move(...fieldPosition(event.clientX, event.clientY, center));
 }, true);
 
@@ -255,7 +274,10 @@ for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
 }
 window.addEventListener('blur', () => endPress());
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) endPress();
+  if (document.hidden) {
+    endPress();
+    stopSound();
+  }
 });
 for (const name of ['dragstart', 'selectstart', 'contextmenu']) {
   window.addEventListener(name, event => {
@@ -279,6 +301,7 @@ window.addEventListener('keydown', event => {
   }
   if (event.key.toLowerCase() === 'r') {
     endPress();
+    stopSound();
     flight.module._flora_dragon_reset();
     flight.trace.reset();
     flight.trace = new MemoryTrace(...textAreas);

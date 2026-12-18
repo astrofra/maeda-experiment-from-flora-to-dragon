@@ -78,11 +78,11 @@ EMSCRIPTEN_KEEPALIVE void flora_dragon_next_pair() { studio->nextPair(); }
 EMSCRIPTEN_KEEPALIVE void flora_dragon_press(double x, double y, int secondary) {
     studio->press(position(x, y), secondary);
 }
-EMSCRIPTEN_KEEPALIVE void flora_dragon_move(double x, double y) {
-    studio->move(position(x, y));
+EMSCRIPTEN_KEEPALIVE int flora_dragon_move(double x, double y) {
+    return studio->move(position(x, y));
 }
-EMSCRIPTEN_KEEPALIVE void flora_dragon_release(double x, double y, int secondary) {
-    studio->release(position(x, y), secondary);
+EMSCRIPTEN_KEEPALIVE int flora_dragon_release(double x, double y, int secondary) {
+    return studio->release(position(x, y), secondary);
 }
 EMSCRIPTEN_KEEPALIVE void flora_dragon_cancel() { studio->cancel(); }
 EMSCRIPTEN_KEEPALIVE void flora_dragon_reset() {

@@ -36,6 +36,23 @@ of animation time to fill. Cancelling a touch, losing pointer capture
 or switching windows also ends the temporary outline.
 The native macOS studio keeps its original hold-to-fill controls.
 
+## The sound of a cut
+
+Sweep quickly through a petal to hear the three blades together. A slow
+stroke makes the same incision in silence. A click, a stationary hold or
+a sweep through empty space makes no sound.
+
+The studio reports the first intersection of each stroke, including one
+on release. The [web player](../wasm/web/incision.js) uses the speed of
+that segment in the 400 × 400 calendar. At 240 pixels per second or faster
+it schedules all three attacks on the same audio clock. Each blade gets
+at least 5% of the mix. Two random split points divide the remaining 85%.
+Another cut fades out the previous mix.
+
+The [three recordings](../audio/CREDITS.txt) have matching attack levels
+and 2 ms of lead-in. Only the 8-bit, 32 kHz mono WAV edits ship with the
+Dragon. Drawing still works when the browser cannot play audio.
+
 ## The click transition
 
 The calendar still uses its recovered interpolators. In the Dragon, the
@@ -141,7 +158,8 @@ the calendar, overflow, visible and hidden edges, all three paragraph masks,
 access to the original page, binary pixels, ring wrap, idle retention,
 incisions outside the frame, stationary holds, release after quick and
 sustained cuts, touch cancellation, wheel input, secondary gestures,
-scrolling, resizing and reset.
+scrolling, resizing and reset. The sound checks observe the Web Audio
+nodes for two fast cuts and verify that slow cuts and misses stay silent.
 Reference stills are in `wasm/build-dragon/validation/`.
 
 The rotation test compares the colour order and filled area of all 13

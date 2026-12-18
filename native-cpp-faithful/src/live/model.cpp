@@ -272,7 +272,8 @@ void Studio::press(Point p, bool secondary) {
     }
 }
 
-void Studio::move(Point p) {
+bool Studio::move(Point p) {
+    const bool alreadyCrossed = crossed;
     cursor = orbit ? p : bounded(p);
     if ((cursor - start).length() >= 7) travelled = true;
     if (pulling) {
@@ -297,16 +298,18 @@ void Studio::move(Point p) {
         }
     } else if (orbit) targetField = bounded(cursor);
     else field = cursor;
+    return crossed && !alreadyCrossed;
 }
 
-void Studio::release(Point p, bool secondary) {
-    if (secondary ? !pulling : !cutting) return;
-    move(p);
+bool Studio::release(Point p, bool secondary) {
+    if (secondary ? !pulling : !cutting) return false;
+    const bool hit = move(p);
     if (!travelled && !crossed) {
         if (secondary) seal();
         else if (refillAt > 0) nextPair();
     }
     cancel();
+    return hit;
 }
 
 void Studio::cancel() {

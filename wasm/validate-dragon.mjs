@@ -14,7 +14,7 @@ const captures = path.join(root, 'wasm/build-dragon/validation');
 const names = {original: 'flora-calendar', dragon: 'flora-dragon'};
 const originalURL = 'https://maedastudio.com/1997/cal3/index.php?category=all&next=exists&prev=exists&this=flora_calendar';
 const mime = {'.html': 'text/html; charset=iso-8859-1', '.js': 'text/javascript',
-  '.wasm': 'application/wasm', '.css': 'text/css', '.gif': 'image/gif'};
+  '.wasm': 'application/wasm', '.css': 'text/css', '.gif': 'image/gif', '.wav': 'audio/wav'};
 const server = createServer(async (request, response) => {
   try {
     let name = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
@@ -36,6 +36,83 @@ const url = name => `${origin}/Essai%20%C3%A9t%C3%A9/${name}/`;
 async function open(page, name, test = false) {
   await page.goto(url(name) + (test ? '?test' : ''));
   await page.waitForFunction(() => document.querySelector('#canvas').dataset.state === 'ready');
+}
+
+// Observe real Web Audio nodes without replacing playback or adding test
+// hooks to the shipped page.
+function observeIncisions() {
+  const edges = new WeakMap();
+  const connect = AudioNode.prototype.connect, start = AudioBufferSourceNode.prototype.start;
+  window.hits = [];
+  AudioNode.prototype.connect = function(target, ...args) {
+    edges.set(this, target);
+    return connect.call(this, target, ...args);
+  };
+  AudioBufferSourceNode.prototype.start = function(when, ...args) {
+    const gain = edges.get(this);
+    window.hits.push({when, gain: gain.gain.value, state: this.context.state,
+      rate: this.buffer.sampleRate, frames: this.buffer.length});
+    return start.call(this, when, ...args);
+  };
+}
+
+function assertMix(hits) {
+  assert.equal(hits.length, 3);
+  assert.equal(new Set(hits.map(hit => hit.frames)).size, 3, 'Three distinct samples');
+  assert(hits.every(hit => hit.rate === 32000 && hit.state === 'running' &&
+    hit.when === hits[0].when && hit.gain > 0), 'All three blades start together');
+  assert(Math.abs(hits.reduce((sum, hit) => sum + hit.gain, 0) - 1) < 1e-6);
+}
+
+async function verifyIncisionSounds(page) {
+  await page.addInitScript(observeIncisions);
+  await open(page, names.dragon);
+  const flower = page.locator('#canvas');
+  const box = await flower.boundingBox();
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  const word = () => page.evaluate(() => {
+    const m = window.floraModule, at = m._flora_dragon_frame(0) / 4;
+    return m.HEAP32[at];
+  });
+  const reset = async () => {
+    await page.keyboard.press('r');
+    await page.keyboard.press('Space'); // Freeze the same flower for each pass.
+  };
+  await flower.click();
+  await flower.press('Enter');
+  await reset();
+  await page.mouse.move(x + 217, y);
+  await page.mouse.down();
+  for (let dx = 211; dx >= -217; dx -= 6) {
+    await page.waitForTimeout(35);
+    await page.mouse.move(x + dx, y);
+    if (await word()) break;
+  }
+  await page.mouse.up();
+  assert(await word(), 'A slow cut must still edit the petal');
+  await reset();
+  await page.mouse.move(x - 200, y + 219);
+  await page.mouse.down();
+  await page.mouse.move(x + 200, y + 219);
+  await page.mouse.up();
+  assert.equal(await word(), 0, 'Fast stroke missed the flower');
+  assert.deepEqual(await page.evaluate(() => window.hits), [], 'Clicks, slow cuts and misses stay silent');
+
+  for (let i = 1; i <= 2; i++) {
+    await page.mouse.move(x + 217, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 217, y);
+    await page.waitForFunction(count => window.hits.length >= count, i * 3, {timeout: 3000});
+    await page.mouse.move(x + 217, y);
+    await page.mouse.up();
+    assert(await word(), 'Fast stroke cut a petal');
+    await reset();
+  }
+  const hits = await page.evaluate(() => window.hits);
+  assertMix(hits.slice(0, 3));
+  assertMix(hits.slice(3));
+  assert.notDeepEqual(hits.slice(0, 3).map(hit => hit.gain), hits.slice(3).map(hit => hit.gain));
+  await page.keyboard.press('Escape');
 }
 
 async function readTrace(page, target = '#flora-trace') {
@@ -549,13 +626,16 @@ try {
       await page.locator('#flora-dragon').waitFor();
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('#flora-dragon').count(), 0);
+      await page.setViewportSize({width: 1024, height: 1060});
+      await verifyIncisionSounds(page);
       assert.deepEqual(errors, []);
-      console.log(`${engine}: scaled opening, click morph, anchored rotation, 2px trace across three paragraphs, link, wrap, outside cut, release to fill, wheel, pull and reset`);
+      console.log(`${engine}: scaled opening, click morph, anchored rotation, 2px trace across three paragraphs, link, wrap, outside cut, synchronized audio, release to fill, wheel, pull and reset`);
 
       if (engine === 'chromium') {
         const mobile = await browser.newContext({viewport: {width: 390, height: 760},
           isMobile: true, hasTouch: true, deviceScaleFactor: 2});
         const touch = await mobile.newPage();
+        await touch.addInitScript(observeIncisions);
         await open(touch, names.dragon);
         const box = await touch.locator('#canvas').boundingBox();
         const session = await mobile.newCDPSession(touch);
@@ -593,6 +673,7 @@ try {
         await session.send('Input.dispatchTouchEvent', {type: 'touchCancel', touchPoints: []});
         await mobileFill(255);
         assert.deepEqual(await mobileState(), [word, 1, 13, 255, 0], 'Cancelling touch restores the fill');
+        assertMix(await touch.evaluate(() => window.hits));
         await touch.locator('#flora-trace').waitFor();
         await touch.screenshot({path: path.join(captures, 'chromium-touch.png')});
         await mobile.close();

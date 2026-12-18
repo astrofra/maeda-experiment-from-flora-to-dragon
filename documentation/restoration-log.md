@@ -1279,3 +1279,25 @@ The main metallic attacks occur at 485.5 ms (marchelonia), 80.5 ms
 the second attack. At 32 kHz, all three 8-bit WAV files first reach
 5 dB below their maximum quarter-millisecond RMS in the window beginning
 at sample 64 (2 ms). RMS over the following 10 ms is 0.228 for each.
+
+## 2026-12-18 — Give the first fast crossing a sound
+
+The studio reports the segment that changes the petal, even when it
+arrives on release. The Dragon measures that segment in calendar pixels
+and plays the three recordings together at 240 pixels per second or
+faster. Each gets 5% of the gain plus a random share of the remaining
+85%. A new cut fades out the previous mix. Only the Dragon package
+includes the player, WAV files and sound credits.
+
+The native Flora Live verification and the Chrome and Firefox Dragon
+suite passed, including emulated touch in Chrome. The browser checks
+observe three distinct buffers with one start time, a different mix on
+the next cut, and silence on clicks, misses and slow cuts. Also checked
+an intersection on release, a missing WAV and unavailable Web Audio
+in both browsers. Three successive cuts recorded from Chrome peaked
+at −8.8, −13.5 and −12.8 dBFS.
+
+Playwright WebKit crashed at startup. A separate macOS WKWebView with
+playback enabled decoded all three edits, skipped a slow event and
+scheduled the three buffers together for a fast one. This check covers
+the player only. Real iOS touch and autoplay remain untested.

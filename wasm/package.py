@@ -78,7 +78,7 @@ def main():
     site_name = 'flora-dragon' if dragon else 'flora-calendar'
     web_files = ['bootstrap.js', 'flora.css']
     if dragon:
-        web_files += ['dragon.js', 'dragon.css', 'trace.js']
+        web_files += ['dragon.js', 'dragon.css', 'trace.js', 'incision.js']
     OUTPUT.mkdir(parents=True, exist_ok=True)
     # Construct a complete package first. Failure leaves the previous one intact.
     with tempfile.TemporaryDirectory(prefix='flora-package-', dir=OUTPUT) as scratch:
@@ -103,11 +103,17 @@ def main():
         shutil.copy2(ROOT / 'native-sdl2/vendor/stb/LICENSE', site / 'licenses/STB.txt')
         shutil.copy2(ROOT / 'wasm/UPLOAD.txt', site / 'UPLOAD.txt')
         if dragon:
+            (site / 'assets/audio').mkdir()
+            for name in ('unsheathe.wav', 'samurai.wav', 'katana.wav'):
+                shutil.copy2(ROOT / 'audio/pcm8' / name, site / 'assets/audio' / name)
+            shutil.copy2(ROOT / 'audio/CREDITS.txt', site / 'licenses/SOUNDS.txt')
             with (site / 'UPLOAD.txt').open('a', encoding='utf-8') as notes:
                 notes.write('\nFlora Dragon edition\n\n'
                             'Hold or drag on the flower, or focus it and press Enter. Move anywhere\n'
                             'to change the shape. Drag across a petal to cut it. Release to\n'
                             'fill. Right-drag to unfold the ring, or right-click to open or seal it.\n'
+                            'Fast incisions play a mix of the three WAV files in assets/audio/.\n'
+                            'Keep the sound credits in licenses/SOUNDS.txt with the site.\n'
                             'Scroll to explore generations. Shift-scroll changes the petal count.\n'
                             'Petal outlines crossing the three paragraphs below the flower reveal bits\n'
                             'of the gesture and curve data. The buffer lives only in this page.\n'
@@ -127,6 +133,7 @@ def main():
         source_files.update(ROOT / 'wasm/web' / filename for filename in web_files)
         if dragon:
             source_files.update([ROOT / 'wasm/src/dragon.hpp', ROOT / 'wasm/src/silhouette.hpp',
+                                 ROOT / 'tools/prepare-incisions.py', ROOT / 'audio/CREDITS.txt',
                                  ROOT / 'native-cpp-faithful/src/live/model.hpp'])
         build = dict(emscripten=subprocess.check_output(['emcc', '--version'], text=True).splitlines()[0],
                      language='C++11', sdl='2.32.8', stb='2.30', logical_size=[400, 400],

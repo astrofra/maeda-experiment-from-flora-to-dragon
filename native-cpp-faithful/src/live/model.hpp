@@ -91,9 +91,10 @@ public:
     void enterFromCalendar(Point position);
     void reset();
     void advance(double dt);
-    void move(Point p);
+    // True only on the segment that makes the first incision of a stroke.
+    bool move(Point p);
     void press(Point p, bool secondary);
-    void release(Point p, bool secondary);
+    bool release(Point p, bool secondary);
     void cancel();
     void changeCopies(int steps);
     void scrub(double steps);

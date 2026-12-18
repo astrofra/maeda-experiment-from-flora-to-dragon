@@ -7,6 +7,22 @@
 
 #canvas { outline: 1px solid #888; }
 
+/* Only shown if the first touch did not unlock the audio device. */
+#flora-audio {
+  position: fixed;
+  z-index: 3;
+  top: max(1rem, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  font: italic clamp(18px, 3vw, 28px) Georgia, serif;
+  color: white;
+  background: black;
+  border: 1px solid #888;
+  padding: .6em 1em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
 #canvas, #flora-dragon, .flora-live, .flora-live * {
   -webkit-user-drag: none;
   -webkit-touch-callout: none;

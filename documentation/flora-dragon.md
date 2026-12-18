@@ -81,12 +81,16 @@ The [three recordings](../audio/CREDITS.txt) have matching attack levels
 and 2 ms of lead-in. Only the 8-bit, 32 kHz mono WAV edits ship with the
 Dragon. Drawing still works when the browser cannot play audio.
 
-On iOS, tap the flower once before the first slash if Safari needs a
-playback gesture. The page requests the media playback session where
-available and starts one silent frame during touch activation. This
+On iOS, tapping the flower once can unlock sound before the first slash.
+If Safari still blocks playback after 800 ms, tap **Tap to enable sound**.
+The button disappears when audio starts and leaves the flower alone.
+The page requests the media playback session where available and waits
+for the device to resume before playing a single silent frame. This
 addresses WebKit's [silent switch behaviour](https://bugs.webkit.org/show_bug.cgi?id=251532)
 and [gesture restrictions after a drag](https://bugs.webkit.org/show_bug.cgi?id=212117).
 Returning from another app reactivates audio on the next gesture.
+The calendar's `data-audio-state` attribute reports the Web Audio context
+state in Web Inspector. It cannot confirm what comes out of the speaker.
 
 ## The click transition
 

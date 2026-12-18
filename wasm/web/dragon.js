@@ -267,13 +267,14 @@ function trackDrag(event) {
 for (const name of ['touchstart', 'touchend']) {
   window.addEventListener(name, event => {
     if (flower.dataset.state === 'ready' && (flight || event.target === flower) &&
-        !event.target.closest?.('a')) enableSound(true);
+        !event.target.closest?.('a, #flora-audio')) enableSound(true);
   }, {capture: true, passive: true});
 }
 
 window.addEventListener('pointerdown', event => {
   if (press || !event.isPrimary || (event.button !== 0 && event.button !== 2)) return;
-  if (flower.dataset.state !== 'ready' || (!flight && event.target !== flower) || event.target.closest('a')) return;
+  if (flower.dataset.state !== 'ready' || (!flight && event.target !== flower) ||
+      event.target.closest('a, #flora-audio')) return;
   const secondary = event.button === 2 || event.ctrlKey;
   press = {id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp,
     secondary, started: false, dragged: false, last: event};
@@ -290,6 +291,7 @@ window.addEventListener('pointerdown', event => {
 
 window.addEventListener('pointermove', event => {
   if (!event.isPrimary || (!flight && !press)) return;
+  if (!press && event.target.id === 'flora-audio') return;
   if (press && press.id !== event.pointerId) return;
   if (press && !press.secondary) {
     trackDrag(event);
@@ -317,6 +319,7 @@ for (const name of ['dragstart', 'selectstart', 'contextmenu']) {
 }
 
 window.addEventListener('keydown', event => {
+  if (event.target.id === 'flora-audio' && event.key !== 'Escape') return;
   // Let the browser move focus past the flower before SDL consumes Tab.
   if (event.key === 'Tab' && event.target === flower) {
     event.stopPropagation();

@@ -1367,3 +1367,21 @@ of the eight forms reached the last paragraph during a turn after a
 vertical stroke. The radius varied by less than 0.01 calendar pixel
 at fixed input in the rotation measurements. Existing Chrome and
 Firefox interaction, sound and rendering checks passed.
+
+## 2026-12-18 — Reuse the Code Police iOS unlock
+
+The user pointed to the Code Police preservation project. Its commit
+`ac57cc42dec1197b379156c325c5021d4384279c` and `documentation/ios-audio-unlock.md`
+record a successful test on an iPhone 13 mini. Flora uses Web Audio
+directly. The first pass sent its silent frame before the resume promise
+resolved. The revised player follows Code Police's order and waits for
+the running device before priming it. Only audio waits. The canvas
+reports the context state and a blocked touch offers a retry after 800 ms.
+
+The Chrome touch test held the resume promise pending until an explicit
+tap. The button unlocked the device once without moving to another preset
+or playing an incision. The macOS WebKit probe reported two transitions
+from suspended to running, one silent frame each and synchronized triples
+on both sides of suspension. A vertical drag in the phone viewport reached
+all three trace areas. These checks complement the historical Code Police
+result. They do not establish hardware playback on iPhone for Flora.

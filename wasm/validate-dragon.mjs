@@ -109,6 +109,7 @@ async function verifyPhoneReach(page, session) {
   await page.waitForFunction(() => window.hits.length >= 3);
   assertMix(await page.evaluate(() => window.hits));
   assert(await page.evaluate(() => window.primes > 0 && navigator.audioSession.type === 'playback'));
+  assert.equal(await page.locator('#flora-audio').count(), 0);
   const turns = await page.evaluate(() => {
     const m = window.floraModule;
     function extent(dt) {
@@ -142,6 +143,36 @@ async function verifyPhoneReach(page, session) {
     assert(lowest >= target - 1, `Vertical stroke reaches only ${lowest} of ${target}`);
     assert(drift < .02, `Rotation changed the radius of ${radius} by ${drift}`);
   }
+}
+
+// Exercise the retry path separately from normal mobile audio. Hold resume()
+// pending until a second, explicit tap, then use the real browser device.
+async function verifyAudioRetry(page) {
+  await page.addInitScript(() => {
+    window.AudioContext = class extends AudioContext {
+      get state() { return this.unlocked ? super.state : 'suspended'; }
+      resume() {
+        if (!this.unlocked && !window.allowPlayback) return new Promise(() => {});
+        this.unlocked = true;
+        return super.resume();
+      }
+    };
+  });
+  await open(page, names.dragon);
+  const flower = page.locator('#canvas');
+  await flower.tap();
+  const retry = page.getByRole('button', {name: 'Tap to enable sound'});
+  await retry.waitFor({timeout: 3000});
+  assert.equal(await flower.getAttribute('data-audio-state'), 'suspended');
+  assert.equal(await page.evaluate(() => window.primes), 0);
+  const preset = await page.evaluate(() => window.floraModule._flora_state(1));
+  await page.evaluate(() => { window.allowPlayback = true; });
+  await retry.tap();
+  await retry.waitFor({state: 'detached', timeout: 3000});
+  assert.equal(await flower.getAttribute('data-audio-state'), 'running');
+  assert.equal(await page.evaluate(() => window.primes), 1);
+  assert.equal(await page.evaluate(() => window.floraModule._flora_state(1)), preset);
+  assert.deepEqual(await page.evaluate(() => window.hits), []);
 }
 
 async function verifyIncisionSounds(page) {
@@ -763,6 +794,7 @@ try {
         await touch.locator('#flora-trace').waitFor();
         await touch.screenshot({path: path.join(captures, 'chromium-touch.png')});
         await verifyPhoneReach(touch, session);
+        await verifyAudioRetry(touch);
         await mobile.close();
         console.log('chromium: touch tap, audio, incision, release, cancellation, trace and vertical reach on eight shapes');
       }

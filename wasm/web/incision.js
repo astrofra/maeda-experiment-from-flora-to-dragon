@@ -3,11 +3,15 @@
 const files = ['unsheathe.wav', 'samurai.wav', 'katana.wav'];
 const minSpeed = 240; // Logical calendar pixels per second.
 const volume = .65;
+const AudioOutput = window.AudioContext || window.webkitAudioContext;
+const calendar = document.querySelector('#canvas');
 let output, voice, pending, ticket = 0;
+let primed = false, retryTimer, retryButton;
 
 async function loadSounds() {
-  if (!window.AudioContext) return null;
-  const decoder = new OfflineAudioContext(1, 1, 32000);
+  if (!AudioOutput) return null;
+  const Decoder = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const decoder = new Decoder(1, 1, 32000);
   return Promise.all(files.map(async name => {
     const response = await fetch(new URL(`assets/audio/${name}`, import.meta.url));
     if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
@@ -20,8 +24,37 @@ const sounds = loadSounds().catch(error => {
   return null;
 });
 
-export function enableSound(touch = false) {
-  if (!window.AudioContext) return;
+function dismissRetry() {
+  clearTimeout(retryTimer);
+  retryTimer = undefined;
+  retryButton?.remove();
+  retryButton = undefined;
+}
+
+// Like Code Police, keep drawing if resume() is still pending. A real tap
+// gives Safari another activation gesture without changing the flower.
+function watchAudio() {
+  if (retryTimer || retryButton) return;
+  retryTimer = setTimeout(() => {
+    retryTimer = undefined;
+    if (document.hidden || output.state === 'running') return;
+    retryButton = document.createElement('button');
+    retryButton.id = 'flora-audio';
+    retryButton.type = 'button';
+    retryButton.textContent = 'Tap to enable sound';
+    retryButton.addEventListener('click', () => enableSound(true));
+    document.body.append(retryButton);
+  }, 800);
+}
+
+function audioStateChanged() {
+  calendar.dataset.audioState = output.state;
+  if (output.state !== 'running') primed = false;
+  else dismissRetry();
+}
+
+export async function enableSound(touch = false) {
+  if (!AudioOutput) return;
   // iOS normally treats Web Audio as ambient sound, muted by the Ring/Silent
   // switch. Request media playback before opening the device on a touch.
   if (touch) {
@@ -31,21 +64,26 @@ export function enableSound(touch = false) {
     } catch { /* Optional API. */ }
   }
   try {
-    const opening = !output || output.state === 'closed';
-    if (opening) {
-      output = new AudioContext({latencyHint: 'interactive'});
-      output.onstatechange = playPending;
+    if (!output || output.state === 'closed') {
+      output = new AudioOutput({latencyHint: 'interactive'});
+      output.onstatechange = audioStateChanged;
+      audioStateChanged();
     }
-    const suspended = output.state !== 'running';
-    if (suspended) output.resume().then(playPending).catch(() => {});
-    // Start a silent frame synchronously inside the trusted touch event.
-    // A later pointermove is not an activation gesture in Safari.
-    if (touch && (opening || suspended)) {
+    if (primed && output.state === 'running') return;
+    if (touch) watchAudio();
+    // Call resume in the gesture, then send the silent frame to a running
+    // device. No network request or drawing operation waits on this promise.
+    await output.resume();
+    audioStateChanged();
+    if (output.state !== 'running' || primed) return;
+    if (touch) {
       const unlock = output.createBufferSource();
       unlock.buffer = output.createBuffer(1, 1, output.sampleRate);
       unlock.connect(output.destination);
-      unlock.start();
+      unlock.start(0);
     }
+    primed = true;
+    playPending();
   } catch {
     // Audio output can be disabled. Drawing must still work.
   }
@@ -54,6 +92,7 @@ export function enableSound(touch = false) {
 export function stopSound() {
   ++ticket;
   pending = null;
+  dismissRetry();
   if (!voice) return;
   const now = output.currentTime;
   voice.bus.gain.setTargetAtTime(0, now, .005);
@@ -63,6 +102,7 @@ export function stopSound() {
 
 export function suspendSound() {
   stopSound();
+  primed = false;
   if (output && output.state !== 'closed') output.suspend().catch(() => {});
 }
 
@@ -83,7 +123,7 @@ export async function playIncision(speed) {
 }
 
 function playPending() {
-  if (!pending || output.state !== 'running') return;
+  if (!pending || !primed || output.state !== 'running') return;
   const {buffers, deadline} = pending;
   pending = null;
   if (performance.now() > deadline) return;

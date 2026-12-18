@@ -55,18 +55,17 @@ def adapted_html(original_url, dragon=False):
                             '<h3 id="flora-restoration" class="flora-trace-area"><em>Restored for modern browsers.')
         html, count = re.subn(r'<h3>Instructions: [^<]+</h3>',
                               '<h3 id="flora-instructions" class="flora-trace-area">'
-                              'Instructions: Press and hold the flower, '
-                              'then release. Move beyond the frame. Drag across a petal to make an '
-                              'incision. Release to leave it open, or keep holding to close and fill '
-                              'it. Scroll to vary the cut. Drag with the right mouse button to pull '
-                              'the petals apart.</h3>',
+                              'Instructions: Click to change shape and color. Hold to see the outlines. '
+                              'Drag across a petal to make an incision. Release to fill it again. '
+                              'Move beyond the frame. Scroll to vary the cut. Right-drag to pull '
+                              'the petals apart. Right-click to toggle outlines.</h3>',
                               html)
         if count != 1:
             raise ValueError('Expected one calendar instruction paragraph')
         html = html.replace('</HEAD>', '<link rel="stylesheet" href="dragon.css">\n</HEAD>')
         html = html.replace('</BODY>', '<script type="module" src="dragon.js"></script>\n</BODY>')
         html = html.replace('click or tap to change petals.">', 'click or tap to change petals. '
-                            'Drag to cut, hold to fill, right-drag to unfold. '
+                            'Drag to cut, release to fill, right-drag to unfold. '
                             'Press Enter to explore the page or Escape to return.">')
     return html.encode('latin-1')
 
@@ -107,7 +106,7 @@ def main():
             with (site / 'UPLOAD.txt').open('a', encoding='utf-8') as notes:
                 notes.write('\nFlora Dragon edition\n\n'
                             'Hold or drag on the flower, or focus it and press Enter. Move anywhere\n'
-                            'to change the shape. Drag across a petal to cut it. Keep holding to\n'
+                            'to change the shape. Drag across a petal to cut it. Release to\n'
                             'fill. Right-drag to unfold the ring, or right-click to open or seal it.\n'
                             'Scroll to explore generations. Shift-scroll changes the petal count.\n'
                             'Petal outlines crossing the three paragraphs below the flower reveal bits\n'

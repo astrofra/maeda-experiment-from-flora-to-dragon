@@ -61,7 +61,7 @@ void writePetals(const live::Scene& scene, bool live) {
 }
 
 void dragon::enter(const cal2panel& panel, double x, double y) {
-    studio.reset(new live::Studio(panel));
+    studio.reset(new live::Studio(panel, live::Refill::OnRelease));
     studio->enterFromCalendar(position(x, y));
     wheelRemainder = 0;
 }
@@ -74,6 +74,7 @@ void dragon::leave() {
 
 extern "C" {
 EMSCRIPTEN_KEEPALIVE const float* flora_dragon_sample() { return sample.data(); }
+EMSCRIPTEN_KEEPALIVE void flora_dragon_next_pair() { studio->nextPair(); }
 EMSCRIPTEN_KEEPALIVE void flora_dragon_press(double x, double y, int secondary) {
     studio->press(position(x, y), secondary);
 }

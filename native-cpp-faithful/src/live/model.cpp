@@ -8,6 +8,7 @@ namespace live {
 namespace {
 const double lower = -1.12, upper = 2.32;
 const double refillDelay = 0.80;
+const double releaseDuration = 0.18;
 const std::size_t echoLimit = 5, strokeLimit = 60;
 const std::array<std::array<int,2>,8> pairs = {{{4,6},{1,2},{6,7},{0,5},{3,0},{7,4},{2,5},{5,1}}};
 
@@ -172,7 +173,8 @@ void Studio::advance(double dt) {
     if (orbit) field = interpolate(field, targetField, -std::expm1(-dt / .065));
     spin = std::fmod(spin + dt * (0.36 + 0.18 * std::abs(opening)), 2 * host::PI);
     auto approachSeal = [this](double elapsed) {
-        const double travel = elapsed * 1.4;
+        const double travel = refill == Refill::OnRelease && sealTarget == 1
+            ? elapsed / releaseDuration : elapsed * 1.4;
         closed += clamp(sealTarget - closed, -travel, travel);
     };
     if (refillAt > 0 && untilRefill <= dt) {
@@ -240,7 +242,9 @@ void Studio::press(Point p, bool secondary) {
     } else {
         cutting = true;
         crossed = false;
-        refillAt = seconds + refillDelay;
+        // The web page only starts a stroke once it has ruled out a click.
+        if (refill == Refill::OnRelease) sealTarget = 0;
+        else refillAt = seconds + refillDelay;
         incision = {cursor};
     }
 }
@@ -262,7 +266,7 @@ void Studio::move(Point p) {
                     // The next cut branches from the nearest inherited construction.
                     startLineage(std::uint16_t(instructions() ^ (1u << hit)));
                     sealTarget = 0;
-                    refillAt = seconds + refillDelay;
+                    if (refill == Refill::OnHold) refillAt = seconds + refillDelay;
                     crossed = true;
                 }
             }
@@ -283,6 +287,8 @@ void Studio::release(Point p, bool secondary) {
 }
 
 void Studio::cancel() {
+    // Both release and lost pointer capture finish the temporary outline.
+    if (cutting && refill == Refill::OnRelease) sealTarget = 1;
     cutting = pulling = crossed = false;
     refillAt = 0;
     incision.clear();

@@ -3,7 +3,8 @@ import {MemoryTrace, recordSize} from './trace.js';
 const flower = document.querySelector('#canvas');
 const textAreas = document.querySelectorAll('.flora-trace-area');
 const pixel = 2;
-const holdTime = 680;
+const holdTime = 400;
+const dragThreshold = 4;
 let press, holdTimer, flight;
 flower.draggable = false;
 
@@ -178,13 +179,22 @@ function activate() {
 function endPress(event) {
   if (!press || (event && press.id !== event.pointerId)) return;
   const gesture = press;
+  const released = event?.type === 'pointerup';
+  if (released && !gesture.secondary) {
+    // Some devices send the last motion only with pointerup.
+    trackDrag(event);
+    if (!gesture.started && event.timeStamp - gesture.time >= holdTime) beginGesture();
+  }
   press = undefined;
   clearTimeout(holdTimer);
   if (flight && gesture.started) {
-    if (event?.type === 'pointerup') {
-      const center = pivot();
-      flight.module._flora_dragon_release(...penPosition(event.clientX, event.clientY, center), gesture.secondary);
+    if (released) {
+      const moved = gesture.dragged || gesture.secondary;
+      const point = penPosition(moved ? event.clientX : gesture.x, moved ? event.clientY : gesture.y, pivot());
+      flight.module._flora_dragon_release(...point, gesture.secondary);
     } else flight.module._flora_dragon_cancel();
+  } else if (flight && released) {
+    flight.module._flora_dragon_next_pair();
   }
   if (flower.hasPointerCapture(gesture.id)) flower.releasePointerCapture(gesture.id);
 }
@@ -201,35 +211,39 @@ function land() {
 }
 
 function beginGesture() {
+  clearTimeout(holdTimer);
   activate();
   const center = pivot();
   flight.module._flora_dragon_press(...penPosition(press.x, press.y, center), press.secondary);
   press.started = true;
 }
 
+function trackDrag(event) {
+  if (press.dragged || Math.hypot(event.clientX - press.x, event.clientY - press.y) < dragThreshold) return;
+  press.dragged = true;
+  if (!press.started) beginGesture();
+}
+
 window.addEventListener('pointerdown', event => {
   if (press || !event.isPrimary || (event.button !== 0 && event.button !== 2)) return;
   if (flower.dataset.state !== 'ready' || (!flight && event.target !== flower) || event.target.closest('a')) return;
   const secondary = event.button === 2 || event.ctrlKey;
-  press = {id: event.pointerId, x: event.clientX, y: event.clientY, secondary, started: false};
+  press = {id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp,
+    secondary, started: false, dragged: false};
   flower.setPointerCapture(event.pointerId);
-  if (flight || secondary) {
-    event.preventDefault();
-    beginGesture();
-  } else {
-    // A quick click still goes to SDL. The first drag can already cut the
-    // calendar, and a stationary hold enters the studio without a pair change.
-    holdTimer = setTimeout(activate, holdTime);
-  }
+  // The calendar still receives short clicks. A drag starts at the press
+  // point immediately, while a stationary hold previews the incision.
+  if (flight || secondary) event.preventDefault();
+  if (secondary) beginGesture();
+  else holdTimer = setTimeout(beginGesture, holdTime);
 }, true);
 
 window.addEventListener('pointermove', event => {
   if (!event.isPrimary || (!flight && !press)) return;
   if (press && press.id !== event.pointerId) return;
-  if (press && !press.started) {
-    if (Math.hypot(event.clientX - press.x, event.clientY - press.y) < 4) return;
-    clearTimeout(holdTimer);
-    beginGesture();
+  if (press && !press.secondary) {
+    trackDrag(event);
+    if (!press.dragged) return;
   }
   const center = pivot();
   if (press) flight.module._flora_dragon_move(...penPosition(event.clientX, event.clientY, center));

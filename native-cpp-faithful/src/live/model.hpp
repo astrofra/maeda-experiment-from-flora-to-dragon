@@ -46,8 +46,11 @@ struct Echo {
     double born;
 };
 
+enum class Refill { OnHold, OnRelease };
+
 class Studio {
     const cal2panel& reference;
+    const Refill refill;
     // The calendar starts with its current flower and rotates the whole
     // arrangement around the clock, even when the copies form a chain.
     bool orbit = false;
@@ -70,7 +73,8 @@ class Studio {
     void startLineage(std::uint16_t seed);
     int firstCrossing(Point from, Point to) const;
 public:
-    explicit Studio(const cal2panel& reference) : reference(reference) { reset(); }
+    explicit Studio(const cal2panel& reference, Refill refill = Refill::OnHold)
+        : reference(reference), refill(refill) { reset(); }
     void enterFromCalendar(Point position);
     void reset();
     void advance(double dt);

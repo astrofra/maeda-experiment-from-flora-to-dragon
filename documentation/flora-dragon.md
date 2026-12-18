@@ -5,9 +5,10 @@ pixels wide, the archived tables appear at 120%. The 400 × 400 calendar
 then occupies a 480 × 480 square. The pen uses the inverse display scale
 so a cut always crosses the point under the pointer.
 
-A short click cycles the original petals. Hold the button for a moment
-and release, start a cut directly on the flower, or focus the canvas and
-press Enter to play across the page. A hold near the
+A short click or tap changes the shape and color. Hold the flower for
+400 ms to see its outlines. Drag across a petal to cut it, then release
+to fill the new shape. You can also start dragging immediately or focus
+the canvas and press Enter to play across the page. A hold near the
 center starts with a compact flower. Near the right edge the green petals
 begin to separate. Enter starts close to the `u = 1.39` dragon study.
 
@@ -16,16 +17,24 @@ begin to separate. Enter starts close to the `u = 1.39` dragon study.
 | Gesture | Result |
 | --- | --- |
 | Move the pointer freely | Vary the extrapolation horizontally and the curve deformation vertically. Size increases with distance from the center. |
-| Click in the studio | Choose another pair of presets. |
-| Drag across a petal | Reverse the first fragment the cut crosses. Release quickly to keep its outline open. |
-| Keep holding after a cut | Closure begins after 0.8 seconds and the closed petals fill. A stationary hold can also refill a previous cut. |
+| Click or tap in the studio | Choose another pair of shape and color presets. |
+| Hold still | Preview the outlines without changing the preset or cutting a petal. |
+| Drag across a petal | Reverse the first fragment the stroke crosses. The outline stays open for as long as you hold. |
+| Release | Close and fill the altered petals. The cut and the selected generation survive. |
 | Right-drag | Pull the ring into a chain horizontally and adjust spacing vertically. |
-| Right-click | Toggle closure and fill. |
+| Right-click | Switch between persistent outlines and filled petals. A new incision fills on release. |
 | Scroll | Scrub forward and backward through inherited contours. Before the first cut it changes the copy count. |
 | Shift + scroll | Change the number of copies from 3 to 57. |
 | Space | Pause or resume rotation, transitions and recording. |
 | R | Reset the studio and restore the English text. |
 | Escape | Return to the original calendar and English text. |
+
+The page treats movement of at least four CSS pixels as a drag. The pen
+starts at the original press point so the first crossing counts even during
+a quick stroke. Release starts closure immediately. It takes at most 180 ms
+of animation time to fill. Cancelling a touch, losing pointer capture
+or switching windows also ends the temporary outline.
+The native macOS studio keeps its original hold-to-fill controls.
 
 ## When a petal crosses the text
 
@@ -114,7 +123,8 @@ characters, then compares their initial appearance through the description
 at a fixed date, animation frame and display scale. It checks rotation about
 the calendar, overflow, visible and hidden edges, all three paragraph masks,
 access to the original page, binary pixels, ring wrap, idle retention,
-incisions outside the frame, held refill, wheel input, secondary gestures,
+incisions outside the frame, stationary holds, release after quick and
+sustained cuts, touch cancellation, wheel input, secondary gestures,
 scrolling, resizing and reset.
 Reference stills are in `wasm/build-dragon/validation/`.
 

@@ -141,8 +141,11 @@ async function verifyRotation(page) {
       advance(30);
       m._flora_dragon_press(-173, 80, 0);
       for (const [x, y] of [[-133,80],[-133,120],[-173,120],[-173,80]]) m._flora_dragon_move(x, y);
-      advance(40);
+      advance(36);
+      const held = m._flora_dragon_frame(0) / 4;
+      if (m.HEAP32[held + 3] !== 0) throw new Error('Holding must keep the contour open');
       m._flora_dragon_release(-173, 80, 0);
+      advance(4);
       const cut = measure(256);
       m._flora_dragon_enter(1, 480, 480);
       advance(30);
@@ -297,7 +300,7 @@ try {
       const instructions = page.locator('#flora-instructions');
       const instructionsBox = await instructions.boundingBox();
       const instructionText = await instructions.textContent();
-      assert.match(instructionText, /incision.*holding.*fill.*Scroll/i);
+      assert.match(instructionText, /Hold.*incision.*Release to fill.*Scroll/i);
       const note = page.locator('#flora-restoration');
       const noteBox = await note.boundingBox();
       const noteText = await note.textContent();
@@ -348,7 +351,11 @@ try {
       await page.mouse.move(cx, cy);
       await page.mouse.down();
       await overlay.waitFor();
+      await page.waitForFunction(() => window.studioFrame().fill === 0);
+      assert.equal((await state()).word, 0, 'Holding still previews the outline without making a cut');
       await page.mouse.up();
+      await page.waitForFunction(() => window.studioFrame().fill === 255);
+      assert.equal((await state()).pair, 0, 'Holding still cannot change the pair');
       await page.waitForTimeout(1200);
       assert.deepEqual(await paragraph.boundingBox(), box, 'No reflow during the takeover');
       assert.deepEqual(await instructions.boundingBox(), instructionsBox);
@@ -405,14 +412,16 @@ try {
       await page.keyboard.press('Space');
       await page.waitForFunction(() => window.studioFrame().fill === 0);
       await page.screenshot({path: path.join(captures, `${engine}-cut.png`)});
+      await page.waitForTimeout(1600);
+      assert.equal((await state()).fill, 0, 'The contour stays open until release');
+      await page.mouse.up();
       await page.waitForFunction(() => window.studioFrame().fill === 255);
-      assert.equal((await state()).word, cut.word, 'Holding refills the same inherited petal');
+      assert.equal((await state()).word, cut.word, 'Release fills the same inherited petal');
       await page.screenshot({path: path.join(captures, `${engine}-refill.png`)});
       await page.mouse.wheel(0, -100);
       await page.waitForFunction(before => window.studioFrame().word !== before, cut.word);
       await page.mouse.wheel(0, 100);
       await page.waitForFunction(before => window.studioFrame().word === before, cut.word);
-      await page.mouse.up();
       await page.keyboard.down('Shift');
       await page.mouse.wheel(0, -200);
       await page.keyboard.up('Shift');
@@ -428,8 +437,19 @@ try {
       const pulled = await state();
       assert.equal(pulled.pair, 0);
       assert(Math.hypot(pulled.x, pulled.y) < 1, 'Pulling the ring keeps its pivot');
-      await page.mouse.click(cx, cy);
+      await page.mouse.move(cx, cy);
+      await page.mouse.down();
+      await page.mouse.move(cx + 2, cy + 1);
+      await page.mouse.up();
       assert.equal((await state()).pair, 1);
+      assert.equal((await state()).word, cut.word, 'Click jitter cannot create an incision');
+      assert.equal((await state()).fill, 255);
+      await page.mouse.down();
+      await page.waitForFunction(() => window.studioFrame().fill === 0);
+      await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+      await page.mouse.up();
+      await page.waitForFunction(() => window.studioFrame().fill === 255);
+      assert.equal((await state()).pair, 1, 'A cancelled hold is not a click');
       assert.equal(await page.evaluate(() => window.floraModule._flora_state(1)), 1, 'No hidden SDL click');
       assert.equal(await page.evaluate(() => window.drags), 0);
       assert.equal(await page.evaluate(() => String(getSelection())), '');
@@ -472,7 +492,9 @@ try {
       await page.mouse.up();
       await overlay.waitFor();
       assert((await state()).word, 'The first drag on the original flower can already incise');
-      await page.waitForFunction(() => window.studioFrame().fill === 0);
+      await page.waitForFunction(() => window.studioFrame().fill === 255);
+      await page.waitForTimeout(500);
+      assert.equal((await state()).fill, 255, 'A fast stroke cannot leave the flower open');
       await page.keyboard.press('r');
       assert.equal((await state()).word, 0);
       assert.equal((await state()).fill, 255);
@@ -484,7 +506,7 @@ try {
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('#flora-dragon').count(), 0);
       assert.deepEqual(errors, []);
-      console.log(`${engine}: scaled opening, anchored rotation, 2px trace across three paragraphs, link, wrap, outside cut, held refill, wheel, pull and reset`);
+      console.log(`${engine}: scaled opening, anchored rotation, 2px trace across three paragraphs, link, wrap, outside cut, release to fill, wheel, pull and reset`);
 
       if (engine === 'chromium') {
         const mobile = await browser.newContext({viewport: {width: 390, height: 760},
@@ -493,15 +515,44 @@ try {
         await open(touch, names.dragon);
         const box = await touch.locator('#canvas').boundingBox();
         const session = await mobile.newCDPSession(touch);
+        const tapCenter = () => touch.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+        await tapCenter();
+        await touch.waitForFunction(() => window.floraModule._flora_state(1) === 1);
+        assert.equal(await touch.locator('#flora-dragon').count(), 0, 'A tap stays in the calendar');
+        const mobileState = () => touch.evaluate(() => {
+          const m = window.floraModule, at = m._flora_dragon_frame(0) / 4;
+          return Array.from(m.HEAP32.subarray(at, at + 5));
+        });
+        const mobileFill = value => touch.waitForFunction(value => {
+          const m = window.floraModule, at = m._flora_dragon_frame(0) / 4;
+          return m.HEAP32[at + 3] === value;
+        }, value);
         await session.send('Input.dispatchTouchEvent', {
           type: 'touchStart', touchPoints: [{x: box.x + 385, y: box.y + 375}],
         });
         await touch.locator('#flora-dragon').waitFor();
+        await mobileFill(0);
+        await session.send('Input.dispatchTouchEvent', {
+          type: 'touchMove', touchPoints: [{x: box.x + box.width - 385, y: box.y + box.height - 375}],
+        });
         await session.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+        await mobileFill(255);
+        const [word] = await mobileState();
+        assert(word, 'The touch stroke must cross a petal');
+        assert.deepEqual(await mobileState(), [word, 0, 13, 255, 0]);
+        await tapCenter();
+        assert.deepEqual(await mobileState(), [word, 1, 13, 255, 0], 'Only one preset change per tap');
+        await session.send('Input.dispatchTouchEvent', {
+          type: 'touchStart', touchPoints: [{x: box.x + 200, y: box.y + 200}],
+        });
+        await mobileFill(0);
+        await session.send('Input.dispatchTouchEvent', {type: 'touchCancel', touchPoints: []});
+        await mobileFill(255);
+        assert.deepEqual(await mobileState(), [word, 1, 13, 255, 0], 'Cancelling touch restores the fill');
         await touch.locator('#flora-trace').waitFor();
         await touch.screenshot({path: path.join(captures, 'chromium-touch.png')});
         await mobile.close();
-        console.log('chromium: touch hold and reveal at mobile viewport');
+        console.log('chromium: touch tap, hold, incision, release, cancellation and trace');
       }
     } finally { await browser.close(); }
   }

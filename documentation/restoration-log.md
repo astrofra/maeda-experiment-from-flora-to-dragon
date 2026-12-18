@@ -1214,3 +1214,25 @@ Rebuilt `docs/` from `5214469` with `./publish-wasm.sh`. Verified the
 package hashes and intercepted the outgoing navigation after contact.
 A mouse click in Chrome and Tab followed by Enter in Firefox both
 requested the exact Maeda Studio URL.
+
+## 2026-12-18 — Fill the Dragon on release
+
+User tests showed that visitors could cut a petal but had trouble finding
+the way back to a solid flower. Tagged `645a4ed` as
+`flora-dragon-before-release-to-fill` before integrating the new gesture.
+The tag includes the user's separate calendar in `docs/original/`.
+
+The Dragon page distinguishes a short click from a hold at 400 ms. A drag
+of four CSS pixels starts the pen at the press point without waiting.
+A stationary hold previews the outlines. Only crossing an edge changes
+the inherited contour. Release or cancellation starts closure and the
+same petal fills within 180 ms of animation time. Right-click still lets
+visitors explore outlines. The native studio retains its hold timer.
+
+Rebuilt both WebAssembly packages and ran `npm --prefix wasm run test:dragon`.
+Chrome and Firefox passed the opening comparison, stationary holds,
+fast cuts, sustained cuts beyond the calendar, release, loss of focus,
+wheel, secondary gestures, three masks and reset. The largest area deltas
+over 90 rotating frames remained 31 cells after a cut and 74 for the intact
+flower. Emulated Chrome touch covered taps, incision, release and touch
+cancellation. Rebuilt the macOS studio and ran its `--verify` checks.

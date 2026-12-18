@@ -1392,3 +1392,18 @@ Ran `./publish-wasm.sh` from `53349e1` and tested the extracted ZIPs.
 The SHA-256 manifests, Chrome, emulated phone including suspended audio,
 and Firefox checks passed. The staged site matches the Dragon build.
 The original calendar tree is unchanged from `cfbe3bf`.
+
+## 2026-12-18 — Restore the start of the unsheathing sound
+
+The user heard an abrupt attack in `unsheathe.wav`. The previous edit
+began at 483.5 ms in marchelonia's recording. A clear scrape starts at
+394.75 ms, well before the louder transient at 485.5 ms. I moved the
+edit point to 392.75 ms and kept the 2 ms fade before first contact.
+The [generator](../tools/prepare-incisions.py) now treats the first
+contact and the impact used for gain matching as separate cues.
+
+The new WAV recovers 2,904 samples at 32 kHz. From the main impact
+onward its PCM matches the previous version byte for byte. Both other
+WAV files are unchanged. Repeating the conversion produced identical
+SHA-256 hashes. The local listening comparisons use the same gain
+before and after, first in isolation and then with a fixed 70/20/10 mix.

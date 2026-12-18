@@ -77,9 +77,12 @@ it schedules all three attacks on the same audio clock. Each blade gets
 at least 5% of the mix. Two random split points divide the remaining 85%.
 Another cut fades out the previous mix.
 
-The [three recordings](../audio/CREDITS.txt) have matching attack levels
-and 2 ms of lead-in. Only the 8-bit, 32 kHz mono WAV edits ship with the
-Dragon. Drawing still works when the browser cannot play audio.
+All [three recordings](../audio/CREDITS.txt) have 2 ms of lead-in before
+first contact. In `unsheathe.wav` that contact is a scrape. Its louder
+metallic impact follows 90.75 ms later. The generator matches levels on
+the main impacts so the scrape keeps its natural dynamics. Only the
+8-bit, 32 kHz mono WAV edits ship with the Dragon. Drawing still works
+when the browser cannot play audio.
 
 On iOS, tapping the flower once can unlock sound before the first slash.
 If Safari still blocks playback after 800 ms, tap **Tap to enable sound**.

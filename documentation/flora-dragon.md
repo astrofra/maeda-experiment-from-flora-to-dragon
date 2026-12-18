@@ -5,6 +5,13 @@ pixels wide, the archived tables appear at 120%. The 400 × 400 calendar
 then occupies a 480 × 480 square. The pen uses the inverse display scale
 so a cut always crosses the point under the pointer.
 
+The Dragon carries the [SlashTheDragon wordmark](../wasm/web/slash-the-dragon.gif)
+at the lower left. It uses [TikTok Sans](https://fonts.google.com/specimen/TikTok+Sans)
+Regular at width 76, rendered into a 107 × 22 GIF with 16 grey levels.
+The WebAssembly loader puts this image in the calendar's wordmark slot,
+so the petals can cover it. The [original calendar](https://astrofra.github.io/maeda-experiment-from-flora-to-dragon/original/)
+keeps the Shiseido artwork.
+
 A short click or tap morphs the shape and color over two seconds. Hold the flower for
 400 ms to see its outlines. Drag across a petal to cut it, then release
 to fill the new shape. You can also start dragging immediately or focus
@@ -143,6 +150,11 @@ the history.
 The build produces `dist/wasm/flora-dragon.zip`. Extract the ZIP and serve
 all its contents over static HTTP or HTTPS.
 
+The GIF is checked in. To regenerate it, run `python3 tools/prepare-wordmark.py`
+with Pillow installed. The script downloads and verifies a pinned copy of
+[TikTok Sans from Google Fonts](https://github.com/google/fonts/tree/dd7137463f65b214676ecbc34ae6a12564700a4f/ofl/tiktoksans)
+(© 2024 TikTok Inc., SIL Open Font License 1.1). Only the bitmap ships.
+
 ```sh
 ./build-wasm.sh
 npm --prefix wasm ci
@@ -150,8 +162,9 @@ npm --prefix wasm run test:dragon
 ```
 
 The validator extracts both ZIPs under a path containing spaces and accented
-characters, then compares their initial appearance through the description
-at a fixed date, animation frame and display scale. It samples a green to
+characters, then checks each wordmark against its source GIF pixel by pixel.
+It compares the rest of the opening page through the description at a fixed
+date, animation frame and display scale. It samples a green to
 blue morph at half-second intervals and interrupts the following morph.
 It checks rotation about
 the calendar, overflow, visible and hidden edges, all three paragraph masks,

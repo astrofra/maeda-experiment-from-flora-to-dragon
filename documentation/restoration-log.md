@@ -1309,3 +1309,19 @@ original calendar files passed their SHA-256 checks. The original tree
 matches `ce71aed`. Serving `docs/` locally reproduced the fast and slow
 cuts, release, click morph, trace and reset in Chrome and Firefox.
 Emulated touch played a single mix and restored the fill on release.
+
+## 2026-12-18 — SlashTheDragon wordmark
+
+The user requested “SlashTheDragon” in TikTok Sans in place of the lower-left
+Shiseido mark. The archived GIF measures 107 × 22 with 16 greys. After
+comparing widths and weights at calendar resolution, I chose Regular at
+width 76 and optical size 18. The [generator](../tools/prepare-wordmark.py)
+renders at eight times the target size before reducing the type to 103 × 17
+pixels of ink. Two runs with Pillow 12.1.0 produced identical GIF bytes.
+
+The Dragon loader mounts that GIF at the path expected by the restored code.
+`cal2panel::redraw` still places the mark at (8, 370) before the date and
+petals. The archived images, native programs and separate calendar keep
+the original. The Chrome and Firefox tests in `npm --prefix wasm run test:dragon`
+matched both wordmarks to their source pixels and the rest of the opening
+frame to the restoration. Interaction, sound and emulated touch checks passed.

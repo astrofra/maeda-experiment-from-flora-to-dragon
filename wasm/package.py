@@ -13,6 +13,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'dist/wasm'
+DRAGON_MARK = 'slash-the-dragon.gif'
 
 
 def adapted_html(original_url, dragon=False):
@@ -50,6 +51,7 @@ def adapted_html(original_url, dragon=False):
                         '<link rel="icon" href="data:,">\n</HEAD>')
     html = html.replace('</BODY>', '<script type="module" src="bootstrap.js"></script>\n</BODY>')
     if dragon:
+        html = html.replace('<canvas id="canvas"', f'<canvas id="canvas" data-wordmark="{DRAGON_MARK}"')
         html = html.replace('<h3>From a series', '<h3 id="flora-description" class="flora-trace-area">From a series')
         html = html.replace('<h3><em>Restored for modern browsers.',
                             '<h3 id="flora-restoration" class="flora-trace-area"><em>Restored for modern browsers.')
@@ -103,12 +105,15 @@ def main():
         shutil.copy2(ROOT / 'native-sdl2/vendor/stb/LICENSE', site / 'licenses/STB.txt')
         shutil.copy2(ROOT / 'wasm/UPLOAD.txt', site / 'UPLOAD.txt')
         if dragon:
+            shutil.copy2(ROOT / 'wasm/web' / DRAGON_MARK, site / 'assets/ims' / DRAGON_MARK)
             (site / 'assets/audio').mkdir()
             for name in ('unsheathe.wav', 'samurai.wav', 'katana.wav'):
                 shutil.copy2(ROOT / 'audio/pcm8' / name, site / 'assets/audio' / name)
             shutil.copy2(ROOT / 'audio/CREDITS.txt', site / 'licenses/SOUNDS.txt')
             with (site / 'UPLOAD.txt').open('a', encoding='utf-8') as notes:
                 notes.write('\nFlora Dragon edition\n\n'
+                            'The lower-left wordmark uses SlashTheDragon in TikTok Sans.\n'
+                            f'Keep assets/ims/{DRAGON_MARK} with the other GIFs.\n\n'
                             'Hold or drag on the flower, or focus it and press Enter. Move anywhere\n'
                             'to change the shape. Drag across a petal to cut it. Release to\n'
                             'fill. Right-drag to unfold the ring, or right-click to open or seal it.\n'
@@ -133,6 +138,7 @@ def main():
         source_files.update(ROOT / 'wasm/web' / filename for filename in web_files)
         if dragon:
             source_files.update([ROOT / 'wasm/src/dragon.hpp', ROOT / 'wasm/src/silhouette.hpp',
+                                 ROOT / 'tools/prepare-wordmark.py', ROOT / 'wasm/web' / DRAGON_MARK,
                                  ROOT / 'tools/prepare-incisions.py', ROOT / 'audio/CREDITS.txt',
                                  ROOT / 'native-cpp-faithful/src/live/model.hpp'])
         build = dict(emscripten=subprocess.check_output(['emcc', '--version'], text=True).splitlines()[0],
@@ -145,6 +151,7 @@ def main():
                         for path in sorted(source_files)})
         if dragon:
             build['extrapolation'] = 'flora-dragon'
+            build['assets'] = f'21 original GIFs and {DRAGON_MARK} loaded with vendored STB'
         (site / 'build-info.json').write_text(json.dumps(build, indent=2) + '\n')
         files = sorted(path for path in site.rglob('*') if path.is_file())
         (site / 'SHA256SUMS').write_text(''.join(

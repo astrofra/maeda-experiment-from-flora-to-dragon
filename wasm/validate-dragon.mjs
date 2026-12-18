@@ -38,6 +38,26 @@ async function open(page, name, test = false) {
   await page.waitForFunction(() => document.querySelector('#canvas').dataset.state === 'ready');
 }
 
+// On this fixed frame both marks are fully visible. Check every pixel against
+// the source GIF, then blank just that rectangle for the page comparison.
+async function checkWordmark(page, name) {
+  const file = name === names.dragon ? 'wasm/web/slash-the-dragon.gif' : 'archive/assets/ims/shiseido.gif';
+  const gif = await readFile(path.join(root, file));
+  const matches = await page.locator('#canvas').evaluate(async (canvas, src) => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    const ctx = canvas.getContext('2d');
+    const actual = ctx.getImageData(8, 370, 107, 22).data;
+    ctx.drawImage(image, 8, 370);
+    const expected = ctx.getImageData(8, 370, 107, 22).data;
+    ctx.fillStyle = 'black';
+    ctx.fillRect(8, 370, 107, 22);
+    return image.width === 107 && image.height === 22 && actual.every((v, i) => v === expected[i]);
+  }, 'data:image/gif;base64,' + gif.toString('base64'));
+  assert(matches, `Expected ${file} at the calendar's lower left`);
+}
+
 // Observe real Web Audio nodes without replacing playback or adding test
 // hooks to the shipped page.
 function observeIncisions() {
@@ -396,6 +416,10 @@ try {
           1766000000000, 379, 201, 6, 12, 16)), 0);
         assert.equal(await page.evaluate(() => window.floraModule._flora_test_step(
           1766000002800, 379, 201, 0, 12, 16)), 0);
+        if (name === names.dragon) {
+          await page.screenshot({path: path.join(captures, `${engine}-opening.png`)});
+        }
+        await checkWordmark(page, name);
         // The studio instructions below the description intentionally differ.
         const bottom = await page.locator('#canvas').evaluate(canvas =>
           canvas.closest('h3').nextElementSibling.getBoundingClientRect().bottom);
@@ -403,8 +427,7 @@ try {
       };
       const original = await still(names.original);
       const before = await still(names.dragon);
-      assert.deepEqual(before, original, `${engine}: idle screenshot must match the restoration`);
-      await page.screenshot({path: path.join(captures, `${engine}-opening.png`)});
+      assert.deepEqual(before, original, `${engine}: only the wordmark may differ in the opening frame`);
       await verifyOutlines(page);
       await verifyClickMorph(page);
       await verifyRotation(page);

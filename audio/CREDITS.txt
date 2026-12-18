@@ -1,0 +1,22 @@
+Flora Dragon — incision sounds
+
+unsheathe.wav
+“unsheathe sword anime like” by marchelonia, Freesound
+https://freesound.org/people/marchelonia/sounds/588276/
+CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
+
+samurai.wav
+“Samurai sword.mp3” by ethanchase7744, Freesound
+https://freesound.org/people/ethanchase7744/sounds/456658/
+CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
+
+katana.wav
+“katana1.mp3” © Taira Komori, Freesound
+https://freesound.org/people/Taira%20Komori/sounds/215033/
+https://taira-komori.net/freesounden.html
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Flora Dragon edits include trimming and aligning attacks, high-pass
+filtering, level matching, fades, mono downmixing and 8-bit PCM conversion
+at 32 kHz. Each incision mixes the three recordings in new proportions.

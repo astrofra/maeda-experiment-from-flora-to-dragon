@@ -76,6 +76,25 @@ button to unfold or refill them. **Tab** opens the restored calendar inside
 the app. See [Flora Live](documentation/flora-live.md) for the mouse controls,
 the bundle and the verification commands.
 
+## Flora Dragon — incision sounds
+
+In [Flora Dragon](https://astrofra.github.io/maeda-experiment-from-flora-to-dragon/),
+a quick stroke through a petal plays three synchronized sounds. Each cut
+gets a different balance. The [original calendar](https://astrofra.github.io/maeda-experiment-from-flora-to-dragon/original/)
+remains silent.
+
+| Freesound recording | Creator | License |
+| --- | --- | --- |
+| [unsheathe sword anime like](https://freesound.org/people/marchelonia/sounds/588276/) | marchelonia | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Samurai sword.mp3](https://freesound.org/people/ethanchase7744/sounds/456658/) | ethanchase7744 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [katana1.mp3](https://freesound.org/people/Taira%20Komori/sounds/215033/) | © Taira Komori · [creator's site](https://taira-komori.net/freesounden.html) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+The browser samples are edits of these recordings. We aligned the attacks,
+filtered low frequencies, matched levels, faded the ends and converted the
+sounds to 8-bit mono PCM at 32 kHz. Run `python3 tools/prepare-incisions.py`
+with FFmpeg installed to rebuild [the samples](audio/pcm8/) from [the sources](audio/).
+The WebAssembly build uses the prepared files directly.
+
 ## C++ with source correspondence
 
 `native-cpp-faithful/` is the preferred C++ variant for studying the recovered

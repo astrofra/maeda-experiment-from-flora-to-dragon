@@ -1265,3 +1265,17 @@ Rebuilt the Pages package with `./publish-wasm.sh` from `ce3ce92`.
 The generated site matches `docs/`. Both manifest checks and the complete
 Dragon browser suite passed on the rebuilt package. The separate original
 calendar is unchanged from `flora-dragon-release-to-fill`.
+
+## 2026-12-18 — Align three Freesound sword attacks
+
+The user supplied three recordings for fast incisions in the page-wide
+Dragon. Checked their Freesound pages and recorded the creators, original
+titles, licenses and edits in the README and `audio/CREDITS.txt`.
+The original files stay in `audio/`. Only the prepared mono samples go
+into the web package.
+
+The main metallic attacks occur at 485.5 ms (marchelonia), 80.5 ms
+(ethanchase7744) and 48.5 ms (Taira Komori). A 24 kHz conversion softened
+the second attack. At 32 kHz, all three 8-bit WAV files first reach
+5 dB below their maximum quarter-millisecond RMS in the window beginning
+at sample 64 (2 ms). RMS over the following 10 ms is 0.228 for each.
